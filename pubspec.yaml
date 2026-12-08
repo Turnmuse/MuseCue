@@ -60,6 +60,8 @@ dependencies:
   dynamic_color: ^2.1.0
   record: ^7.1.1
   material_ui: ^1.11.1
+  sherpa_onnx: ^2.0.3
+  archive: ^4.7.1
   # in_app_purchase: ^3.3.0
   # in_app_purchase_android: ^0.5.1
 

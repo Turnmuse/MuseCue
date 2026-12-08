@@ -1,5 +1,5 @@
 {
-  "title": "TiefPrompt 提词器",
+  "title": "提词器",
   "empty_title": "未命名稿件",
   "copyright": "Copyright © 2025 Lena Tauchner\n保留所有权利。\n\n本项目采用 MIT 协议开源，详情请参阅 LICENSE 文件。\n",
   "credits": "感谢以下贡献者提供软件翻译：\n 中文：@TaoEngine\n 俄语：@Xapitonov\n 阿拉伯语：@shadigaafar",
@@ -48,7 +48,16 @@
     "FreeVersion_BuyPro": "购买专业版",
     "PaidVersion": "TiefPrompt 专业版",
     "PaidVersion_Explanation": "非常感谢你购买 TiefPrompt 专业版！你的支持对我意义重大。你不仅解锁了更多功能，也在帮助这个项目持续生存、维护并变得更好。\n\n衷心感谢你的支持！",
-    "Understood": "知道了"
+    "Understood": "知道了",
+    "SearchHint": "搜索稿件标题或内容...",
+    "NewScript": "新建稿件",
+    "ImportFile": "导入文件",
+    "DeleteConfirmTitle": "确认删除稿件？",
+    "DeleteConfirmBody": "确定要永久删除稿件“{}”吗？此操作无法撤销。",
+    "EmptyPreview": "暂无正文内容",
+    "AutoSaved": "已自动保存",
+    "Saving": "正在自动保存...",
+    "ScriptCount": "共 {} 篇稿件"
   },
   "SettingsScreen": {
     "title": "设置",
@@ -264,6 +273,8 @@
     "IconButton_IncreaseSpeed": "加快速度",
     "IconButton_TextFormat": "字体设置",
     "IconButton_Settings": "设置",
+    "IconButton_LiveSettings": "侧边实时设置",
+    "LiveSettings_SwitchSide": "切换面板左右位置",
     "TheEnd": "— 结束 —",
     "ElapsedTime": {
       "UnitSeconds": "秒",

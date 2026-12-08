@@ -1,23 +1,22 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:easy_localization/easy_localization.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/core/utilities.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/debouncer.dart';
 import 'package:tiefprompt/models/app_state.drift.dart';
 import 'package:tiefprompt/providers/database_provider.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
 import 'package:tiefprompt/providers/prompter_provider.dart';
 import 'package:tiefprompt/providers/script_provider.dart';
 import 'package:tiefprompt/services/script_service.dart';
+import 'package:tiefprompt/ui/screens/script_editor_screen.dart';
 import 'package:tiefprompt/ui/widgets/changelog_modal.dart';
-import 'package:tiefprompt/ui/widgets/wave_divider.dart';
+import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -27,21 +26,12 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  late TextEditingController _scriptTextController;
-  late TextEditingController _scriptTitleController;
-  late final Debouncer _scriptChangeDebouncer;
-  ProviderSubscription? _scriptListener;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = "";
 
   @override
   void initState() {
     super.initState();
-    _scriptTextController = TextEditingController();
-    _scriptTitleController = TextEditingController();
-    _scriptChangeDebouncer = Debouncer(delay: Duration(milliseconds: 500));
-
-    final script = ref.read(scriptProvider);
-    _scriptTextController.text = script.text;
-    _scriptTitleController.text = script.title ?? "";
 
     LicenseRegistry.addLicense(() async* {
       final openDyslexicLicense = await rootBundle.loadString(
@@ -69,6 +59,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _runStartupChecks();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _runStartupChecks() async {
     if (!mounted) return;
 
@@ -82,17 +78,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _checkHelpRequest(AppStateModelData appState) {
+    if (!mounted) return;
     if (!appState.helpRequestShown) {
       context.push("/helprequest");
     }
   }
 
   Future<void> _checkChangelog(AppStateModelData appState) async {
+    if (!mounted) return;
     final appStateVersion = appState.lastSeenVersion;
     final packageInfo = await PackageInfo.fromPlatform();
     final currentVersion = packageInfo.version;
 
     if (appStateVersion == currentVersion) return;
+    if (!mounted) return;
 
     await showChangelogModal(context);
 
@@ -102,354 +101,708 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .update((o) => o(lastSeenVersion: Value(currentVersion)));
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    _scriptListener?.close();
-    _scriptListener = ref.listenManual(scriptProvider, (previous, next) {
-      var scriptTextChanged =
-          previous?.text != next.text &&
-          _scriptTextController.text != next.text;
-      var scriptTitleChanged =
-          previous?.title != next.title &&
-          _scriptTitleController.text != next.title;
-      if ((scriptTextChanged || scriptTitleChanged) &&
-          !_scriptTextController.value.composing.isValid) {
-        final selection = TextSelection.collapsed(offset: next.text.length);
-        _scriptTextController.value = TextEditingValue(
-          text: next.text,
-          selection: selection,
-        );
-        _scriptTitleController.value = TextEditingValue(text: next.title ?? "");
-      }
-    });
+  Future<void> _openEditorForNewScript() async {
+    if (!mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const ScriptEditorScreen()));
   }
 
-  @override
-  void dispose() {
-    _scriptListener?.close();
-    _scriptTextController.dispose();
-    _scriptTitleController.dispose();
-    _scriptChangeDebouncer.dispose();
-    super.dispose();
+  Future<void> _openEditorForScript(ScriptDisplayData item) async {
+    final scriptService = ref.read(scriptServiceProvider.notifier);
+    final loaded = await scriptService.loadScript(item.id);
+    ref.read(scriptProvider.notifier).loadScript(loaded);
+
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ScriptEditorScreen(initialScript: loaded),
+      ),
+    );
+  }
+
+  Future<void> _startPrompterForScript(ScriptDisplayData item) async {
+    final scriptService = ref.read(scriptServiceProvider.notifier);
+    final loaded = await scriptService.loadScript(item.id);
+    ref.read(scriptProvider.notifier).loadScript(loaded);
+    ref.invalidate(prompterProvider);
+    ref.invalidate(liveSettingsVisibleProvider);
+
+    if (!mounted) return;
+    context.push("/teleprompter");
+  }
+
+  Future<void> _importScriptFromFile() async {
+    final result = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: ['txt', 'md'],
+    );
+    if (result == null || result.path == null) return;
+
+    final fileContent = await File(result.path!).readAsString();
+    final scriptService = ref.read(scriptServiceProvider.notifier);
+    final newScriptId = await scriptService.saveAsNew(
+      ScriptState(
+        id: null,
+        text: fileContent,
+        title: result.name,
+        isSaved: true,
+        scrollPosition: null,
+        ephemeral: false,
+      ),
+    );
+    final newScript = await scriptService.loadScript(newScriptId);
+    ref.read(scriptProvider.notifier).loadScript(newScript);
+
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ScriptEditorScreen(initialScript: newScript),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteScript(ScriptDisplayData item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF151824),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: Colors.white.withAlpha(24)),
+        ),
+        title: Text(
+          context.tr("HomeScreen.DeleteConfirmTitle"),
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          context.tr("HomeScreen.DeleteConfirmBody", args: [item.title]),
+          style: TextStyle(color: Colors.white.withAlpha(190)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              context.tr("HomeScreen.DiscardConfirmDialog.Cancel"),
+              style: TextStyle(color: Colors.white.withAlpha(180)),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(context.tr("SettingsScreen.Confirm")),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(scriptServiceProvider.notifier).deleteScript(item.id);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    Future<PackageInfo> packageInfo = PackageInfo.fromPlatform();
+    final scriptsStream = ref.watch(scriptServiceProvider.notifier).getScripts();
 
-    return SafeScaffold(
-      appBar: AppBar(title: Text(context.tr("title"))),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const WaveDivider(),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    context.tr("HomeScreen.TitleField_heading"),
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                  ),
-                  TextField(
-                    key: const Key("HomeScreen.TitleField"),
-                    keyboardType: TextInputType.text,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: context.tr("HomeScreen.TitleField_hintText"),
-                      hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                    ),
-                    controller: _scriptTitleController,
-                    onChanged: (value) {
-                      ref.read(scriptProvider.notifier).setTitle(value);
-                      ref.read(scriptProvider.notifier).setIsSaved(false);
-                      if (ref.read(scriptProvider).ephemeral) {
-                        _scriptChangeDebouncer.run(_updateEphemeralScript);
-                      }
-                    },
-                  ),
-                  Text(
-                    context.tr("HomeScreen.TextField_heading") +
-                        (ref.watch(scriptProvider).isSaved ? "" : " *"),
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                  ),
-                  TextField(
-                    key: const Key("HomeScreen.TextField"),
-                    keyboardType: TextInputType.multiline,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: context.tr("HomeScreen.TextField_hintText"),
-                      hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                    ),
-                    maxLines: (MediaQuery.of(context).size.height / 70).floor(),
-                    controller: _scriptTextController,
-                    onChanged: (value) {
-                      ref.read(scriptProvider.notifier).setText(value);
-                      ref.read(scriptProvider.notifier).setIsSaved(false);
-                      if (ref.read(scriptProvider).ephemeral) {
-                        _scriptChangeDebouncer.run(_updateEphemeralScript);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    runSpacing: 16,
-                    direction: Axis.horizontal,
-                    children: [
-                      ElevatedButton(
-                        key: const Key("HomeScreen.ElevatedButton_Start"),
-                        onPressed: () {
-                          ref.invalidate(prompterProvider);
-                          context.push('/teleprompter');
-                        },
-                        child: Text(
-                          context.tr("HomeScreen.ElevatedButton_Start"),
-                        ),
-                      ),
-                      ElevatedButton(
-                        key: const Key("HomeScreen.ElevatedButton_Select"),
-                        onPressed: () {
-                          if (ref.read(scriptProvider).isSaved) {
-                            context.push('/open_file');
-                          } else {
-                            _showDiscardConfirmDialog(
-                              () => context.push('/open_file'),
-                            );
-                          }
-                        },
-                        child: Text(
-                          context.tr("HomeScreen.ElevatedButton_Select"),
-                        ),
-                      ),
-                      ElevatedButton(
-                        key: const Key("HomeScreen.ElevatedButton_Save"),
-                        onPressed: () async {
-                          if (ref.read(scriptProvider).ephemeral) {
-                            _saveCurrentScript();
-                            ref
-                                .read(scriptServiceProvider.notifier)
-                                .createEphemeral();
-                          } else {
-                            await _showNewOrOverrideDialog();
-                          }
-                        },
-                        child: Text(
-                          context.tr('HomeScreen.ElevatedButton_Save'),
-                        ),
-                      ),
+    return Scaffold(
+      backgroundColor: const Color(0xFF090B10),
+      body: Stack(
+        children: [
+          // Subtle ambient glow at top of canvas (Attachment 1 dark glow aesthetic)
+          Positioned(
+            top: -120,
+            right: -80,
+            child: IgnorePointer(
+              child: Container(
+                width: 300,
+                height: 300,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF6366F1).withAlpha(55),
+                      Colors.transparent,
                     ],
                   ),
-                ],
+                ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: 12.0,
-                horizontal: 16.0,
+          ),
+          Positioned(
+            bottom: -140,
+            left: -90,
+            child: IgnorePointer(
+              child: Container(
+                width: 320,
+                height: 320,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF0EA5E9).withAlpha(40),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
               ),
-              child: Column(
-                spacing: 8.0,
-                children: [
-                  _BuildVersionNote(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        key: const Key("HomeScreen.IconButton_Settings"),
-                        icon: Icon(Icons.settings),
-                        onPressed: () => context.push("/settings"),
-                        tooltip: context.tr("HomeScreen.IconButton_Settings"),
-                      ),
-                      IconButton(
-                        key: const Key("HomeScreen.IconButton_SourceCode"),
-                        icon: Icon(Icons.code),
-                        onPressed: () => launchUrlFromString(kRepoUrl),
-                        tooltip: context.tr("HomeScreen.IconButton_SourceCode"),
-                      ),
-                      FutureBuilder(
-                        future: packageInfo,
-                        builder: (buildContext, packageInfo) => IconButton(
-                          key: const Key("HomeScreen.IconButton_About"),
-                          icon: Icon(Icons.info),
-                          tooltip: context.tr("HomeScreen.IconButton_About"),
-                          onPressed: () => showAboutDialog(
-                            context: context,
-                            applicationName: context.tr("title"),
-                            applicationLegalese:
-                                "${context.tr("copyright")}\n${context.tr("credits")}",
-                            applicationVersion:
-                                "${packageInfo.data?.version} (Build ${packageInfo.data?.buildNumber})",
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: 8,
-                                  children: [
-                                    Text(
-                                      context.tr(
-                                        "AboutDialog.Text_PrivacyText",
-                                      ),
-                                    ),
-                                    ElevatedButton(
-                                      onPressed: () => launchUrlFromString(
-                                        kPrivacyPolicyUrl,
-                                      ),
-                                      child: Text(
-                                        context.tr(
-                                          "AboutDialog.ElevatedButton_Privacy",
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+            ),
+          ),
+          SafeArea(
+            child: StreamBuilder<List<ScriptDisplayData>>(
+              stream: scriptsStream,
+              builder: (context, snapshot) {
+                final allScripts = snapshot.data ?? const <ScriptDisplayData>[];
+                final query = _searchQuery.trim().toLowerCase();
+                final filtered = query.isEmpty
+                    ? allScripts
+                    : allScripts
+                          .where(
+                            (s) =>
+                                s.title.toLowerCase().contains(query) ||
+                                s.preview.toLowerCase().contains(query),
+                          )
+                          .toList();
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header (Attachment 2 clean top bar: title left, circular action buttons right)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.tr("title"),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.2,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.tr(
+                                    "HomeScreen.ScriptCount",
+                                    args: [allScripts.length.toString()],
+                                  ),
+                                  style: TextStyle(
+                                    color: Colors.white.withAlpha(120),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _HeaderActionCircle(
+                            icon: Icons.add_rounded,
+                            tooltip: context.tr("HomeScreen.NewScript"),
+                            highlighted: true,
+                            onTap: _openEditorForNewScript,
+                          ),
+                          const SizedBox(width: 10),
+                          _HeaderActionCircle(
+                            icon: Icons.file_open_outlined,
+                            tooltip: context.tr("HomeScreen.ImportFile"),
+                            onTap: _importScriptFromFile,
+                          ),
+                          const SizedBox(width: 10),
+                          _HeaderActionCircle(
+                            key: const Key("HomeScreen.IconButton_Settings"),
+                            icon: Icons.settings_outlined,
+                            tooltip: context.tr(
+                              "HomeScreen.IconButton_Settings",
+                            ),
+                            onTap: () => context.push("/settings"),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Search Pill (Attachment 2 search bar)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: const Color(0xFF141824),
+                          border: Border.all(
+                            color: Colors.white.withAlpha(20),
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                          onChanged: (v) => setState(() => _searchQuery = v),
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              color: Colors.white.withAlpha(120),
+                              size: 20,
+                            ),
+                            suffixIcon: _searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: Icon(
+                                      Icons.close_rounded,
+                                      color: Colors.white.withAlpha(120),
+                                      size: 18,
+                                    ),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = "");
+                                    },
+                                  )
+                                : null,
+                            hintText: context.tr("HomeScreen.SearchHint"),
+                            hintStyle: TextStyle(
+                              color: Colors.white.withAlpha(95),
+                              fontSize: 14,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 14,
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _updateEphemeralScript() {
-    final script = ref.read(scriptProvider);
-    ref.read(scriptServiceProvider.notifier).saveEphemeral(script);
-  }
-
-  void _showDiscardConfirmDialog(Function() confirmAction) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.tr("HomeScreen.DiscardConfirmDialog.Title")),
-        content: Text(context.tr("HomeScreen.DiscardConfirmDialog.Body")),
-        actions: [
-          ElevatedButton(
-            onPressed: () => context.pop(),
-            child: Text(context.tr("HomeScreen.DiscardConfirmDialog.Cancel")),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () {
-              context.pop();
-              confirmAction();
-            },
-            child: Text(context.tr("HomeScreen.DiscardConfirmDialog.Confirm")),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showNewOrOverrideDialog() async {
-    return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.tr("HomeScreen.NewOrOverrideDialog.Title")),
-        actions: [
-          ElevatedButton(
-            onPressed: () async {
-              await _saveCurrentScriptAsNew();
-              context.pop();
-            },
-            child: Text(context.tr("HomeScreen.NewOrOverrideDialog.NewScript")),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await _saveCurrentScript();
-              context.pop();
-            },
-            child: Text(
-              context.tr("HomeScreen.NewOrOverrideDialog.OverrideScript"),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _saveCurrentScriptAsNew() async {
-    final scriptService = ref.read(scriptServiceProvider.notifier);
-    final currentScript = ref.read(scriptProvider);
-    final scriptProviderNotifier = ref.read(scriptProvider.notifier);
-
-    final savedScriptId = await scriptService.saveAsNew(currentScript);
-
-    scriptProviderNotifier.loadScript(
-      await scriptService.loadScript(savedScriptId),
-    );
-    scriptProviderNotifier.setEphemeral(false);
-    scriptProviderNotifier.setIsSaved(true);
-  }
-
-  Future<int> _saveCurrentScript() async {
-    final scriptService = ref.read(scriptServiceProvider.notifier);
-    final currentScript = ref.read(scriptProvider);
-    final scriptProviderNotifier = ref.read(scriptProvider.notifier);
-
-    final savedScriptId = await scriptService.save(currentScript);
-
-    scriptProviderNotifier.setEphemeral(false);
-    scriptProviderNotifier.setIsSaved(true);
-    scriptProviderNotifier.setId(savedScriptId);
-
-    return savedScriptId;
-  }
-}
-
-class _BuildVersionNote extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (:featureKind, :featureName) = ref.watch(
-      featuresProvider.select(
-        (f) => (featureKind: f.featureKind, featureName: f.featureName),
-      ),
-    );
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        ElevatedButton(
-          key: const Key("HomeScreen.ElevatedButton_FeaturePopup"),
-          onPressed: () {
-            showDialog(
-              context: context,
-              builder: (dialogContext) {
-                return AlertDialog(
-                  content: SingleChildScrollView(
-                    child: ref
-                        .read(featuresProvider.notifier)
-                        .getFeaturePopup()(dialogContext),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => dialogContext.pop(),
-                      child: Text(dialogContext.tr("HomeScreen.Understood")),
+                    ),
+                    // Script Cards List
+                    Expanded(
+                      child: filtered.isEmpty
+                          ? _EmptyScriptsView(
+                              isSearching: query.isNotEmpty,
+                              onCreateNew: _openEditorForNewScript,
+                              onImport: _importScriptFromFile,
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                0,
+                                20,
+                                28,
+                              ),
+                              itemCount: filtered.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 14),
+                              itemBuilder: (context, index) {
+                                final item = filtered[index];
+                                return _ScriptGlowCard(
+                                  item: item,
+                                  accentIndex: index,
+                                  onTap: () => _openEditorForScript(item),
+                                  onStartPrompter: () =>
+                                      _startPrompterForScript(item),
+                                  onDelete: () => _confirmDeleteScript(item),
+                                );
+                              },
+                            ),
                     ),
                   ],
                 );
               },
-            );
-          },
-          child: Text(context.tr(featureName)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderActionCircle extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool highlighted;
+
+  const _HeaderActionCircle({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.highlighted = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(22),
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: highlighted
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF7C3AED), Color(0xFF3B82F6)],
+                    )
+                  : null,
+              color: highlighted ? null : const Color(0xFF161A26),
+              border: Border.all(
+                color: highlighted
+                    ? Colors.white.withAlpha(60)
+                    : Colors.white.withAlpha(24),
+              ),
+              boxShadow: highlighted
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFF6366F1).withAlpha(110),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Icon(
+              icon,
+              color: Colors.white.withAlpha(highlighted ? 255 : 220),
+              size: 20,
+            ),
+          ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _ScriptGlowCard extends StatelessWidget {
+  final ScriptDisplayData item;
+  final int accentIndex;
+  final VoidCallback onTap;
+  final VoidCallback onStartPrompter;
+  final VoidCallback onDelete;
+
+  const _ScriptGlowCard({
+    required this.item,
+    required this.accentIndex,
+    required this.onTap,
+    required this.onStartPrompter,
+    required this.onDelete,
+  });
+
+  static const _glowPalettes = [
+    (Color(0xFF6366F1), Color(0xFF38BDF8)), // Indigo -> Cyan
+    (Color(0xFFA855F7), Color(0xFF6366F1)), // Purple -> Indigo
+    (Color(0xFF3B82F6), Color(0xFF2DD4BF)), // Blue -> Teal
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final (glowA, glowB) = _glowPalettes[accentIndex % _glowPalettes.length];
+    final formattedDate = DateFormat(
+      'yyyy-MM-dd HH:mm',
+    ).format(item.createdAt.toLocal());
+    final previewText = item.preview.isEmpty
+        ? context.tr("HomeScreen.EmptyPreview")
+        : item.preview;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withAlpha(24), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: glowA.withAlpha(32),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(23),
+        child: Material(
+          color: const Color(0xFF131622),
+          child: InkWell(
+            onTap: onTap,
+            splashColor: glowA.withAlpha(35),
+            highlightColor: Colors.white.withAlpha(10),
+            child: Stack(
+              children: [
+                // Dark luminous glow sweep at bottom-right (Attachment 1 signature look)
+                Positioned(
+                  right: -36,
+                  bottom: -46,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 190,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          colors: [
+                            glowB.withAlpha(95),
+                            glowA.withAlpha(45),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top section: Title + Start Teleprompter luminous icon button
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.schedule_rounded,
+                                      size: 13,
+                                      color: Colors.white.withAlpha(115),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      formattedDate,
+                                      style: TextStyle(
+                                        color: Colors.white.withAlpha(125),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Tooltip(
+                            message: context.tr(
+                              "HomeScreen.ElevatedButton_Start",
+                            ),
+                            child: GestureDetector(
+                              onTap: onStartPrompter,
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [glowA, glowB],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: glowA.withAlpha(115),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Divider(color: Colors.white.withAlpha(20), height: 1),
+                      const SizedBox(height: 12),
+                      // Bottom section: Content preview + Delete icon button
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              previewText,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withAlpha(
+                                  item.preview.isEmpty ? 85 : 175,
+                                ),
+                                fontSize: 13.5,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Tooltip(
+                            message: context.tr(
+                              "OpenFileScreen.ListTile_Delete",
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: onDelete,
+                                borderRadius: BorderRadius.circular(12),
+                                splashColor: const Color(
+                                  0xFFEF4444,
+                                ).withAlpha(70),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(
+                                      0xFFEF4444,
+                                    ).withAlpha(42),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFFEF4444,
+                                      ).withAlpha(115),
+                                      width: 1,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(
+                                          0xFFEF4444,
+                                        ).withAlpha(45),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: Color(0xFFF87171),
+                                    size: 19,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyScriptsView extends StatelessWidget {
+  final bool isSearching;
+  final VoidCallback onCreateNew;
+  final VoidCallback onImport;
+
+  const _EmptyScriptsView({
+    required this.isSearching,
+    required this.onCreateNew,
+    required this.onImport,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF171B2A), Color(0xFF10131D)],
+            ),
+            border: Border.all(color: Colors.white.withAlpha(22)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isSearching
+                    ? Icons.search_off_rounded
+                    : Icons.description_outlined,
+                color: const Color(0xFF818CF8),
+                size: 44,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                context.tr("OpenFileScreen.if_empty"),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withAlpha(200),
+                  fontSize: 15,
+                  height: 1.5,
+                ),
+              ),
+              if (!isSearching) ...[
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6366F1),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: onCreateNew,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(context.tr("HomeScreen.NewScript")),
+                    ),
+                    const SizedBox(width: 10),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white.withAlpha(220),
+                        side: BorderSide(color: Colors.white.withAlpha(45)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: onImport,
+                      icon: const Icon(Icons.file_open_outlined, size: 18),
+                      label: Text(context.tr("HomeScreen.ImportFile")),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

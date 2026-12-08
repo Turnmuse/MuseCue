@@ -12,7 +12,9 @@ import 'package:tiefprompt/providers/settings_provider.dart';
 import 'package:tiefprompt/ui/widgets/app_settings.dart';
 
 class TextSettingsScreen extends ConsumerWidget {
-  const TextSettingsScreen({super.key});
+  final bool embedded;
+
+  const TextSettingsScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,11 +33,7 @@ class TextSettingsScreen extends ConsumerWidget {
 
         final prompterConfig = settingsState.config;
 
-        return SafeScaffold(
-          appBar: AppBar(
-            title: Text(context.tr("SettingsScreen.TextSettings")),
-          ),
-          body: ListView(
+        final listView = ListView(
             children: [
               NumberAppSetting(
                 key: const Key("TextSettingsScreen.NumberAppSetting_FontSize"),
@@ -193,7 +191,13 @@ class TextSettingsScreen extends ConsumerWidget {
                     .setShowCurrentChapter(updatedValue),
               ),
             ],
+          );
+        if (embedded) return listView;
+        return SafeScaffold(
+          appBar: AppBar(
+            title: Text(context.tr("SettingsScreen.TextSettings")),
           ),
+          body: listView,
         );
       },
     );

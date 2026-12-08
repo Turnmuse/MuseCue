@@ -19,7 +19,7 @@ final class ScriptProvider extends $NotifierProvider<Script, ScriptState> {
         argument: null,
         retry: null,
         name: r'scriptProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );

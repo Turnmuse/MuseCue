@@ -17,7 +17,7 @@ abstract class ScriptState with _$ScriptState {
   }) = _ScriptState;
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 class Script extends _$Script {
   @override
   ScriptState build() => ScriptState(

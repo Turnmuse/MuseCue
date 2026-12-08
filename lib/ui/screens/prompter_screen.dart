@@ -8,6 +8,9 @@ import 'package:tiefprompt/core/constants.dart';
 import 'package:tiefprompt/core/control_buttons.dart';
 import 'package:tiefprompt/core/debouncer.dart';
 import 'package:tiefprompt/core/prompter_orientation.dart';
+import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
+import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:tiefprompt/features/voice_follow/ui/voice_follow_hud.dart';
 import 'package:tiefprompt/models/keybinding.dart';
 import 'package:tiefprompt/providers/all_chapter_provider.dart';
 import 'package:tiefprompt/providers/commands_provider.dart';
@@ -22,6 +25,7 @@ import 'package:tiefprompt/ui/widgets/current_chapter_banner.dart';
 import 'package:tiefprompt/ui/widgets/elapsed_time_display.dart';
 import 'package:tiefprompt/ui/widgets/prompter_bottom_bar.dart';
 import 'package:tiefprompt/ui/widgets/prompter_control_buttons_overlay.dart';
+import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
 import 'package:tiefprompt/ui/widgets/prompter_top_bar.dart';
 import 'package:tiefprompt/ui/widgets/vertical_margin.dart';
 import 'package:tiefprompt/ui/widgets/scrollable_text.dart';
@@ -179,14 +183,36 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
               PrompterControlButtonsOverlay(),
             if (ref.watch(controlsVisibleProvider)) PrompterTopBar(),
             if (ref.watch(controlsVisibleProvider)) PrompterBottomBar(),
-            if (prompterConfig.voiceActivationEnabled)
+            if (ref.watch(liveSettingsVisibleProvider))
+              const PrompterLiveSettingsOverlay(),
+            if (prompterConfig.voiceActivationEnabled ||
+                prompterConfig.showElapsedTime ||
+                ref.watch(scrollModeProvider) == PrompterScrollMode.voiceFollow)
               Positioned(
-                top: 12,
-                right: 12,
-                child: AudioLevelDisplay(config: prompterConfig),
+                top: ref.watch(controlsVisibleProvider) ? 84 : 16,
+                left: ref.watch(liveSettingsDockedRightProvider) ? 14 : null,
+                right: ref.watch(liveSettingsDockedRightProvider) ? null : 14,
+                child: SafeArea(
+                  child: Column(
+                    crossAxisAlignment:
+                        ref.watch(liveSettingsDockedRightProvider)
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.end,
+                    spacing: 8,
+                    children: [
+                      if (ref.watch(scrollModeProvider) ==
+                          PrompterScrollMode.voiceFollow)
+                        const VoiceFollowHud(),
+                      if (prompterConfig.voiceActivationEnabled &&
+                          ref.watch(scrollModeProvider) ==
+                              PrompterScrollMode.voiceVolume)
+                        AudioLevelDisplay(config: prompterConfig),
+                      if (prompterConfig.showElapsedTime)
+                        const ElapsedTimeDisplay(),
+                    ],
+                  ),
+                ),
               ),
-            if (prompterConfig.showElapsedTime)
-              Positioned(top: 96, right: 12, child: ElapsedTimeDisplay()),
             if (displayCountdown && prompterConfig.countdownDuration > 0)
               CountdownTimer(
                 duration: prompterConfig.countdownDuration.toInt(),
@@ -199,6 +225,9 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
 
   @override
   void dispose() {
+    unawaited(
+      ref.read(voiceFollowSessionProvider.notifier).stop(updateState: false),
+    );
     SystemChrome.setPreferredOrientations([]);
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,

@@ -10,7 +10,9 @@ import 'package:tiefprompt/ui/widgets/app_settings.dart';
 import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
 
 class DisplaySettingsScreen extends ConsumerWidget {
-  const DisplaySettingsScreen({super.key});
+  final bool embedded;
+
+  const DisplaySettingsScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,11 +24,7 @@ class DisplaySettingsScreen extends ConsumerWidget {
       builder: (ref, value) {
         final prompterConfig = value.config;
 
-        return SafeScaffold(
-          appBar: AppBar(
-            title: Text(context.tr("SettingsScreen.DisplaySettings.Title")),
-          ),
-          body: ListView(
+        final listView = ListView(
             children: [
               BooleanAppSetting(
                 key: const Key("DisplaySettingsScreen.BooleanAppSetting_FlipX"),
@@ -265,7 +263,13 @@ class DisplaySettingsScreen extends ConsumerWidget {
                     .setPrompterTextColor(updatedValue),
               ),
             ],
+          );
+        if (embedded) return listView;
+        return SafeScaffold(
+          appBar: AppBar(
+            title: Text(context.tr("SettingsScreen.DisplaySettings.Title")),
           ),
+          body: listView,
         );
       },
     );

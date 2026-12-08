@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 import 'package:tiefprompt/core/constants.dart';
+import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
+import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:tiefprompt/features/voice_follow/ui/model_manager_screen.dart';
 import 'package:tiefprompt/providers/settings_provider.dart';
 import 'package:tiefprompt/ui/widgets/app_settings.dart';
 import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
@@ -10,7 +13,9 @@ import 'package:tiefprompt/ui/widgets/audio_level_display.dart';
 import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
 
 class ScrollSettingsScreen extends ConsumerStatefulWidget {
-  const ScrollSettingsScreen({super.key});
+  final bool embedded;
+
+  const ScrollSettingsScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<ScrollSettingsScreen> createState() =>
@@ -71,12 +76,42 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
               ));
             }
 
-            return SafeScaffold(
-              appBar: AppBar(
-                title: Text(context.tr("SettingsScreen.ScrollSettings.Title")),
-              ),
-              body: ListView(
+            final scrollMode = ref.watch(scrollModeProvider);
+            final modelManagerState = ref.watch(modelManagerProvider);
+            final activeModel = modelManagerState.selectedModel;
+
+            final listView = ListView(
                 children: [
+                  DropdownAppSetting<PrompterScrollMode>(
+                    key: const Key("SettingsScreen.ScrollSettings.ScrollMode"),
+                    feature: Feature.scrollSpeed,
+                    value: scrollMode,
+                    displayText: "滚动模式",
+                    onValueChanged: (updatedMode) => ref
+                        .read(scrollModeProvider.notifier)
+                        .setMode(updatedMode),
+                    values: const [
+                      ("自动匀速滚动", PrompterScrollMode.autoScroll),
+                      ("声音分贝触发滚动", PrompterScrollMode.voiceVolume),
+                      ("语音文字跟随滚动（离线）", PrompterScrollMode.voiceFollow),
+                    ],
+                  ),
+                  if (scrollMode == PrompterScrollMode.voiceFollow)
+                    ListTile(
+                      leading: const Icon(Icons.record_voice_over_outlined),
+                      title: const Text("离线语音模型管理"),
+                      subtitle: Text(
+                        activeModel != null
+                            ? "当前模型：${activeModel.name}"
+                            : "尚未安装模型，点此下载或本地导入",
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ModelManagerScreen(),
+                        ),
+                      ),
+                    ),
                   NumberAppSetting(
                     key: const Key(
                       "SettingsScreen.ScrollSettings.DefaultScrollSpeed",
@@ -120,13 +155,17 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                       "SettingsScreen.ScrollSettings.VoiceActivation",
                     ),
                     feature: Feature.voiceActivation,
-                    value: prompterConfig.voiceActivationEnabled,
+                    value: scrollMode == PrompterScrollMode.voiceVolume,
                     displayText: context.tr(
                       "SettingsScreen.ScrollSettings.VoiceActivation",
                     ),
                     onValueChanged: (updatedValue) => ref
-                        .read(settingsProvider.notifier)
-                        .setVoiceActivationEnabled(updatedValue),
+                        .read(scrollModeProvider.notifier)
+                        .setMode(
+                          updatedValue
+                              ? PrompterScrollMode.voiceVolume
+                              : PrompterScrollMode.autoScroll,
+                        ),
                   ),
                   NumberAppSetting(
                     key: const Key(
@@ -186,7 +225,13 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                     }),
                   ),
                 ],
+              );
+            if (widget.embedded) return listView;
+            return SafeScaffold(
+              appBar: AppBar(
+                title: Text(context.tr("SettingsScreen.ScrollSettings.Title")),
               ),
+              body: listView,
             );
           },
         );

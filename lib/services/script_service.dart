@@ -10,12 +10,14 @@ part 'script_service.g.dart';
 
 class ScriptDisplayData {
   final String title;
+  final String preview;
   final DateTime createdAt;
   final int id;
 
   ScriptDisplayData({
     required this.id,
     required this.title,
+    required this.preview,
     required this.createdAt,
   });
 }
@@ -32,15 +34,24 @@ class ScriptService extends _$ScriptService {
 
   Stream<List<ScriptDisplayData>> getScripts() => _databaseManagers.scriptModel
       .filter((f) => f.ephemeral.equals(false))
+      .orderBy((o) => o.createdAt.desc())
       .asyncMap(_mapToDisplay)
       .watch();
 
-  Future<ScriptDisplayData> _mapToDisplay(ScriptModelData script) async =>
-      ScriptDisplayData(
-        id: script.id,
-        title: script.title,
-        createdAt: script.createdAt,
-      );
+  Future<ScriptDisplayData> _mapToDisplay(ScriptModelData script) async {
+    final normalized = script.scriptText
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final preview = normalized.length > 120
+        ? '${normalized.substring(0, 120)}…'
+        : normalized;
+    return ScriptDisplayData(
+      id: script.id,
+      title: script.title,
+      preview: preview,
+      createdAt: script.createdAt,
+    );
+  }
 
   Future<ScriptModelData> loadScript(int scriptId) async =>
       await _databaseManagers.scriptModel

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -429,71 +431,167 @@ class NumberAppSetting extends StatefulAppSetting {
 }
 
 class _NumberAppSettingState extends StatefulAppSettingState<NumberAppSetting> {
-  double selectedValue = 0;
+  late double _currentValue;
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
-    selectedValue = widget.value;
-
     super.initState();
+    _currentValue = widget.value.clamp(widget.min, widget.max);
+    _controller = TextEditingController(text: _formatValue(_currentValue));
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
   }
 
-  void _showDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              16.0,
-              16.0,
-              16.0,
-              MediaQuery.of(context).viewInsets.bottom + 16.0,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+  @override
+  void didUpdateWidget(covariant NumberAppSetting oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value &&
+        !_focusNode.hasFocus &&
+        (_debounceTimer == null || !_debounceTimer!.isActive)) {
+      _currentValue = widget.value.clamp(widget.min, widget.max);
+      _controller.text = _formatValue(_currentValue);
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _formatValue(double v) => v.toStringAsFixed(1);
+
+  double _snapAndClamp(double raw) {
+    final snapped = widget.stepSize == null
+        ? raw
+        : (raw / widget.stepSize!).round() * widget.stepSize!;
+    return snapped.clamp(widget.min, widget.max).toDouble();
+  }
+
+  void _commitValue(double value) {
+    _debounceTimer?.cancel();
+    if ((value - widget.value).abs() > 0.0001) {
+      widget.onValueChanged(value);
+    }
+  }
+
+  void _handleFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _commitFromText();
+    }
+  }
+
+  void _commitFromText() {
+    final parsed = double.tryParse(_controller.text.trim());
+    if (parsed == null) {
+      _controller.text = _formatValue(_currentValue);
+      return;
+    }
+    final clamped = _snapAndClamp(parsed);
+    setState(() {
+      _currentValue = clamped;
+      _controller.text = _formatValue(clamped);
+    });
+    _commitValue(clamped);
+  }
+
+  void _onSliderChanged(double newValue) {
+    final snapped = _snapAndClamp(newValue);
+    setState(() {
+      _currentValue = snapped;
+      _controller.text = _formatValue(snapped);
+    });
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 220), () {
+      _commitValue(_currentValue);
+    });
+  }
+
+  void _onSliderChangeEnd(double newValue) {
+    final snapped = _snapAndClamp(newValue);
+    setState(() {
+      _currentValue = snapped;
+      _controller.text = _formatValue(snapped);
+    });
+    _commitValue(snapped);
+  }
+
+  @override
+  Widget buildSetting(BuildContext context) {
+    final theme = Theme.of(context);
+    final divisions = widget.stepSize == null
+        ? null
+        : ((widget.max - widget.min) / widget.stepSize!).round();
+
+    return Opacity(
+      opacity: widget.enabled ? 1.0 : 0.45,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Text(widget.displayText, style: TextStyle(fontSize: 18)),
-                Text(
-                  widget.value.toStringAsFixed(1) +
-                      (widget.unit == null ? "" : " ${widget.unit!}"),
-                  style: TextStyle(fontSize: 12),
-                ),
-                DecimalPicker(
-                  min: widget.min,
-                  max: widget.max,
-                  stepSize: widget.stepSize,
-                  initialValue: widget.value,
-                  onChanged: (value) => setState(() => selectedValue = value),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    widget.onValueChanged(selectedValue);
-                    Navigator.pop(context);
-                  },
+                Expanded(
                   child: Text(
-                    context.tr(
-                      "SettingsScreen.NumberAppSetting.ElevatedButton_Save",
+                    widget.displayText,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 82,
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    enabled: widget.enabled,
+                    textAlign: TextAlign.end,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d*$')),
+                    ],
+                    onSubmitted: (_) => _commitFromText(),
+                    onTapOutside: (_) {
+                      if (_focusNode.hasFocus) {
+                        _focusNode.unfocus();
+                      }
+                    },
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      suffixText: widget.unit != null ? " ${widget.unit}" : null,
+                      suffixStyle: theme.textTheme.bodySmall,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget buildSetting(BuildContext context) {
-    return ListTile(
-      title: Text(widget.displayText),
-      enabled: widget.enabled,
-      trailing: const Icon(Icons.chevron_right),
-      subtitle: Text("${widget.value.toStringAsFixed(1)} ${widget.unit}"),
-      onTap: widget.enabled ? () => _showDialog(context) : null,
+            Slider(
+              value: _currentValue.clamp(widget.min, widget.max),
+              min: widget.min,
+              max: widget.max,
+              divisions: divisions != null && divisions > 0 ? divisions : null,
+              onChanged: widget.enabled ? _onSliderChanged : null,
+              onChangeEnd: widget.enabled ? _onSliderChangeEnd : null,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

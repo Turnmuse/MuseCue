@@ -48,7 +48,16 @@
     "FreeVersion_BuyPro": "Buy Pro",
     "PaidVersion": "TiefPrompt Pro",
     "PaidVersion_Explanation": "Thank you for purchasing TiefPrompt Pro! Your support means the world. You're not just unlocking extra features - you're helping this project stay alive, maintained, and hopefully even better with time. This app is a labour of love, and your contribution helps cover hosting, development, testing devices, and way too much coffee.\n\nSeriously, thank you for making this possible.",
-    "Understood": "Understood"
+    "Understood": "Understood",
+    "SearchHint": "Search scripts by title or content...",
+    "NewScript": "New Script",
+    "ImportFile": "Import File",
+    "DeleteConfirmTitle": "Delete Script?",
+    "DeleteConfirmBody": "Are you sure you want to permanently delete \"{}\"?",
+    "EmptyPreview": "No content yet",
+    "AutoSaved": "Auto-saved",
+    "Saving": "Saving...",
+    "ScriptCount": "{} scripts"
   },
   "SettingsScreen": {
     "title": "Settings",
@@ -264,6 +273,8 @@
     "IconButton_IncreaseSpeed": "Increase Speed",
     "IconButton_TextFormat": "Font Settings",
     "IconButton_Settings": "Settings",
+    "IconButton_LiveSettings": "Live Settings Panel",
+    "LiveSettings_SwitchSide": "Switch panel side",
     "TheEnd": "The End",
     "ElapsedTime": {
       "UnitSeconds": "s",

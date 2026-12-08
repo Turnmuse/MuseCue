@@ -3,6 +3,10 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:tiefprompt/core/utilities.dart';
+import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:tiefprompt/features/voice_follow/ui/model_manager_screen.dart';
 import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
 import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +70,21 @@ class SettingsScreen extends ConsumerWidget {
               displayText: context.tr("SettingsScreen.ScrollSettings.Title"),
               feature: Feature.scrollSettings,
               value: "/settings/scroll",
+            ),
+            ListTile(
+              key: const Key("SettingsScreen.VoiceFollowModels"),
+              leading: const Icon(Icons.record_voice_over_outlined),
+              title: const Text("离线语音模型管理"),
+              subtitle: Text(
+                ref.watch(modelManagerProvider).selectedModel?.name ??
+                    "下载或本地导入离线语音跟随模型",
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ModelManagerScreen(),
+                ),
+              ),
             ),
             LinkAppSetting(
               key: const Key("SettingsScreen.KeybindingsSettings"),
@@ -162,6 +181,79 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(context.tr("SettingsScreen.ViewLogs")),
               onTap: () => context.push('/settings/logs'),
             ),
+            const Divider(),
+            ListTile(
+              key: const Key("SettingsScreen.FeatureVersion"),
+              leading: const Icon(Icons.verified_outlined),
+              title: Text(
+                context.tr(ref.watch(featuresProvider).featureName),
+              ),
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    content: SingleChildScrollView(
+                      child: ref
+                          .read(featuresProvider.notifier)
+                          .getFeaturePopup()(dialogContext),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => dialogContext.pop(),
+                        child: Text(context.tr("HomeScreen.Understood")),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              key: const Key("SettingsScreen.SourceCode"),
+              leading: const Icon(Icons.code),
+              title: Text(context.tr("HomeScreen.IconButton_SourceCode")),
+              onTap: () => launchUrlFromString(kRepoUrl),
+            ),
+            FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (buildContext, packageInfo) => ListTile(
+                key: const Key("SettingsScreen.About"),
+                leading: const Icon(Icons.info_outline),
+                title: Text(context.tr("HomeScreen.IconButton_About")),
+                subtitle: packageInfo.hasData
+                    ? Text(
+                        "v${packageInfo.data!.version} (Build ${packageInfo.data!.buildNumber})",
+                      )
+                    : null,
+                onTap: () => showAboutDialog(
+                  context: context,
+                  applicationName: context.tr("title"),
+                  applicationLegalese:
+                      "${context.tr("copyright")}\n${context.tr("credits")}",
+                  applicationVersion:
+                      "${packageInfo.data?.version} (Build ${packageInfo.data?.buildNumber})",
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 8,
+                        children: [
+                          Text(context.tr("AboutDialog.Text_PrivacyText")),
+                          ElevatedButton(
+                            onPressed: () =>
+                                launchUrlFromString(kPrivacyPolicyUrl),
+                            child: Text(
+                              context.tr("AboutDialog.ElevatedButton_Privacy"),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Divider(),
             ListTile(
               key: const Key("SettingsScreen.ListTile_Reset"),
               hoverColor: const Color.fromARGB(255, 255, 175, 169),

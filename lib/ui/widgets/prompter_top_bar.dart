@@ -9,13 +9,22 @@ class PrompterTopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final script = ref.watch(scriptProvider);
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final barBackground = onSurface.computeLuminance() > 0.5
+        ? Colors.black.withAlpha(210)
+        : Colors.white.withAlpha(220);
 
     return Positioned(
       top: 0,
       left: 0,
       right: 0,
       child: Container(
-        color: Theme.of(context).colorScheme.onSurface.withAlpha(120),
+        decoration: BoxDecoration(
+          color: barBackground,
+          border: Border(
+            bottom: BorderSide(color: onSurface.withAlpha(45), width: 1),
+          ),
+        ),
         padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
         child: SafeArea(
           bottom: false,
@@ -24,20 +33,14 @@ class PrompterTopBar extends ConsumerWidget {
             spacing: 12,
             children: [
               IconButton(
-                icon: Icon(
-                  Icons.close,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+                icon: Icon(Icons.close, color: onSurface),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               Expanded(
                 child: Text(
                   script.title ?? context.tr("empty_title"),
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 20,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                  style: TextStyle(fontSize: 20, color: onSurface),
                 ),
               ),
             ],

@@ -12,9 +12,9 @@ import 'package:tiefprompt/providers/combining_provider.dart';
 import 'package:tiefprompt/providers/feature_provider.dart';
 import 'package:tiefprompt/providers/fonts_provider.dart';
 import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
 import 'package:tiefprompt/providers/theme_provider.dart';
 import 'package:tiefprompt/ui/screens/reset_settings_screen.dart';
+import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
 
 class _BoolToggle extends Notifier<bool> {
   _BoolToggle(this._initial);
@@ -35,34 +35,10 @@ class PrompterBottomBar extends ConsumerWidget {
   const PrompterBottomBar({super.key});
 
   List<Widget> _getWidgetButtons(BuildContext context, WidgetRef ref) {
+    final liveSettingsVisible = ref.watch(liveSettingsVisibleProvider);
     return [
       _ButtonGroup(
-        leadingWidth: 50,
-        children: [
-          IconButton(
-            icon: Icon(Icons.save),
-            tooltip: context.tr("PrompterScreen.IconButton_Save"),
-            onPressed: () => ref
-                .read(settingsProvider.notifier)
-                .applySettingsFromPrompter(ref.read(prompterProvider)),
-          ),
-        ],
-      ),
-      _ButtonGroup(
-        children: [
-          _FeatureGatedIconButton(
-            feature: Feature.displaySettings,
-            displayText: context.tr(
-              "PrompterScreen.IconButton_DisplaySettings",
-            ),
-            icon: Icon(Icons.display_settings),
-            tooltip: context.tr("PrompterScreen.IconButton_DisplaySettings"),
-            onPressed: () =>
-                ref.read(displaySettingsVisibleProvider.notifier).toggle(),
-          ),
-        ],
-      ),
-      _ButtonGroup(
+        leadingWidth: 16,
         children: [
           _FeatureGatedIconButton(
             feature: Feature.scrollSpeed,
@@ -97,24 +73,18 @@ class PrompterBottomBar extends ConsumerWidget {
         ],
       ),
       _ButtonGroup(
-        children: [
-          _FeatureGatedIconButton(
-            feature: Feature.textSettings,
-            displayText: context.tr("PrompterScreen.IconButton_TextFormat"),
-            icon: Icon(Icons.text_format),
-            tooltip: context.tr("PrompterScreen.IconButton_TextFormat"),
-            onPressed: () =>
-                ref.read(fontSettingsVisibleProvider.notifier).toggle(),
-          ),
-        ],
-      ),
-      _ButtonGroup(
-        trailingWidth: 50,
+        trailingWidth: 16,
         children: [
           IconButton(
-            icon: Icon(Icons.settings),
-            tooltip: context.tr("PrompterScreen.IconButton_Settings"),
-            onPressed: () => context.push("/settings"),
+            icon: Icon(
+              Icons.tune,
+              color: liveSettingsVisible
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
+            ),
+            tooltip: context.tr("PrompterScreen.IconButton_LiveSettings"),
+            onPressed: () =>
+                ref.read(liveSettingsVisibleProvider.notifier).toggle(),
           ),
         ],
       ),
@@ -139,7 +109,17 @@ class PrompterBottomBar extends ConsumerWidget {
           right: 0,
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurface.withAlpha(120),
+              color:
+                  Theme.of(context).colorScheme.onSurface.computeLuminance() >
+                      0.5
+                  ? Colors.black.withAlpha(210)
+                  : Colors.white.withAlpha(220),
+              border: Border(
+                top: BorderSide(
+                  color: Theme.of(context).colorScheme.onSurface.withAlpha(45),
+                  width: 1,
+                ),
+              ),
             ),
             padding: const EdgeInsets.symmetric(
               vertical: 12.0,
