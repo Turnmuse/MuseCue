@@ -385,7 +385,10 @@ class _KeybindingAppSettingState
 
   Widget _getBindingsDisplay() {
     if (widget.bindings.isEmpty) {
-      return Text("No Binding", style: TextStyle(fontStyle: FontStyle.italic));
+      return Text(
+        "SettingsScreen.KeybindingsSettings.NoBinding".tr(),
+        style: TextStyle(fontStyle: FontStyle.italic),
+      );
     }
 
     if (widget.bindings.length == 1) {

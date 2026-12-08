@@ -154,6 +154,7 @@
       "CaptureBindingTitle": "Press a key combination",
       "CaptureBindingHint": "Hold Ctrl, Alt, Shift, or Meta and press a key.",
       "ResetBindings": "Reset all bindings to defaults",
+      "NoBinding": "No Binding",
       "playPause": "Play/Pause",
       "scrollUpSmall": "Small Scroll Up",
       "scrollDownSmall": "Small Scroll Down",
@@ -263,6 +264,7 @@
     "IconButton_IncreaseSpeed": "Increase Speed",
     "IconButton_TextFormat": "Font Settings",
     "IconButton_Settings": "Settings",
+    "TheEnd": "The End",
     "ElapsedTime": {
       "UnitSeconds": "s",
       "UnitMinutes": "m",

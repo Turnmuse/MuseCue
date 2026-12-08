@@ -1,110 +1,355 @@
 {
-    "title": "TiefPrompt 提词器",
-    "empty_title": "新的稿子",
-    "copyright": "Lena Tauchner 享有软件的著作权\n\n软件分发协议：MIT License\n查看项目附带的LICENSE文档了解更多\n",
-    "credits": "感谢以下贡献者提供软件的翻译\n中文翻译： @TaoEngine",
-    "AboutDialog": {
-        "Text_PrivacyText": "隐私政策简要：\n本软件承诺不会向第三方平台传输您的所有数据，不会收集您的个人信息，并且不会分析您的内容个性化喜好；\n您在使用本软件前须仔细阅读隐私政策并经过同意才能使用；\n详细的隐私政策及变动信息请参考作者的官方网站。",
-        "ElevatedButton_Privacy": "查看隐私政策"
+  "title": "TiefPrompt 提词器",
+  "empty_title": "未命名稿件",
+  "copyright": "Copyright © 2025 Lena Tauchner\n保留所有权利。\n\n本项目采用 MIT 协议开源，详情请参阅 LICENSE 文件。\n",
+  "credits": "感谢以下贡献者提供软件翻译：\n 中文：@TaoEngine\n 俄语：@Xapitonov\n 阿拉伯语：@shadigaafar",
+  "ProFeatureDisabled": "此功能仅在专业版中可用。",
+  "AboutDialog": {
+    "Text_PrivacyText": "本应用不会收集任何个人数据，也不会向第三方共享数据。如需了解更多，请查看我们的隐私政策。",
+    "ElevatedButton_Privacy": "隐私政策"
+  },
+  "ChangelogModal": {
+    "title": "更新日志",
+    "close": "关闭"
+  },
+  "HomeScreen": {
+    "TitleField_heading": "稿件标题",
+    "TitleField_hintText": "输入稿件标题",
+    "TextField_heading": "稿件内容",
+    "TextField_hintText": "输入需要提词的稿件内容",
+    "ElevatedButton_Start": "开始提词",
+    "ElevatedButton_Select": "从设备选择稿件",
+    "ElevatedButton_Save": "保存稿件",
+    "IconButton_Settings": "设置",
+    "IconButton_SourceCode": "查看源代码",
+    "IconButton_About": "关于",
+    "BottomSheet": {
+      "Text_Title": "保存稿件",
+      "TextField_hintText": "输入稿件名称",
+      "ElevatedButton_Save": "保存"
     },
-    "HomeScreen": {
-        "TextField_hintText": "输入需要提词的稿子",
-        "ElevatedButton_Start": "我要读稿了",
-        "ElevatedButton_Select": "选择保存过的提词",
-        "ElevatedButton_Save": "保存本次提词",
-        "IconButton_Settings": "提词器设置",
-        "IconButton_SourceCode": "进作者的Github看看",
-        "IconButton_About": "关于此软件",
-        "BottomSheet": {
-            "Text_Title": "保存提词",
-            "TextField_hintText": "起一个好记的提词名称",
-            "ElevatedButton_Save": "保存"
-        }
+    "DiscardConfirmDialog": {
+      "Title": "放弃更改？",
+      "Body": "加载其他稿件将丢弃当前稿件的未保存更改。确定要继续并放弃所有更改吗？",
+      "Cancel": "取消",
+      "Confirm": "确认并放弃"
     },
-    "SettingsScreen": {
-        "title": "提词器设置",
-        "NumberAppSetting": {
-            "Value": "输入一个数",
-            "ElevatedButton_Save": "保存设置"
-        },
-        "DropdownAppSetting_DefaultLanguage": "默认语言",
-        "NumberAppSetting_DefaultFontSize": "默认字体大小",
-        "NumberAppSetting_DefaultFontSize_Unit": "点",
-        "DropdownAppSetting_DefaultTextAlignment": "默认文字排版",
-        "DropdownAppSetting_DefaultTextAlignment_Unit": {
-            "Left": "靠左对齐",
-            "Center": "居中",
-            "Right": "靠右对齐",
-            "Justified": "两端并齐"
-        },
-        "DropdownAppSetting_DefaultFontFamily": "默认字体",
-        "BooleanAppSetting_DefaultFlipX": "默认镜像X轴 - 搭配分光镜使用",
-        "BooleanAppSetting_DefaultFlipY": "默认镜像Y轴 - 搭配分光镜使用",
-        "BooleanAppSetting_ReadingIndicatorBoxes": "显示助读区",
-        "NumberAppSetting_ReadingIndicatorBoxes": "助读区的默认高度",
-        "NumberAppSetting_ReadingIndicatorBoxes_Unit": "百分比 - 按屏幕高度",
-        "NumberAppSetting_SideMargin": "文字与屏幕边缘的默认宽度比值",
-        "NumberAppSetting_SideMargin_Unit": "百分比 - 按屏幕宽度",
-        "ListTile_Reset": "重置所有设置",
-        "Reset_Warning": "你晓不晓得点完确认后所有设置将被重置！",
-        "DropdownAppSetting_Theme": "应用主题",
-        "NumberAppSetting_VerticalMarginBoxes_Unit": "百分比 - 按屏幕高度",
-        "ColorAppSetting_AppPrimaryColor": "应用主题色",
-        "ColorAppSetting_PrompterBackgroundColor": "提词器背景颜色",
-        "ColorAppSetting_PrompterTextColor": "提词器文本颜色",
-        "DisplaySettings": {
-            "Title": "调整提词器的显示"
-        },
-        "TextSettings": "调整提词器的文本",
-        "Abort": "点错了",
-        "Confirm": "是的我要这样做",
-        "BooleanAppSetting_VerticalMarginBoxes": "显示文字遮罩",
-        "NumberAppSetting_VerticalMarginBoxes": "文字遮罩的默认高度",
-        "BooleanAppSetting_VerticalMarginBoxes_FadeEnabled": "为文字遮罩启用渐变",
-        "NumberAppSetting_VerticalMarginBoxes_FadeLength": "遮罩渐变的默认高度",
-        "NumberAppSetting_VerticalMarginBoxes_FadeLength_Unit": "百分比 - 按屏幕高度",
-        "ScrollSettings": {
-            "DefaultScrollSpeed": "默认滚动速度",
-            "DefaultScrollSpeed_Unit": "行每秒",
-            "CountdownTimer": "提词器启动倒计时的默认时间",
-            "CountdownTimer_Unit": "秒"
-        }
+    "NewOrOverrideDialog": {
+      "Title": "覆盖当前稿件还是另存为新稿件？",
+      "NewScript": "另存为新稿件",
+      "OverrideScript": "覆盖当前稿件"
     },
-    "PrompterScreen": {
-        "speed": "{} 倍速",
-        "fontsize": "{} 点字体",
-        "IconButton_DisplaySettings": "调整提词器",
-        "IconButton_DecreaseSpeed": "放慢滚动速度",
-        "IconButton_TogglePlayPause": "启停提词器",
-        "IconButton_IncreaseSpeed": "提高滚动速度",
-        "IconButton_TextFormat": "调整字体",
-        "IconButton_Settings": "提词器设置",
-        "SimpleDialog_TextFormat": {
-            "title": "调整字体",
-            "fontsize": "{} 点字体",
-            "IconButton_TextIncrease": "放大字体",
-            "IconButton_TextDecrease": "缩小字体",
-            "IconButton_Left": "靠左对齐",
-            "IconButton_Center": "居中",
-            "IconButton_Right": "靠右对齐",
-            "IconButton_Justified": "两端并齐"
-        },
-        "SimpleDialog_DisplaySettings": {
-            "title": "调整提词器",
-            "IconButton_FlipX": "镜像X轴",
-            "IconButton_FlipY": "镜像Y轴",
-            "IconButton_ReadingIndicatorBoxes": "显示助读区",
-            "Slider_SideMargin": "与边缘的宽度",
-            "Slider_Countdown": "提词器倒计时",
-            "IconButton_VerticalMarginBoxes": "显示文字遮罩",
-            "IconButton_FadeEnabled": "为文字遮罩启用渐变"
-        },
-        "IconButton_Save": "保存提词器的设置"
+    "UnverifiedBuild": "未验证的构建版本",
+    "UnverifiedBuild_Explanation": "当前构建版本未经验证，可能不稳定或存在缺陷，请自行承担使用风险。如需构建已验证版本，请使用 main_foss.dart 作为入口文件。",
+    "FossVersion": "自由开源版本",
+    "FossVersion_Explanation": "这是一个自由开源项目，意味着你可以永久免费使用本应用，所有功能均可无限制使用。这是一个倾注了大量心血的社区项目，如果你喜欢并希望它持续维护，欢迎考虑捐赠支持。你可以在源代码仓库中找到最新的捐赠链接。",
+    "FreeVersion": "免费版本",
+    "FreeVersion_Explanation": "这是一个自由开源项目。但维护 TiefPrompt 需要耗费大量时间和资金成本（包括开发、设计以及各平台分发费用等）。为了让项目可持续维护，我采用了免费增值模式：应用本身免费使用，部分高级功能仅在专业版中提供。\n\n如果你不方便或不愿付费，依然欢迎使用免费功能，或者自行从源码编译——完全没关系。\n\n希望你能理解，也希望这款应用能真正帮到你。",
+    "FreeVersion_BuyPro": "购买专业版",
+    "PaidVersion": "TiefPrompt 专业版",
+    "PaidVersion_Explanation": "非常感谢你购买 TiefPrompt 专业版！你的支持对我意义重大。你不仅解锁了更多功能，也在帮助这个项目持续生存、维护并变得更好。\n\n衷心感谢你的支持！",
+    "Understood": "知道了"
+  },
+  "SettingsScreen": {
+    "title": "设置",
+    "NumberAppSetting": {
+      "Value": "输入数值",
+      "ElevatedButton_Save": "保存"
     },
-    "OpenFileScreen": {
-        "title": "选择提词",
-        "if_empty": "空空如也，存点提词试试。",
-        "ElevatedButton_Select": "打开作为提词的文件",
-        "ListTile_Delete": "删除（谨慎点）"
+    "DropdownAppSetting_DefaultLanguage": "默认语言",
+    "DropdownAppSetting_Theme": "应用主题",
+    "DropdownAppSetting_Theme_light": "浅色",
+    "DropdownAppSetting_Theme_dark": "深色",
+    "DropdownAppSetting_Theme_system": "跟随系统",
+    "NumberAppSetting_DefaultFontSize": "默认字体大小",
+    "NumberAppSetting_DefaultFontSize_Unit": "px",
+    "DropdownAppSetting_DefaultTextAlignment": "文字对齐方式",
+    "DropdownAppSetting_DefaultTextAlignment_Unit": {
+      "Left": "左对齐",
+      "Center": "居中对齐",
+      "Right": "右对齐",
+      "Justified": "两端对齐"
+    },
+    "ElevatedButton_Save": "保存",
+    "DropdownAppSetting_DefaultFontFamily": "字体",
+    "LinkAppSetting_CustomFonts": "管理自定义字体",
+    "BooleanAppSetting_DefaultFlipX": "默认水平镜像（X轴）",
+    "BooleanAppSetting_DefaultFlipY": "默认垂直镜像（Y轴）",
+    "BooleanAppSetting_ReadingIndicatorBoxes": "显示阅读指示框",
+    "BooleanAppSetting_Markdown": "启用 Markdown 渲染",
+    "BooleanAppSetting_ShowCurrentChapter": "显示当前章节",
+    "BooleanAppSetting_ControlButtons": "启用屏幕控制按钮",
+    "DropdownAppSetting_ControlButtonPosition": {
+      "Label": "控制按钮位置",
+      "left": "左侧",
+      "top": "顶部",
+      "right": "右侧",
+      "bottom": "底部"
+    },
+    "ShowHelpRequest": "再次显示支持与帮助说明",
+    "ShowChangelog": "查看更新日志",
+    "ViewLogs": "查看日志",
+    "NumberAppSetting_ReadingIndicatorBoxes": "阅读指示框高度",
+    "NumberAppSetting_ReadingIndicatorBoxes_Unit": "%",
+    "BooleanAppSetting_VerticalMarginBoxes": "启用上下遮罩边距",
+    "NumberAppSetting_VerticalMarginBoxes": "上下遮罩边距高度",
+    "NumberAppSetting_VerticalMarginBoxes_Unit": "%",
+    "BooleanAppSetting_VerticalMarginBoxes_FadeEnabled": "启用上下遮罩渐变",
+    "NumberAppSetting_VerticalMarginBoxes_FadeLength": "渐变长度",
+    "NumberAppSetting_VerticalMarginBoxes_FadeLength_Unit": "%",
+    "NumberAppSetting_SideMargin": "左右边距",
+    "NumberAppSetting_SideMargin_Unit": "%",
+    "ColorAppSetting_AppPrimaryColor": "应用主题色",
+    "ColorAppSetting_PrompterBackgroundColor": "提词器背景颜色",
+    "ColorAppSetting_PrompterTextColor": "提词器文字颜色",
+    "ColorAppSetting_Disabled": "启用“使用系统配色”时无法手动设置此颜色",
+    "BooleanAppSetting_UseSystemColors": "使用系统配色",
+    "DropdownAppSetting_DefaultTextDirectionMode": "默认文字方向",
+    "DropdownAppSetting_DefaultTextDirectionMode_Unit": {
+      "ltr": "从左到右",
+      "rtl": "从右到左",
+      "auto": "自动"
+    },
+    "DropdownAppSetting_PrompterOrientation": {
+      "Label": "提词器屏幕方向",
+      "portrait": "竖屏",
+      "landscape": "横屏",
+      "dynamic": "自动旋转"
+    },
+    "DisplaySettings": {
+      "Title": "显示设置"
+    },
+    "TextSettings": "文本设置",
+    "ListTile_Reset": "重置所有设置",
+    "Reset_Warning": "即将重置所有设置，此操作不可撤销！",
+    "Abort": "取消",
+    "Confirm": "确认",
+    "RestorePurchases": "恢复购买",
+    "RestorePurchases_Snackbar": "已恢复购买记录。",
+    "ScrollSettings": {
+      "Title": "滚动设置",
+      "CountdownTimer": "启动倒计时",
+      "CountdownTimer_Unit": "秒",
+      "DefaultScrollSpeed": "默认滚动速度",
+      "DefaultScrollSpeed_Unit": "行/秒",
+      "VoiceActivation": "语音触发滚动",
+      "VoiceActivationThreshold": "语音触发阈值",
+      "VoiceActivationThreshold_Unit": "dB",
+      "VoiceActivationDevices": "语音触发音频设备",
+      "VoiceActivationPreview": "预览语音触发",
+      "UnknownDevice": "未知设备"
+    },
+    "LineHeight": {
+      "EnableCustom": "启用自定义行高",
+      "CustomValue": "自定义行高",
+      "Title": "自定义行高"
+    },
+    "ElapsedTime": {
+      "Title": "显示已用时间"
+    },
+    "KeybindingsSettings": {
+      "Title": "快捷键设置",
+      "ChangeBindings": "修改按键绑定",
+      "AddBinding": "添加按键绑定",
+      "CaptureBindingTitle": "请按下组合键",
+      "CaptureBindingHint": "可按住 Ctrl、Alt、Shift 或 Meta 键并按下任意键。",
+      "ResetBindings": "将所有快捷键重置为默认",
+      "NoBinding": "未绑定",
+      "playPause": "播放/暂停",
+      "scrollUpSmall": "向上微调滚动",
+      "scrollDownSmall": "向下微调滚动",
+      "scrollUp": "向上滚动",
+      "scrollDown": "向下滚动",
+      "pageUp": "向上翻页",
+      "pageDown": "向下翻页",
+      "jumpStart": "跳转到顶部",
+      "jumpEnd": "跳转到底部",
+      "toggleControls": "显示/隐藏控制栏",
+      "speedUp": "加快滚动速度",
+      "speedDown": "减慢滚动速度",
+      "fontSizeUp": "增大字号",
+      "fontSizeDown": "减小字号",
+      "openSettings": "打开设置",
+      "saveSettingsFromPrompter": "从提词器保存设置",
+      "jumpChapterUp": "跳转到上一章节",
+      "jumpChapterDown": "跳转到下一章节"
+    },
+    "SettingsRestore": {
+      "Title": "保存与恢复设置",
+      "Save": "保存当前设置",
+      "Import": "从文件导入设置",
+      "LoadError": "加载已保存的设置时出错。",
+      "NameRequired": "请输入配置名称。",
+      "SaveSuccess": "设置配置已保存。",
+      "ImportSuccess": "设置配置已导入。",
+      "ImportFailed": "导入失败，请检查文件后重试。",
+      "RestoreSuccess": "设置已恢复。",
+      "RestoreFailed": "恢复失败。",
+      "ExportSuccess": "设置配置已导出。",
+      "ExportFailed": "导出失败。",
+      "DeleteSuccess": "设置配置已删除。",
+      "NameSheet": {
+        "Title": "命名此设置配置",
+        "Content": "请为导入的设置配置起一个名称。"
+      },
+      "DeleteDialog": {
+        "Title": "删除设置配置",
+        "Content": "即将永久删除已保存的设置配置“{}”！",
+        "Cancel": "取消",
+        "Confirm": "确认"
+      },
+      "OptionsDialog": {
+        "Title": "更多选项",
+        "Export": "导出设置配置",
+        "FilePickerTitle": "选择导出设置的目标文件",
+        "Delete": "删除设置配置"
+      },
+      "ImportSettings": {
+        "Title": "导入设置配置",
+        "Content": "请选择要导入的设置配置文件。注意：导入的配置将作为新配置添加，不会覆盖当前设置。",
+        "Cancel": "取消",
+        "Import": "选择文件",
+        "InvalidVersion": "无效的配置文件架构版本，请使用与当前 TiefPrompt 版本匹配的配置文件。"
+      },
+      "SaveDialog": {
+        "Title": "保存设置配置",
+        "Content": "你可以将当前设置保存为自定义名称的配置。",
+        "HintText": "输入配置名称",
+        "Cancel": "取消",
+        "Save": "保存"
+      }
+    },
+    "FontSettings": {
+      "Title": "字体设置",
+      "AddFont": "添加字体",
+      "BuiltIn": "内置",
+      "Custom": "自定义",
+      "EditFamilyTooltip": {
+        "BuiltIn": "内置字体无法重命名",
+        "Custom": "重命名字体"
+      },
+      "EditVariantTooltip": {
+        "BuiltIn": "内置字体样式无法编辑",
+        "Custom": "编辑样式"
+      },
+      "MoveVariantTooltip": {
+        "BuiltIn": "内置字体样式无法移动",
+        "Custom": "移动样式到其他字体"
+      },
+      "DeleteVariantTooltip": {
+        "BuiltIn": "内置字体样式无法删除",
+        "Custom": "删除样式"
+      },
+      "MoveFontDialog": {
+        "Title": "将样式移动到字体"
+      },
+      "EditFontDialog": {
+        "Title": "编辑字体",
+        "SetFontFamilyName": "字体名称",
+        "Cancel": "取消",
+        "Save": "保存",
+        "Warning": "修改这些值可能导致此样式与所加载的字体文件不匹配，且此操作不可撤销。",
+        "SetFontVariantWeight": "字重",
+        "SetFontItalics": "斜体"
+      }
     }
+  },
+  "PrompterScreen": {
+    "speed": "{}x",
+    "fontsize": "字号: {}",
+    "IconButton_Save": "保存提词器设置",
+    "IconButton_DisplaySettings": "显示设置",
+    "IconButton_DecreaseSpeed": "减慢速度",
+    "IconButton_TogglePlayPause": "播放/暂停",
+    "IconButton_IncreaseSpeed": "加快速度",
+    "IconButton_TextFormat": "字体设置",
+    "IconButton_Settings": "设置",
+    "TheEnd": "— 结束 —",
+    "ElapsedTime": {
+      "UnitSeconds": "秒",
+      "UnitMinutes": "分",
+      "UnitHours": "时"
+    },
+    "SimpleDialog_TextFormat": {
+      "title": "字体设置",
+      "fontsize": "字号: {}",
+      "IconButton_TextIncrease": "增大字号",
+      "IconButton_TextDecrease": "减小字号",
+      "IconButton_Left": "左对齐",
+      "IconButton_Center": "居中对齐",
+      "IconButton_Right": "右对齐",
+      "IconButton_Justified": "两端对齐"
+    },
+    "SimpleDialog_DisplaySettings": {
+      "title": "显示设置",
+      "IconButton_FlipX": "水平镜像（X轴）",
+      "IconButton_FlipY": "垂直镜像（Y轴）",
+      "IconButton_Markdown": "启用 Markdown",
+      "IconButton_ReadingIndicatorBoxes": "显示阅读指示框",
+      "IconButton_VerticalMarginBoxes": "启用上下遮罩边距",
+      "IconButton_FadeEnabled": "启用上下遮罩渐变",
+      "IconButton_ShowCurrentChapter": "显示当前章节",
+      "Slider_SideMargin": "左右边距",
+      "Slider_Countdown": "倒计时"
+    }
+  },
+  "OpenFileScreen": {
+    "title": "选择稿件",
+    "if_empty": "暂无已保存的稿件，保存稿件后即可在此查看。",
+    "ElevatedButton_Select": "打开文件",
+    "ListTile_Delete": "删除（请谨慎操作）"
+  },
+  "HelpRequestScreen": {
+    "Title": "支持我们！",
+    "Abstract": "简要说明：TiefPrompt 是一个由社区创建和支持的自由开源项目。虽然开源让每个人都能参与贡献，但开发和发布应用依然存在时间和平台费用等成本。你的支持能帮助项目持续维护下去。你可以在下方了解更多，或访问 GitHub 参与贡献。",
+    "ElaborateExplanation": "如果你继续读到这里，说明你对我们的项目很感兴趣。TiefPrompt 是一款不含任何广告、追踪器或商业变现套路的提词器应用，因此我们完全依靠专业版购买和社区捐赠来维持项目运行。\n\n由于开发者投入了大量时间和资金（例如隐私政策合规、应用商店开发者年费等），我们采用了两种支持方式：在应用商店发布的版本中提供专业版内购；同时，整个项目完全开源，你随时可以自由使用、修改或自行编译，也可以从 F-Droid 或 GitHub 获取免费版本。\n\n如果你正在免费使用本应用并觉得它有帮助，欢迎考虑捐赠支持；当然不捐赠也完全没关系。除此之外，你也可以通过提交反馈、贡献代码或协助改进翻译来帮助这个项目变得更好。\n\n最后，由衷感谢你下载并使用 TiefPrompt。看到自己的项目能真正帮到大家，是持续开发的最大动力。\n\n祝好，Lena",
+    "ReadMore": "了解更多",
+    "Continue": "继续使用应用"
+  },
+  "BuyProScreen": {
+    "Title": "专业版",
+    "Back": "返回",
+    "RestorePurchases": "恢复购买",
+    "BuyPro": "购买专业版",
+    "BuyRequest": {
+      "Generic": "## 考虑升级？\n\n这是 TiefPrompt 免费版，轻点一下即可解锁全部专业版功能。",
+      "appLanguage": "## 应用语言\n\n切换应用的界面语言。",
+      "appTheme": "## 应用主题\n\n在浅色、深色和自定义主题之间切换，适配你的拍摄环境。",
+      "primaryAppColor": "## 主题强调色\n\n使用你喜欢的主题色个性化应用界面。",
+      "textSettings": "## 文本设置\n\n精细调整稿件在屏幕上的显示效果。",
+      "displaySettings": "## 显示设置\n\n全面掌控提词器的显示布局与辅助元素。",
+      "scrollSpeed": "## 滚动速度\n\n精确调节适合你语速的滚动节奏。",
+      "flipX": "## 水平镜像\n\n水平翻转提词画面，适配分光镜提词器。",
+      "flipY": "## 垂直镜像\n\n垂直翻转提词画面，适配倒置反射支架。",
+      "readingIndicatorBoxes": "## 阅读指示框\n\n通过可调节的指示条标出当前阅读行，不错行、不漏字。",
+      "verticalMargins": "## 上下遮罩边距\n\n遮挡屏幕顶部和底部区域，让视线集中在当前阅读区域。",
+      "verticalMarginFade": "## 边缘渐变\n\n在上下边缘平滑渐隐文字，呈现更专业的视觉效果。",
+      "sideMargins": "## 左右边距\n\n收窄文字栏宽度，减少阅读时的眼球移动幅度。",
+      "countdownTimer": "## 启动倒计时\n\n在开始滚动前进行倒计时，让你从容准备开讲。",
+      "prompterBackgroundColor": "## 背景颜色\n\n自定义提词器背景色，匹配拍摄环境或减少反光。",
+      "prompterTextColor": "## 文字颜色\n\n自定义文字颜色，确保在任何光线下都清晰易读。",
+      "fontSize": "## 字体大小\n\n根据你与屏幕的距离设置最舒适的阅读字号。",
+      "textAlignment": "## 文字对齐\n\n支持左对齐、居中、右对齐或两端对齐。",
+      "fontFamily": "## 字体选择\n\n挑选最适合你阅读习惯的字体。",
+      "keybindings": "## 自定义快捷键\n\n将各项操作映射到你的键盘或遥控器按键。",
+      "playPause": "## 播放与暂停\n\n随时精准控制提词器的开始与暂停。",
+      "markdown": "## Markdown 格式\n\n支持标题、加粗、斜体和下划线，并在提词时实时渲染。",
+      "settingsRestore": "## 保存与恢复设置\n\n将提词器设置保存为配置方案，随时在任意设备上恢复。",
+      "controlButtons": "## 屏幕控制按钮\n\n提供直观的屏幕控制按钮，操作更便捷。",
+      "showHelpRequest": "## 支持 TiefPrompt\n\n了解如何帮助 TiefPrompt 持续维护与成长。",
+      "ephemeralScript": "## 快速提词\n\n无需先保存稿件即可立即开始提词。",
+      "currentChapter": "## 当前章节\n\n在屏幕顶部显示当前所在章节，随时掌握进度。",
+      "customFonts": "## 自定义字体\n\n导入并使用你自己的字体来显示提词内容。",
+      "textDirectionMode": "## 文字方向模式\n\n选择自动、从左到右或从右到左的文字排版方向。",
+      "useSystemColors": "## 使用系统配色\n\n启用后将跟随系统的动态配色方案（Material You）。",
+      "voiceActivation": "## 语音触发滚动\n\n开启语音触发，仅在你说话时自动滚动提词。",
+      "prompterOrientation": "## 提词器屏幕方向\n\n为提词器选择横屏、竖屏或自动旋转方向。",
+      "MainBlock": "一次买断，永久解锁全部专业版功能，无订阅制。\n\nTiefPrompt 除翻译外基本由个人独立开发维护，你的支持能让本应用保持无广告、无追踪，并持续迭代更新。感谢你的阅读与支持！\n\n  ~ Lena"
+    }
+  },
+  "NoPurchaseAvailable": {
+    "Title": "暂无可购买项目...",
+    "Back": "返回",
+    "MainBody": "你好！你进入了一个正常情况下不会显示的购买页面，它仅用于简化构建流程。\n\n祝你使用愉快！"
+  }
 }
