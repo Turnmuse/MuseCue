@@ -344,7 +344,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               color: Colors.white.withAlpha(95),
                               fontSize: 14,
                             ),
+                            filled: false,
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 14,
