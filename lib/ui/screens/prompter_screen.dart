@@ -228,7 +228,7 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
     unawaited(
       ref.read(voiceFollowSessionProvider.notifier).stop(updateState: false),
     );
-    SystemChrome.setPreferredOrientations([]);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
