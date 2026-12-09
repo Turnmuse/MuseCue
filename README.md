@@ -16,6 +16,12 @@
   English | <a href="README_ZH.md">简体中文</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Turnmuse/MuseCue/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=Download%20Android%20APK&color=6366F1&style=for-the-badge" alt="Download Android APK" />
+  </a>
+</p>
+
 ---
 
 ## Preview
@@ -57,6 +63,15 @@ Most teleprompter apps force speakers to adapt to the screen — constantly figh
 
 * **Flexible Offline Model Management**
   * Automatically recommends a suitable offline voice model for your device's hardware, supports downloading additional models or importing local model packages directly, and remembers all your preferences across restarts and updates.
+
+---
+
+## Download
+
+Currently supporting **Android (`arm64-v8a`)**:
+
+1. Open the [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) page.
+2. Download `MuseCue-v1.0.0-android-arm64-v8a.apk` and install it on your Android device.
 
 ---
 

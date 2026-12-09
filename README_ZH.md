@@ -16,6 +16,12 @@
   <a href="README.md">English</a> | 简体中文
 </p>
 
+<p align="center">
+  <a href="https://github.com/Turnmuse/MuseCue/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=%E4%B8%8B%E8%BD%BD%20Android%20%E5%AE%89%E8%A3%85%E5%8C%85&color=6366F1&style=for-the-badge" alt="下载 Android 安装包" />
+  </a>
+</p>
+
 ---
 
 ## 界面预览
@@ -57,6 +63,15 @@
 
 * **灵活的离线模型管理**
   * 自动根据本机性能推荐合适的离线模型，同时支持自由切换下载不同规格模型或直接从本地导入模型包。
+
+---
+
+## 下载安装
+
+目前优先提供 **Android（`arm64-v8a`）** 安装包（适配绝大多数现代安卓手机）：
+
+1. 前往 [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) 页面；
+2. 下载最新的 `MuseCue-v1.0.0-android-arm64-v8a.apk` 安装即可使用。
 
 ---
 

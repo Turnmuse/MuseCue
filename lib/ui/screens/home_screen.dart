@@ -249,14 +249,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Expanded(
                             child: Row(
                               children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Image.asset(
-                                    'assets/images/musecue_icon.png',
-                                    width: 44,
-                                    height: 44,
-                                    fit: BoxFit.cover,
-                                  ),
+                                Image.asset(
+                                  'assets/images/musecue_logo_transparent_white.png',
+                                  width: 46,
+                                  height: 46,
+                                  fit: BoxFit.contain,
                                 ),
                                 const SizedBox(width: 10),
                                 Column(
