@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tiefprompt/providers/script_provider.dart';
@@ -34,7 +35,18 @@ class PrompterTopBar extends ConsumerWidget {
             children: [
               IconButton(
                 icon: Icon(Icons.close, color: onSurface),
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () async {
+                  await SystemChrome.setPreferredOrientations([
+                    DeviceOrientation.portraitUp,
+                  ]);
+                  await SystemChrome.setEnabledSystemUIMode(
+                    SystemUiMode.manual,
+                    overlays: SystemUiOverlay.values,
+                  );
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                  }
+                },
               ),
               Expanded(
                 child: Text(

@@ -118,7 +118,18 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
       ),
     );
 
-    return KeyboardListener(
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+          SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.manual,
+            overlays: SystemUiOverlay.values,
+          );
+        }
+      },
+      child: KeyboardListener(
       onKeyEvent: (keyEvent) {
         if (keyEvent is KeyDownEvent) {
           _runEventAction(
@@ -220,6 +231,7 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -229,6 +241,9 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
       ref.read(voiceFollowSessionProvider.notifier).stop(updateState: false),
     );
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    Future.delayed(const Duration(milliseconds: 500), () {
+      SystemChrome.setPreferredOrientations([]);
+    });
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,

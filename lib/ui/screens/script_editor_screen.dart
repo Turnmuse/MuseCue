@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,7 +152,15 @@ class _ScriptEditorScreenState extends ConsumerState<ScriptEditorScreen> {
     if (!mounted) return;
     ref.invalidate(prompterProvider);
     ref.invalidate(liveSettingsVisibleProvider);
-    context.push("/teleprompter");
+    await context.push("/teleprompter");
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    await SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
+    );
+    Future.delayed(const Duration(milliseconds: 500), () {
+      SystemChrome.setPreferredOrientations([]);
+    });
   }
 
   @override

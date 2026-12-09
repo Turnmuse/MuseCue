@@ -27,7 +27,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    SystemChrome.setPreferredOrientations([]);
 
     LicenseRegistry.addLicense(() async* {
       final openDyslexicLicense = await rootBundle.loadString(
@@ -89,7 +89,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(liveSettingsVisibleProvider);
 
     if (!mounted) return;
-    context.push("/teleprompter");
+    await context.push("/teleprompter");
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    await SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
+    );
+    Future.delayed(const Duration(milliseconds: 500), () {
+      SystemChrome.setPreferredOrientations([]);
+    });
   }
 
   Future<void> _importScriptFromFile() async {
