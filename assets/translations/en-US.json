@@ -1,7 +1,7 @@
 {
-  "title": "TiefPrompt",
+  "title": "MuseCue",
   "empty_title": "Unnamed Script",
-  "copyright": "Copyright © 2025 Lena Tauchner\nAll rights reserved.\n\nThis project is licensed under the MIT License. See the LICENSE file for details.\n",
+  "copyright": "Copyright © 2026 Turnmuse\nBased on TiefPrompt (Copyright © 2026 Lena Tauchner)\n\nLicensed under the MIT License. See the LICENSE file for details.\n",
   "credits": "Thanks to the following contributors for providing translations for the software.\n Chinese: @TaoEngine\n Russian: @Xapitonov\n Arabic: @shadigaafar",
   "ProFeatureDisabled": "This function is only available in the pro version.",
   "AboutDialog": {

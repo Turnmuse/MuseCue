@@ -1,1 +1,0 @@
-This version introduces features such as the ability to change the prompter orientation.

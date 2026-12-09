@@ -14,7 +14,6 @@ import 'package:tiefprompt/core/constants.dart';
 import 'package:tiefprompt/providers/feature_provider.dart';
 import 'package:tiefprompt/providers/settings_provider.dart';
 import 'package:tiefprompt/ui/widgets/app_settings.dart';
-import 'package:tiefprompt/ui/widgets/changelog_modal.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -164,17 +163,6 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 },
               ),
-            LinkAppSetting(
-              key: const Key("SettingsScreen.ShowHelpRequest"),
-              displayText: context.tr("SettingsScreen.ShowHelpRequest"),
-              feature: Feature.showHelpRequest,
-              value: "/helprequest",
-            ),
-            ListTile(
-              key: const Key("SettingsScreen.ShowChangelog"),
-              title: Text(context.tr("SettingsScreen.ShowChangelog")),
-              onTap: () => showChangelogModal(context),
-            ),
             ListTile(
               key: const Key("SettingsScreen.ViewLogs"),
               leading: const Icon(Icons.bug_report_outlined),
@@ -182,31 +170,6 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/settings/logs'),
             ),
             const Divider(),
-            ListTile(
-              key: const Key("SettingsScreen.FeatureVersion"),
-              leading: const Icon(Icons.verified_outlined),
-              title: Text(
-                context.tr(ref.watch(featuresProvider).featureName),
-              ),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    content: SingleChildScrollView(
-                      child: ref
-                          .read(featuresProvider.notifier)
-                          .getFeaturePopup()(dialogContext),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => dialogContext.pop(),
-                        child: Text(context.tr("HomeScreen.Understood")),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
             ListTile(
               key: const Key("SettingsScreen.SourceCode"),
               leading: const Icon(Icons.code),

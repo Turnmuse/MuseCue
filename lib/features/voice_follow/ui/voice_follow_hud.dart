@@ -12,8 +12,15 @@ class VoiceFollowHud extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(voiceFollowSessionProvider);
 
+    final progressPrefix = session.totalSegments > 0
+        ? '${session.activeSegmentIndex + 1}/${session.totalSegments} · '
+        : '';
+
     final (dotColor, label) = switch (session.status) {
-      VoiceFollowStatus.idle => (Colors.white.withAlpha(110), '语音跟随待机'),
+      VoiceFollowStatus.idle => (
+        Colors.white.withAlpha(110),
+        '$progressPrefix语音跟随待机',
+      ),
       VoiceFollowStatus.loadingModel => (
         const Color(0xFF60A5FA),
         session.message ?? '加载模型中...',
@@ -23,8 +30,8 @@ class VoiceFollowHud extends ConsumerWidget {
             ? const Color(0xFF34D399)
             : const Color(0xFF818CF8),
         session.lastRecognizedText.isNotEmpty
-            ? _tail(session.lastRecognizedText, 12)
-            : '正在聆听口播...',
+            ? '$progressPrefix${_tail(session.lastRecognizedText, 10)}'
+            : '$progressPrefix正在聆听...',
       ),
       VoiceFollowStatus.noModelInstalled => (
         const Color(0xFFF59E0B),
@@ -45,7 +52,7 @@ class VoiceFollowHud extends ConsumerWidget {
             )
           : null,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 210),
+        constraints: const BoxConstraints(maxWidth: 230),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
@@ -74,11 +81,7 @@ class VoiceFollowHud extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 7),
-            Icon(
-              Icons.graphic_eq_rounded,
-              size: 14,
-              color: dotColor,
-            ),
+            Icon(Icons.graphic_eq_rounded, size: 14, color: dotColor),
             const SizedBox(width: 6),
             Flexible(
               child: Text(

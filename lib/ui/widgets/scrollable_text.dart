@@ -3,17 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tief_weave/markdown.dart';
+import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
+import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:tiefprompt/features/voice_follow/ui/voice_follow_script_view.dart';
 import 'package:tiefprompt/providers/all_chapter_provider.dart';
 import 'package:tiefprompt/providers/banner_provider.dart';
 import 'package:tiefprompt/providers/current_chapter_provider.dart';
 import 'package:tiefprompt/providers/prompter_provider.dart';
 import 'package:bidi/bidi.dart' as bidi;
-import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
-import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:tiefprompt/providers/voice_activation_provider.dart';
 
 class ScrollableTextController {
   final ScrollController scrollController;
+
+  /// Fired whenever an external command (e.g. Bluetooth remote / keyboard shortcut)
+  /// jumps the scroll position directly.
+  VoidCallback? onExternalJump;
 
   ScrollableTextController({double initialScrollOffset = 0.0})
     : scrollController = ScrollController(
@@ -21,29 +26,39 @@ class ScrollableTextController {
       );
 
   void jumpTo(double offset) {
-    scrollController.jumpTo(offset);
+    if (!scrollController.hasClients) return;
+    final clamped = offset.clamp(0.0, scrollController.position.maxScrollExtent);
+    scrollController.jumpTo(clamped);
+    onExternalJump?.call();
   }
 
   void jumpRelative(double offset) {
-    scrollController.jumpTo(scrollController.offset + offset);
+    if (!scrollController.hasClients) return;
+    final target = (scrollController.offset + offset).clamp(
+      0.0,
+      scrollController.position.maxScrollExtent,
+    );
+    scrollController.jumpTo(target);
+    onExternalJump?.call();
   }
 
   void dispose() {
+    onExternalJump = null;
     scrollController.dispose();
   }
 }
 
 class ScrollableText extends ConsumerStatefulWidget {
-  final ScrollableTextController controller;
   final String text;
   final TextStyle? style;
   final double sideMargin;
+  final ScrollableTextController controller;
 
   const ScrollableText({
     super.key,
     required this.text,
     this.style,
-    required this.sideMargin,
+    this.sideMargin = 0.0,
     required this.controller,
   });
 
@@ -64,36 +79,6 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
       MarkdownRendererController();
   List<Chapter> _chapterOffsets = [];
   double _topPadding = 0;
-
-  // Cached TextPainter for exact character <-> pixel Y mapping in voice-follow mode.
-  TextPainter? _layoutPainter;
-  String? _painterText;
-  TextStyle? _painterStyle;
-  double? _painterWidth;
-  TextAlign? _painterAlign;
-
-  TextPainter _ensureLayoutPainter(double renderWidth, TextAlign alignment) {
-    final effectiveWidth = renderWidth.clamp(1.0, double.infinity);
-    if (_layoutPainter != null &&
-        _painterText == widget.text &&
-        _painterStyle == widget.style &&
-        _painterWidth == effectiveWidth &&
-        _painterAlign == alignment) {
-      return _layoutPainter!;
-    }
-    _layoutPainter?.dispose();
-    final painter = TextPainter(
-      text: TextSpan(text: widget.text, style: widget.style),
-      textAlign: alignment,
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: effectiveWidth);
-    _layoutPainter = painter;
-    _painterText = widget.text;
-    _painterStyle = widget.style;
-    _painterWidth = effectiveWidth;
-    _painterAlign = alignment;
-    return painter;
-  }
 
   void _startScrolling(double speed) {
     _stopScrolling();
@@ -239,74 +224,22 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
     return speed * lineHeightInPixels;
   }
 
-  int _currentVisibleCharOffset(double renderWidth, TextAlign alignment) {
-    if (!widget.controller.scrollController.hasClients || widget.text.isEmpty) {
-      return 0;
-    }
-    final pos = widget.controller.scrollController.position;
-    final actualTextHeight =
-        (pos.maxScrollExtent + pos.viewportDimension - 2 * _topPadding).clamp(
-          1.0,
-          double.infinity,
-        );
-    final painter = _ensureLayoutPainter(renderWidth, alignment);
-    final painterHeight = painter.height.clamp(1.0, double.infinity);
-    final scale = actualTextHeight / painterHeight;
-
-    final readingLineYInText =
-        (pos.pixels + pos.viewportDimension * 0.45 - _topPadding).clamp(
-          0.0,
-          actualTextHeight,
-        );
-    final painterY = (readingLineYInText / scale).clamp(0.0, painterHeight);
-    return painter
-        .getPositionForOffset(Offset(0, painterY))
-        .offset
-        .clamp(0, widget.text.length);
-  }
-
-  void _scrollToCharOffset(
-    int charOffset,
-    double renderWidth,
-    TextAlign alignment,
-  ) {
-    if (!widget.controller.scrollController.hasClients ||
-        _isUserScrolling ||
-        widget.text.isEmpty) {
-      return;
-    }
-    final pos = widget.controller.scrollController.position;
-    final actualTextHeight =
-        (pos.maxScrollExtent + pos.viewportDimension - 2 * _topPadding).clamp(
-          0.0,
-          double.infinity,
-        );
-    final painter = _ensureLayoutPainter(renderWidth, alignment);
-    final painterHeight = painter.height.clamp(1.0, double.infinity);
-    final scale = actualTextHeight / painterHeight;
-
-    final clampedOffset = charOffset.clamp(0, widget.text.length);
-    final caretDy = painter
-        .getOffsetForCaret(TextPosition(offset: clampedOffset), Rect.zero)
-        .dy;
-    final lineYInScroll = _topPadding + caretDy * scale;
-    final targetOffset = (lineYInScroll - pos.viewportDimension * 0.45).clamp(
-      0.0,
-      pos.maxScrollExtent,
-    );
-    final delta = (targetOffset - pos.pixels).abs();
-    if (delta < 4.0) return;
-    final durationMs = (260 + (delta * 0.45)).round().clamp(260, 680);
-    widget.controller.scrollController.animateTo(
-      targetOffset,
-      duration: Duration(milliseconds: durationMs),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final scrollMode = ref.watch(scrollModeProvider);
+
+    // Delegate completely to the dedicated sentence-level RenderBox view
+    // when Voice-Follow mode is active.
+    if (scrollMode == PrompterScrollMode.voiceFollow) {
+      _stopScrolling();
+      return VoiceFollowScriptView(
+        controller: widget.controller,
+        text: widget.text,
+        style: widget.style,
+        sideMargin: widget.sideMargin,
+      );
+    }
+
     final (
       :mirroredX,
       :mirroredY,
@@ -333,34 +266,10 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
       ),
     );
 
-    final mediaHeight = MediaQuery.of(context).size.height;
-    final mediaWidth = MediaQuery.of(context).size.width;
-    final renderWidth = mediaWidth - widget.sideMargin * 2;
-    _topPadding = mediaHeight;
-
     ref.listen(
       prompterProvider.select((p) => (p.isPlaying, p.config.scrollSpeed)),
       (previous, next) {
         final (isPlaying, currentScrollSpeed) = next;
-        final currentMode = ref.read(scrollModeProvider);
-        if (currentMode == PrompterScrollMode.voiceFollow) {
-          _stopScrolling();
-          if (isPlaying) {
-            ref
-                .read(voiceFollowSessionProvider.notifier)
-                .start(
-                  scriptText: widget.text,
-                  initialCharOffset: _currentVisibleCharOffset(
-                    renderWidth,
-                    alignment,
-                  ),
-                );
-          } else {
-            ref.read(voiceFollowSessionProvider.notifier).stop();
-          }
-          return;
-        }
-
         if (isPlaying) {
           _startScrolling(currentScrollSpeed);
         } else {
@@ -368,43 +277,6 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
         }
       },
     );
-
-    ref.listen(scrollModeProvider, (previous, next) {
-      final isPlaying = ref.read(prompterProvider).isPlaying;
-      if (previous == PrompterScrollMode.voiceFollow &&
-          next != PrompterScrollMode.voiceFollow) {
-        ref.read(voiceFollowSessionProvider.notifier).stop();
-        if (isPlaying && next == PrompterScrollMode.autoScroll) {
-          _startScrolling(scrollSpeed);
-        }
-      } else if (next == PrompterScrollMode.voiceFollow) {
-        _stopScrolling();
-        if (isPlaying) {
-          ref
-              .read(voiceFollowSessionProvider.notifier)
-              .start(
-                scriptText: widget.text,
-                initialCharOffset: _currentVisibleCharOffset(
-                  renderWidth,
-                  alignment,
-                ),
-              );
-        }
-      }
-    });
-
-    if (scrollMode == PrompterScrollMode.voiceFollow) {
-      ref.listen(
-        voiceFollowSessionProvider.select(
-          (s) => (s.matchTick, s.targetCharOffset),
-        ),
-        (previous, next) {
-          if (previous?.$1 != next.$1) {
-            _scrollToCharOffset(next.$2, renderWidth, alignment);
-          }
-        },
-      );
-    }
 
     if (scrollMode == PrompterScrollMode.voiceVolume &&
         voiceActivationEnabled) {
@@ -431,6 +303,11 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
       });
     }
 
+    final mediaHeight = MediaQuery.of(context).size.height;
+    final mediaWidth = MediaQuery.of(context).size.width;
+    final renderWidth = mediaWidth - widget.sideMargin * 2;
+    _topPadding = mediaHeight;
+
     if (!markdownEnabled || !showCurrentChapter) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(currentChapterProvider.notifier).clearChapter();
@@ -446,14 +323,6 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
             notification.dragDetails != null) {
           setState(() => _isUserScrolling = true);
         } else if (notification is ScrollEndNotification) {
-          if (_isUserScrolling &&
-              ref.read(scrollModeProvider) == PrompterScrollMode.voiceFollow) {
-            ref
-                .read(voiceFollowSessionProvider.notifier)
-                .syncCursorFromUserCharOffset(
-                  _currentVisibleCharOffset(renderWidth, alignment),
-                );
-          }
           if (SchedulerBinding.instance.schedulerPhase ==
               SchedulerPhase.persistentCallbacks) {
             SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -512,7 +381,10 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
               SizedBox(
                 height: mediaHeight,
                 child: Center(
-                  child: Text("PrompterScreen.TheEnd".tr(), style: widget.style),
+                  child: Text(
+                    "PrompterScreen.TheEnd".tr(),
+                    style: widget.style,
+                  ),
                 ),
               ),
             ],
@@ -530,7 +402,6 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
     widget.controller.scrollController.removeListener(_updateCurrentChapter);
     _markdownController.removeListener(_recomputeChapterOffsets);
     _markdownController.dispose();
-    _layoutPainter?.dispose();
     super.dispose();
   }
 }

@@ -189,16 +189,16 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
                 prompterConfig.showElapsedTime ||
                 ref.watch(scrollModeProvider) == PrompterScrollMode.voiceFollow)
               Positioned(
-                top: ref.watch(controlsVisibleProvider) ? 84 : 16,
-                left: ref.watch(liveSettingsDockedRightProvider) ? 14 : null,
-                right: ref.watch(liveSettingsDockedRightProvider) ? null : 14,
+                top: ref.watch(controlsVisibleProvider) ? 72 : 10,
+                left: ref.watch(liveSettingsDockedRightProvider) ? 10 : null,
+                right: ref.watch(liveSettingsDockedRightProvider) ? null : 10,
                 child: SafeArea(
                   child: Column(
                     crossAxisAlignment:
                         ref.watch(liveSettingsDockedRightProvider)
                         ? CrossAxisAlignment.start
                         : CrossAxisAlignment.end,
-                    spacing: 8,
+                    spacing: 6,
                     children: [
                       if (ref.watch(scrollModeProvider) ==
                           PrompterScrollMode.voiceFollow)

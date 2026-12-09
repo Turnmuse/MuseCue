@@ -1,5 +1,5 @@
 name: tiefprompt
-description: "The most simple teleprompter."
+description: "MuseCue — Offline voice-following teleprompter."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -62,6 +62,7 @@ dependencies:
   material_ui: ^1.11.1
   sherpa_onnx: ^2.0.3
   archive: ^4.7.1
+  lpinyin: ^2.0.3
   # in_app_purchase: ^3.3.0
   # in_app_purchase_android: ^0.5.1
 
@@ -87,11 +88,11 @@ dev_dependencies:
   json_serializable: ^6.14.0
 
 msix_config:
-  display_name: TiefPrompt
-  publisher_display_name: Tiefseetauchner
-  identity_name: io.github.tiefseetauchner.tiefprompt
+  display_name: MuseCue
+  publisher_display_name: Turnmuse
+  identity_name: com.turnmuse.musecue
   msix_version: 1.0.0.0
-  logo_path: assets/images/icon_bg_round.png
+  logo_path: assets/images/musecue_icon.png
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -126,6 +127,7 @@ flutter:
         - asset: fonts/Exo-Italic-VariableFont_wght.ttf
           style: italic
   assets:
+    - assets/images/musecue_icon.png
     - assets/licenses/
     - assets/translations/
     - assets/changelogs/en-US/

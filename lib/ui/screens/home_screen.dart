@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -8,14 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:tiefprompt/models/app_state.drift.dart';
-import 'package:tiefprompt/providers/database_provider.dart';
 import 'package:tiefprompt/providers/prompter_provider.dart';
 import 'package:tiefprompt/providers/script_provider.dart';
 import 'package:tiefprompt/services/script_service.dart';
 import 'package:tiefprompt/ui/screens/script_editor_screen.dart';
-import 'package:tiefprompt/ui/widgets/changelog_modal.dart';
 import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -56,49 +51,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       yield LicenseEntryWithLineBreaks(['roboto slab'], robotoSlabLicense);
     });
 
-    _runStartupChecks();
+    // Legacy TiefPrompt startup popups removed for MuseCue.
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  Future<void> _runStartupChecks() async {
-    if (!mounted) return;
-
-    final appState = await ref
-        .read(databaseManagersProvider)
-        .appStateModel
-        .getSingle();
-
-    await _checkChangelog(appState);
-    _checkHelpRequest(appState);
-  }
-
-  void _checkHelpRequest(AppStateModelData appState) {
-    if (!mounted) return;
-    if (!appState.helpRequestShown) {
-      context.push("/helprequest");
-    }
-  }
-
-  Future<void> _checkChangelog(AppStateModelData appState) async {
-    if (!mounted) return;
-    final appStateVersion = appState.lastSeenVersion;
-    final packageInfo = await PackageInfo.fromPlatform();
-    final currentVersion = packageInfo.version;
-
-    if (appStateVersion == currentVersion) return;
-    if (!mounted) return;
-
-    await showChangelogModal(context);
-
-    await ref
-        .read(databaseManagersProvider)
-        .appStateModel
-        .update((o) => o(lastSeenVersion: Value(currentVersion)));
   }
 
   Future<void> _openEditorForNewScript() async {
@@ -279,28 +238,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
                               children: [
-                                Text(
-                                  context.tr("title"),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.2,
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.asset(
+                                    'assets/images/musecue_icon.png',
+                                    width: 44,
+                                    height: 44,
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  context.tr(
-                                    "HomeScreen.ScriptCount",
-                                    args: [allScripts.length.toString()],
-                                  ),
-                                  style: TextStyle(
-                                    color: Colors.white.withAlpha(120),
-                                    fontSize: 13,
-                                  ),
+                                const SizedBox(width: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "MuseCue",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Text(
+                                      context.tr(
+                                        "HomeScreen.ScriptCount",
+                                        args: [allScripts.length.toString()],
+                                      ),
+                                      style: TextStyle(
+                                        color: Colors.white.withAlpha(120),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

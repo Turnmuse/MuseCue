@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tiefprompt/features/voice_follow/engine/sherpa_onnx_engine.dart';
 import 'package:tiefprompt/features/voice_follow/engine/speech_recognizer_engine.dart';
 import 'package:tiefprompt/features/voice_follow/matching/script_matcher.dart';
+import 'package:tiefprompt/features/voice_follow/matching/script_segmenter.dart';
 import 'package:tiefprompt/features/voice_follow/models/asr_model_info.dart';
 import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
 import 'package:tiefprompt/features/voice_follow/services/device_profiler.dart';
@@ -277,47 +278,70 @@ enum VoiceFollowStatus {
 class VoiceFollowSessionState {
   final VoiceFollowStatus status;
   final String lastRecognizedText;
-  final int targetCharOffset;
+  final int activeSegmentIndex;
+  final int activeLocalCharOffset;
+  final int scrollTargetSegmentIndex;
+  final int scrollTargetLocalCharOffset;
+  final int totalSegments;
   final int matchTick;
   final bool matchedRecently;
+  final PacingAction pacingAction;
   final String? message;
 
   const VoiceFollowSessionState({
     this.status = VoiceFollowStatus.idle,
     this.lastRecognizedText = '',
-    this.targetCharOffset = 0,
+    this.activeSegmentIndex = 0,
+    this.activeLocalCharOffset = 0,
+    this.scrollTargetSegmentIndex = 0,
+    this.scrollTargetLocalCharOffset = 0,
+    this.totalSegments = 0,
     this.matchTick = 0,
     this.matchedRecently = false,
+    this.pacingAction = PacingAction.idle,
     this.message,
   });
 
   VoiceFollowSessionState copyWith({
     VoiceFollowStatus? status,
     String? lastRecognizedText,
-    int? targetCharOffset,
+    int? activeSegmentIndex,
+    int? activeLocalCharOffset,
+    int? scrollTargetSegmentIndex,
+    int? scrollTargetLocalCharOffset,
+    int? totalSegments,
     int? matchTick,
     bool? matchedRecently,
+    PacingAction? pacingAction,
     String? message,
     bool clearMessage = false,
   }) {
     return VoiceFollowSessionState(
       status: status ?? this.status,
       lastRecognizedText: lastRecognizedText ?? this.lastRecognizedText,
-      targetCharOffset: targetCharOffset ?? this.targetCharOffset,
+      activeSegmentIndex: activeSegmentIndex ?? this.activeSegmentIndex,
+      activeLocalCharOffset:
+          activeLocalCharOffset ?? this.activeLocalCharOffset,
+      scrollTargetSegmentIndex:
+          scrollTargetSegmentIndex ?? this.scrollTargetSegmentIndex,
+      scrollTargetLocalCharOffset:
+          scrollTargetLocalCharOffset ?? this.scrollTargetLocalCharOffset,
+      totalSegments: totalSegments ?? this.totalSegments,
       matchTick: matchTick ?? this.matchTick,
       matchedRecently: matchedRecently ?? this.matchedRecently,
+      pacingAction: pacingAction ?? this.pacingAction,
       message: clearMessage ? null : (message ?? this.message),
     );
   }
 }
 
-/// Manages the live streaming ASR session & script matching during teleprompting.
+/// Manages the live streaming ASR session & sentence-level matching during teleprompting.
 class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
   SpeechRecognizerEngine? _engine;
   AudioRecorder? _recorder;
   StreamSubscription<Uint8List>? _audioSub;
   StreamSubscription<SpeechRecognitionEvent>? _eventSub;
-  ScriptMatcher? _matcher;
+  SegmentMatcher? _matcher;
 
   @override
   VoiceFollowSessionState build() {
@@ -328,16 +352,24 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
   }
 
   Future<void> start({
-    required String scriptText,
-    required int initialCharOffset,
+    required List<ScriptSegment> segments,
+    required int initialSegmentIndex,
+    int initialLocalCharOffset = 0,
   }) async {
     await stop();
 
-    final modelState = ref.read(modelManagerProvider);
+    var modelState = ref.read(modelManagerProvider);
+    if (modelState.isLoading || modelState.selectedModel == null) {
+      await ref.read(modelManagerProvider.notifier).refresh();
+      modelState = ref.read(modelManagerProvider);
+    }
     final selected = modelState.selectedModel;
     if (selected == null) {
-      state = const VoiceFollowSessionState(
+      state = VoiceFollowSessionState(
         status: VoiceFollowStatus.noModelInstalled,
+        activeSegmentIndex: initialSegmentIndex,
+        activeLocalCharOffset: initialLocalCharOffset,
+        totalSegments: segments.length,
         message: '未安装离线语音模型，请先到「模型管理」下载或导入',
       );
       return;
@@ -345,7 +377,9 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
 
     state = VoiceFollowSessionState(
       status: VoiceFollowStatus.loadingModel,
-      targetCharOffset: initialCharOffset,
+      activeSegmentIndex: initialSegmentIndex,
+      activeLocalCharOffset: initialLocalCharOffset,
+      totalSegments: segments.length,
       message: '正在加载 ${selected.name}...',
     );
 
@@ -353,20 +387,24 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
       final recorder = AudioRecorder();
       if (!await recorder.hasPermission()) {
         await recorder.dispose();
-        state = const VoiceFollowSessionState(
+        state = VoiceFollowSessionState(
           status: VoiceFollowStatus.error,
+          activeSegmentIndex: initialSegmentIndex,
+          activeLocalCharOffset: initialLocalCharOffset,
+          totalSegments: segments.length,
           message: '未获得麦克风权限',
         );
         return;
       }
 
       final modelDir = await ModelManagerService().getModelDir(selected.id);
-      // Scheme A (offline). In the future, a factory can return Scheme B (CloudAsrEngine)
-      // implementing the exact same SpeechRecognizerEngine interface.
-      final engine = SherpaOnnxEngine(modelDir: modelDir, numThreads: 2);
+      // Scheme A (offline Isolate). Future Scheme B (CloudAsrEngine) implements
+      // the exact same SpeechRecognizerEngine interface.
+      final engine = SherpaOnnxEngine(modelDir: modelDir, numThreads: 4);
       await engine.initialize();
 
-      _matcher = ScriptMatcher(scriptText)..syncToOrigOffset(initialCharOffset);
+      _matcher = SegmentMatcher(segments)
+        ..syncToPosition(initialSegmentIndex, initialLocalCharOffset);
       _engine = engine;
       _recorder = recorder;
 
@@ -386,13 +424,18 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
 
       state = VoiceFollowSessionState(
         status: VoiceFollowStatus.listening,
-        targetCharOffset: initialCharOffset,
+        activeSegmentIndex: _matcher!.currentSegmentIndex,
+        activeLocalCharOffset: _matcher!.currentLocalCharOffset,
+        totalSegments: segments.length,
         message: '语音跟随已就绪',
       );
     } catch (e) {
       await stop();
       state = VoiceFollowSessionState(
         status: VoiceFollowStatus.error,
+        activeSegmentIndex: initialSegmentIndex,
+        activeLocalCharOffset: initialLocalCharOffset,
+        totalSegments: segments.length,
         message: '启动失败：$e',
       );
     }
@@ -402,22 +445,38 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
     final matcher = _matcher;
     if (matcher == null) return;
 
-    final result = matcher.updateWithRecognizedText(event.text);
+    final result = matcher.updateWithRecognizedText(
+      event.text,
+      isEndpoint: event.isEndpoint,
+    );
     state = state.copyWith(
       lastRecognizedText: event.text,
-      targetCharOffset: result.matched
-          ? result.origCharOffset
-          : state.targetCharOffset,
-      matchTick: result.matched ? state.matchTick + 1 : state.matchTick,
+      activeSegmentIndex: result.activeSegmentIndex,
+      activeLocalCharOffset: result.activeLocalCharOffset,
+      scrollTargetSegmentIndex: result.scrollTargetSegmentIndex,
+      scrollTargetLocalCharOffset: result.scrollTargetLocalCharOffset,
+      totalSegments: result.totalSegments,
+      matchTick: result.positionAdvanced ? state.matchTick + 1 : state.matchTick,
       matchedRecently: result.matched,
+      pacingAction: result.action,
       clearMessage: true,
     );
   }
 
-  /// Called when the user manually scrolls the script with their finger.
-  void syncCursorFromUserCharOffset(int charOffset) {
-    _matcher?.syncToOrigOffset(charOffset);
+  /// Re-anchor bookmark after touch drag, long-press, or Bluetooth remote/keyboard scroll.
+  void syncToPosition(int segmentIndex, int localCharOffset) {
+    _matcher?.syncToPosition(segmentIndex, localCharOffset);
+    final clampedSeg = state.totalSegments > 0
+        ? segmentIndex.clamp(0, state.totalSegments - 1)
+        : 0;
+    state = state.copyWith(
+      activeSegmentIndex: clampedSeg,
+      activeLocalCharOffset: localCharOffset,
+      pacingAction: PacingAction.idle,
+    );
   }
+
+  void syncToSegment(int segmentIndex) => syncToPosition(segmentIndex, 0);
 
   Future<void> stop({bool updateState = true}) async {
     await _audioSub?.cancel();

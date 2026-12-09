@@ -17,11 +17,11 @@ const double kPrompterMaxSideMargin = 99.0;
 const double kPrompterMinLineHeight = 0.1;
 const double kPrompterMaxLineHeight = 10;
 
-const String kRepoUrl = "https://github.com/Tiefseetauchner/tiefprompt";
-const String kWeblateUrl = "https://hosted.weblate.org/projects/tiefprompt/";
-const String kPrivacyPolicyUrl = "https://tiefprompt.com/policies/privacy/en/";
-const String kLukeChriswalkerUrl = "https://www.lukechriswalker.at";
-const String kDonationUrl = "https://tiefprompt.com/donate";
+const String kRepoUrl = "https://github.com/Turnmuse/MuseCue";
+const String kWeblateUrl = "https://github.com/Turnmuse/MuseCue";
+const String kPrivacyPolicyUrl = "https://github.com/Turnmuse/MuseCue#readme";
+const String kLukeChriswalkerUrl = "https://github.com/Turnmuse";
+const String kDonationUrl = "https://github.com/Turnmuse/MuseCue";
 
 const String kNewScriptName = "New Script";
 
