@@ -35,35 +35,32 @@
 
 ---
 
-## Why MuseCue?
+## What Makes MuseCue Different?
 
-Most teleprompter apps force speakers to adapt to the screen — constantly fighting rigid scroll speeds, sudden page jumps when paraphrasing, or tedious trips back and forth into nested settings menus.
+> **All teleprompter essentials included**: custom font size/family/line height, automatic orientation handling, beam-splitter X/Y mirroring, countdown & elapsed timer, auto-saving script library with search & `.txt`/`.md` import, and a live side-panel overlay for real-time tuning without leaving the prompter.
 
-**MuseCue** is designed for video creators, educators, presenters, and speakers who want a calm, distraction-free prompting experience that adapts to *their* voice and workflow:
+On top of the essentials, **MuseCue** delivers 6 standout capabilities built for real-world speaking:
 
-### Problems Solved & Core Capabilities
+### 1. Three Flexible Scrolling Modes for Every Scenario
+* **Offline Voice-Follow Mode (Signature Feature)**: Powered by our proprietary **Adaptive Semantic-Flow Alignment Engine** and ultra-lightweight local models, MuseCue eliminates the frustration of rigid word-by-word prompters that freeze on skipped words or jump pages when you improvise. It glides smoothly as you talk, pauses naturally when you stop, resists ambient noise, and runs effortlessly even on low-end devices — 100% offline. Ideal for video creators, educators, and natural improvised delivery.
+* **Volume-Triggered Mode**: Scrolls only while you speak above your chosen decibel threshold, with live audio level preview. Ideal for hands-free straight script reading at a steady pace.
+* **Classic Auto-Scroll Mode**: Smooth constant-speed scrolling with instant speed adjustments. Ideal for rehearsed broadcasts and timed presentations.
 
-* **Natural Voice-Following — Completely Offline**
-  * Speaks at your pace: the script glides smoothly as you talk, pauses naturally when you stop to breathe or think, and stays immune to everyday background noise.
-  * Freedom to improvise: you don't need to read word-for-word. Paraphrasing, adding filler words, or skipping ahead won't freeze the prompter or cause jarring page jumps.
-  * Seamless manual override: adjust your place anytime via touchscreen drag or a Bluetooth remote/keyboard, and voice-following picks up right where you left off.
-  * 100% offline privacy: your voice and scripts stay strictly on your device — no internet required, no cloud fees, no tracking.
+### 2. Adjustable Side Margins to Prevent Eye Drift
+* Narrow the text column directly in front of your camera lens with wide side-margin controls, dramatically reducing horizontal eye movement so your on-camera gaze looks natural and locked onto the audience.
 
-* **Three Flexible Scrolling Modes**
-  * **Voice-Follow Mode**: hands-free, speech-paced scrolling that keeps your current reading line centered.
-  * **Volume-Triggered Mode**: scrolls only while you speak above your chosen volume threshold.
-  * **Classic Auto-Scroll Mode**: steady, adjustable constant-speed scrolling.
+### 3. Universal Keybinding Customization (Keyboards, Remotes & Gamepads)
+* Map play/pause, scroll jumps, and speed tweaks to virtually any external controller.
+* **Auto-Listen Setup**: Open Keybindings, tap any action, choose **Add Binding**, and simply press the key or button on your keyboard, Bluetooth clicker, or gamepad — MuseCue **automatically listens and captures the input** for instant pairing.
 
-* **Live Side-Panel Tuning Without Leaving the Prompter**
-  * Adjust font size, line height, margins, mirroring (X/Y for beam-splitter rigs), colors, and scroll mode directly over the live teleprompter screen and see every change immediately — no more exiting to multi-level menus to guess settings.
-  * Switch the floating panel between left and right sides with one tap, while status badges automatically move to the opposite side to stay out of your way.
+### 4. Native Markdown Rendering & Live Chapter Banner
+* Render `# Headings`, `**bold**`, `*italic*`, and `__underline__` directly inside the prompter to highlight key lines and pacing cues. Enable the optional **Current Chapter Banner** to keep long lectures and speeches structured at a glance.
 
-* **Clean Script Library & Auto-Save Editor**
-  * Launch directly into your script library with instant search, timestamps, content previews, one-tap launch into prompting, and safe delete confirmation.
-  * Write or import `.txt` / `.md` scripts with automatic saving — no manual save button needed.
+### 5. Rich Reading Aids (Guide Box · Fade Masks · Custom Colors)
+* Fine-tune a resizable **reading guide box**, top/bottom **fade focus masks**, and fully customizable background and text colors to stay readable under studio lights, outdoors, or beam-splitter glass.
 
-* **Flexible Offline Model Management**
-  * Automatically recommends a suitable offline voice model for your device's hardware, supports downloading additional models or importing local model packages directly, and remembers all your preferences across restarts and updates.
+### 6. Configuration Export & Import for Cross-Device Sync
+* Save multiple setting presets or export your entire display, text, scroll, and color configuration to a portable file. Switching phones or setting up a second device takes one tap — no more re-tuning from scratch.
 
 ---
 
