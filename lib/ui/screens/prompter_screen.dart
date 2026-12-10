@@ -19,6 +19,7 @@ import 'package:musecue/providers/keybinding_provider.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/providers/settings_provider.dart';
 import 'package:musecue/services/script_service.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/audio_level_display.dart';
 import 'package:musecue/ui/widgets/countdown_timer.dart';
 import 'package:musecue/ui/widgets/current_chapter_banner.dart';
@@ -125,7 +126,7 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
       canPop: true,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
-          SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+          applyHomeOrientation();
           SystemChrome.setEnabledSystemUIMode(
             SystemUiMode.manual,
             overlays: SystemUiOverlay.values,
@@ -241,10 +242,7 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
   @override
   void dispose() {
     unawaited(_voiceFollowNotifier.stop(updateState: false));
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    Future.delayed(const Duration(milliseconds: 500), () {
-      SystemChrome.setPreferredOrientations([]);
-    });
+    applyHomeOrientation();
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,

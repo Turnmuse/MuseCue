@@ -1,4 +1,29 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Returns true on phone-sized Android/iOS handsets (shortest logical side < 600dp).
+/// Tablets and desktop platforms return false so they retain free rotation.
+bool isPhoneHandset() {
+  if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return false;
+  final views = WidgetsBinding.instance.platformDispatcher.views;
+  if (views.isEmpty) return true;
+  final view = views.first;
+  final logicalSize = view.physicalSize / view.devicePixelRatio;
+  return logicalSize.shortestSide < 600;
+}
+
+/// Applies the standard non-prompter orientation: locked portrait on phones,
+/// free orientation on tablets/desktops.
+Future<void> applyHomeOrientation() async {
+  if (isPhoneHandset()) {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  } else {
+    await SystemChrome.setPreferredOrientations([]);
+  }
+}
 
 /// Shared dark-luminous visual design tokens matching MuseCue's HomeScreen.
 abstract final class MuseCueColors {

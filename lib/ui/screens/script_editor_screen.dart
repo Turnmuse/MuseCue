@@ -9,6 +9,7 @@ import 'package:musecue/models/script_model.drift.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/providers/script_provider.dart';
 import 'package:musecue/services/script_service.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
 
 class ScriptEditorScreen extends ConsumerStatefulWidget {
@@ -153,14 +154,11 @@ class _ScriptEditorScreenState extends ConsumerState<ScriptEditorScreen> {
     ref.invalidate(prompterProvider);
     ref.invalidate(liveSettingsVisibleProvider);
     await context.push("/teleprompter");
-    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    await applyHomeOrientation();
     await SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
-    Future.delayed(const Duration(milliseconds: 500), () {
-      SystemChrome.setPreferredOrientations([]);
-    });
   }
 
   @override

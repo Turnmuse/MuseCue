@@ -11,6 +11,7 @@ import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/providers/script_provider.dart';
 import 'package:musecue/services/script_service.dart';
 import 'package:musecue/ui/screens/script_editor_screen.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -27,7 +28,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([]);
+    applyHomeOrientation();
 
     LicenseRegistry.addLicense(() async* {
       final openDyslexicLicense = await rootBundle.loadString(
@@ -90,14 +91,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (!mounted) return;
     await context.push("/teleprompter");
-    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    await applyHomeOrientation();
     await SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
-    Future.delayed(const Duration(milliseconds: 500), () {
-      SystemChrome.setPreferredOrientations([]);
-    });
   }
 
   Future<void> _importScriptFromFile() async {
