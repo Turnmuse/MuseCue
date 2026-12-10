@@ -18,6 +18,10 @@ import 'package:musecue/ui/widgets/async_settings_builder.dart';
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  // Theme switching controls are temporarily hidden while the unified dark
+  // luminous design is active; set to true to re-enable in the future.
+  static const bool _showThemeSettings = false;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
@@ -110,9 +114,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
 
-            // 2. Appearance & Language
+            // 2. Language (& Theme settings hidden until light theme is polished)
             MuseCueSectionHeader(
-              context.tr("SettingsScreen.DropdownAppSetting_Theme"),
+              context.tr("SettingsScreen.DropdownAppSetting_DefaultLanguage"),
             ),
             MuseCueCard(
               child: Column(
@@ -131,60 +135,62 @@ class SettingsScreen extends ConsumerWidget {
                     },
                     values: kSupportedLocales,
                   ),
-                  const MuseCueCardDivider(),
-                  DropdownAppSetting<ThemeMode>(
-                    key: const Key("SettingsScreen.DropdownAppSetting_Theme"),
-                    feature: Feature.appTheme,
-                    value: value.themeMode,
-                    displayText: context.tr(
-                      "SettingsScreen.DropdownAppSetting_Theme",
-                    ),
-                    onValueChanged: (updatedValue) {
-                      ref
-                          .read(settingsProvider.notifier)
-                          .setThemeMode(updatedValue);
-                    },
-                    values: ThemeMode.values
-                        .map(
-                          (mode) => (
-                            context.tr(
-                              "SettingsScreen.DropdownAppSetting_Theme_${mode.name}",
-                            ),
-                            mode,
-                          ),
-                        )
-                        .toList(),
-                  ),
-                  const MuseCueCardDivider(),
-                  ColorAppSetting(
-                    key: const Key(
-                      "SettingsScreen.ColorAppSetting_AppPrimaryColor",
-                    ),
-                    feature: Feature.primaryAppColor,
-                    value: value.appPrimaryColor,
-                    displayText: context.tr(
-                      "SettingsScreen.ColorAppSetting_AppPrimaryColor",
-                    ),
-                    onValueChanged: (updatedValue) => ref
-                        .read(settingsProvider.notifier)
-                        .setAppPrimaryColor(updatedValue),
-                    enabled: !value.useSystemColors,
-                  ),
-                  if (supportsDynamicColors) ...[
+                  if (_showThemeSettings) ...[
                     const MuseCueCardDivider(),
-                    BooleanAppSetting(
-                      key: const Key(
-                        "SettingsScreen.BooleanAppSetting_UseSystemColors",
-                      ),
-                      feature: Feature.useSystemColors,
-                      value: value.useSystemColors,
+                    DropdownAppSetting<ThemeMode>(
+                      key: const Key("SettingsScreen.DropdownAppSetting_Theme"),
+                      feature: Feature.appTheme,
+                      value: value.themeMode,
                       displayText: context.tr(
-                        "SettingsScreen.BooleanAppSetting_UseSystemColors",
+                        "SettingsScreen.DropdownAppSetting_Theme",
+                      ),
+                      onValueChanged: (updatedValue) {
+                        ref
+                            .read(settingsProvider.notifier)
+                            .setThemeMode(updatedValue);
+                      },
+                      values: ThemeMode.values
+                          .map(
+                            (mode) => (
+                              context.tr(
+                                "SettingsScreen.DropdownAppSetting_Theme_${mode.name}",
+                              ),
+                              mode,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const MuseCueCardDivider(),
+                    ColorAppSetting(
+                      key: const Key(
+                        "SettingsScreen.ColorAppSetting_AppPrimaryColor",
+                      ),
+                      feature: Feature.primaryAppColor,
+                      value: value.appPrimaryColor,
+                      displayText: context.tr(
+                        "SettingsScreen.ColorAppSetting_AppPrimaryColor",
                       ),
                       onValueChanged: (updatedValue) => ref
                           .read(settingsProvider.notifier)
-                          .setUseSystemColors(updatedValue),
+                          .setAppPrimaryColor(updatedValue),
+                      enabled: !value.useSystemColors,
                     ),
+                    if (supportsDynamicColors) ...[
+                      const MuseCueCardDivider(),
+                      BooleanAppSetting(
+                        key: const Key(
+                          "SettingsScreen.BooleanAppSetting_UseSystemColors",
+                        ),
+                        feature: Feature.useSystemColors,
+                        value: value.useSystemColors,
+                        displayText: context.tr(
+                          "SettingsScreen.BooleanAppSetting_UseSystemColors",
+                        ),
+                        onValueChanged: (updatedValue) => ref
+                            .read(settingsProvider.notifier)
+                            .setUseSystemColors(updatedValue),
+                      ),
+                    ],
                   ],
                 ],
               ),

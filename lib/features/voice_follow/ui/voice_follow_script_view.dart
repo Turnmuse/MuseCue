@@ -11,6 +11,7 @@ import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/ui/widgets/scrollable_text.dart';
+import 'package:tief_weave/markdown.dart' as md;
 
 /// Dedicated script renderer for [PrompterScrollMode.voiceFollow].
 ///
@@ -276,10 +277,12 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       return null;
     }
 
-    final clampedChar = localCharOffset.clamp(
-      0,
-      _segments[segmentIndex].displayText.length,
-    );
+    final rawLen = _segments[segmentIndex].displayText.length;
+    final plainLen = ro.text.toPlainText().length;
+    final scaledChar = (rawLen > 0 && plainLen != rawLen)
+        ? ((localCharOffset.clamp(0, rawLen) / rawLen) * plainLen).round()
+        : localCharOffset;
+    final clampedChar = scaledChar.clamp(0, plainLen);
     final caretDy = ro
         .getOffsetForCaret(TextPosition(offset: clampedChar), Rect.zero)
         .dy;
@@ -317,11 +320,18 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
 
   @override
   Widget build(BuildContext context) {
-    final (:mirroredX, :mirroredY, :alignment, :textDirectionMode) = ref.watch(
+    final (
+      :mirroredX,
+      :mirroredY,
+      :markdownEnabled,
+      :alignment,
+      :textDirectionMode,
+    ) = ref.watch(
       prompterProvider.select(
         (p) => (
           mirroredX: p.config.mirroredX,
           mirroredY: p.config.mirroredY,
+          markdownEnabled: p.config.markdownEnabled,
           alignment: p.config.alignment,
           textDirectionMode: p.config.textDirectionMode,
         ),
@@ -434,6 +444,7 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
                     segment: _segments[i],
                     isActive: i == activeSegmentIndex,
                     isListening: isListening,
+                    markdownEnabled: markdownEnabled,
                     alignment: alignment,
                     textDirectionMode: textDirectionMode,
                     textScaler: textScaler,
@@ -458,11 +469,77 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
     );
   }
 
+  TextSpan _buildInlineSpans(
+    List<md.Inline> inlines,
+    TextStyle baseStyle,
+  ) {
+    return TextSpan(
+      style: baseStyle,
+      children: inlines.map((inline) {
+        return switch (inline) {
+          md.PlainText(:final text) => TextSpan(text: text),
+          md.Strong(:final children) => _buildInlineSpans(
+            children,
+            baseStyle.copyWith(fontWeight: FontWeight.w800),
+          ),
+          md.Emphasis(:final children) => _buildInlineSpans(
+            children,
+            baseStyle.copyWith(fontStyle: FontStyle.italic),
+          ),
+          md.Underline(:final children) => _buildInlineSpans(
+            children,
+            baseStyle.copyWith(decoration: TextDecoration.underline),
+          ),
+        };
+      }).toList(),
+    );
+  }
+
+  TextSpan _buildMarkdownSpan(String rawText, TextStyle? baseStyle) {
+    final effectiveBase = baseStyle ?? const TextStyle();
+    final ast = md.MarkdownAstBuilder().build(
+      md.MarkdownTokenizer().parse(rawText),
+    );
+    final blocks = ast.document.blocks;
+    if (blocks.isEmpty) {
+      return TextSpan(text: rawText, style: effectiveBase);
+    }
+
+    final children = <InlineSpan>[];
+    for (var i = 0; i < blocks.length; i++) {
+      if (i > 0) {
+        children.add(const TextSpan(text: '\n'));
+      }
+      final block = blocks[i];
+      if (block is md.Heading) {
+        final scale = switch (block.level) {
+          1 => 1.32,
+          2 => 1.20,
+          3 => 1.10,
+          _ => 1.04,
+        };
+        final headingStyle = effectiveBase.copyWith(
+          fontSize: (effectiveBase.fontSize ?? 36.0) * scale,
+          fontWeight: FontWeight.w800,
+        );
+        children.add(_buildInlineSpans(block.inlines, headingStyle));
+      } else if (block is md.Paragraph) {
+        children.add(_buildInlineSpans(block.inlines, effectiveBase));
+      }
+    }
+
+    if (children.isEmpty) {
+      return TextSpan(text: rawText, style: effectiveBase);
+    }
+    return TextSpan(style: effectiveBase, children: children);
+  }
+
   Widget _buildSegmentTile({
     required int index,
     required ScriptSegment segment,
     required bool isActive,
     required bool isListening,
+    required bool markdownEnabled,
     required TextAlign alignment,
     required TextDirectionMode textDirectionMode,
     required TextScaler textScaler,
@@ -482,7 +559,9 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       textAlign: alignment,
       textDirection: dir,
       textScaler: textScaler,
-      text: TextSpan(text: displayStr, style: widget.style),
+      text: markdownEnabled
+          ? _buildMarkdownSpan(displayStr, widget.style)
+          : TextSpan(text: displayStr, style: widget.style),
     );
 
     final indicatorColor = isListening
