@@ -33,12 +33,12 @@
 ## Preview
 
 <p align="center">
-  <img src="docs/images/首页.png" alt="MuseCue Script Library" width="15.5%" />
-  <img src="docs/images/设置界面.png" alt="MuseCue Settings" width="15.5%" />
-  <img src="docs/images/模型选择.png" alt="MuseCue Offline Voice Models" width="15.5%" />
-  <img src="docs/images/显示设置.png" alt="MuseCue Display Settings" width="15.5%" />
-  <!-- <img src="docs/images/文本设置.png" alt="MuseCue Text Settings" width="15.5%" /> -->
-  <img src="docs/images/滚动设置.png" alt="MuseCue Scroll Settings" width="15.5%" />
+  <img src="docs/images/首页.png" alt="MuseCue Script Library" width="20%" />
+  <img src="docs/images/设置界面.png" alt="MuseCue Settings" width="20%" />
+  <img src="docs/images/模型选择.png" alt="MuseCue Offline Voice Models" width="20%" />
+  <img src="docs/images/显示设置.png" alt="MuseCue Display Settings" width="20%" />
+  <!-- <img src="docs/images/文本设置.png" alt="MuseCue Text Settings" width="20%" /> -->
+  <img src="docs/images/滚动设置.png" alt="MuseCue Scroll Settings" width="20%" />
 </p>
 
 <p align="center">
