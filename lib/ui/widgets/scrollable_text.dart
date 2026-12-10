@@ -310,6 +310,7 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
 
     if (!markdownEnabled || !showCurrentChapter) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         ref.read(currentChapterProvider.notifier).clearChapter();
       });
     }
