@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musecue/core/prompter_orientation.dart';
-import 'package:musecue/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/control_buttons.dart';
@@ -25,6 +25,9 @@ class DisplaySettingsScreen extends ConsumerWidget {
         final prompterConfig = value.config;
 
         final listView = ListView(
+            padding: embedded
+                ? const EdgeInsets.fromLTRB(4, 6, 4, 24)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
               BooleanAppSetting(
                 key: const Key("DisplaySettingsScreen.BooleanAppSetting_FlipX"),
@@ -265,10 +268,8 @@ class DisplaySettingsScreen extends ConsumerWidget {
             ],
           );
         if (embedded) return listView;
-        return SafeScaffold(
-          appBar: AppBar(
-            title: Text(context.tr("SettingsScreen.DisplaySettings.Title")),
-          ),
+        return MuseCuePageScaffold(
+          title: context.tr("SettingsScreen.DisplaySettings.Title"),
           body: listView,
         );
       },

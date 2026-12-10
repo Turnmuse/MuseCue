@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 
 class ModelManagerScreen extends ConsumerStatefulWidget {
   const ModelManagerScreen({super.key});
@@ -56,13 +57,8 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
     final isPickedInstalled = state.installedIds.contains(pickedModel.id);
     final isBusy = state.activeDownloadModelId != null;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF090B10),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF090B10),
-        foregroundColor: Colors.white,
-        title: const Text('离线语音模型管理'),
-      ),
+    return MuseCuePageScaffold(
+      title: '离线语音模型管理',
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -147,11 +143,17 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: pickedModel.id,
+                        icon: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: Colors.white.withAlpha(180),
+                        ),
                         dropdownColor: const Color(0xFF181C2B),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 13.5,
                         ),
                         decoration: InputDecoration(
                           filled: true,
@@ -224,10 +226,11 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                               child: ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isPickedInstalled
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFF6366F1),
+                                      ? MuseCueColors.success
+                                      : MuseCueColors.accentIndigo,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
                                     vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -247,11 +250,11 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                                 },
                                 icon: Icon(
                                   isPickedInstalled
-                                      ? Icons.check_circle_outline_rounded
+                                      ? Icons.check_circle_rounded
                                       : Icons.download_rounded,
-                                  size: 19,
+                                  size: 18,
                                 ),
-                                label: Text(
+                                label: MuseCueButtonLabel(
                                   isPickedInstalled
                                       ? (state.selectedModelId == pickedModel.id
                                             ? '当前已启用'
@@ -324,8 +327,12 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 11,
+                                ),
                                 side: BorderSide(
-                                  color: Colors.white.withAlpha(45),
+                                  color: Colors.white.withAlpha(42),
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -333,10 +340,10 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                               ),
                               onPressed: isBusy ? null : _importArchive,
                               icon: const Icon(
-                                Icons.folder_zip_outlined,
-                                size: 18,
+                                Icons.folder_zip_rounded,
+                                size: 17,
                               ),
-                              label: const Text('导入压缩包'),
+                              label: const MuseCueButtonLabel('导入压缩包'),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -344,8 +351,12 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 11,
+                                ),
                                 side: BorderSide(
-                                  color: Colors.white.withAlpha(45),
+                                  color: Colors.white.withAlpha(42),
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -353,10 +364,10 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                               ),
                               onPressed: isBusy ? null : _importModelFiles,
                               icon: const Icon(
-                                Icons.file_copy_outlined,
-                                size: 18,
+                                Icons.file_open_rounded,
+                                size: 17,
                               ),
-                              label: const Text('多选模型文件'),
+                              label: const MuseCueButtonLabel('选择模型文件'),
                             ),
                           ),
                         ],

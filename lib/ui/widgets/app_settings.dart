@@ -11,6 +11,7 @@ import 'package:musecue/core/disabled_feature_screen_state.dart';
 import 'package:musecue/models/keybinding.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/keybinding_provider.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 
 abstract class AppSetting extends ConsumerWidget {
   final Feature feature;
@@ -125,31 +126,63 @@ class DropdownAppSetting<T> extends AppSetting {
   @override
   Widget buildSetting(BuildContext context, WidgetRef ref) {
     return ListTile(
-      title: Text(displayText),
+      title: Text(
+        displayText,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: enabled ? MuseCueColors.textPrimary : MuseCueColors.textMuted,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       enabled: enabled,
       trailing: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 200),
-        child: DropdownButton<T>(
-          isExpanded: true,
-          // NOTE: The properties must be set on the DropdownButton itself, as
-          //       it does not respect the theme's dropdownMenuTheme.
-          elevation: 0,
-          dropdownColor: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(kBrandRadius),
-          value: value,
-          items: values.map((value) {
-            return DropdownMenuItem<T>(
-              value: value.$2,
-              child: valueDisplayBuilder != null
-                  ? valueDisplayBuilder!(value.$2)
-                  : Text(value.$1),
-            );
-          }).toList(),
-          onChanged: enabled
-              ? (newValue) {
-                  if (newValue != null) onValueChanged(newValue);
-                }
-              : null,
+        constraints: const BoxConstraints(maxWidth: 168),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(
+            color: MuseCueColors.cardElevated,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.white.withAlpha(24)),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+              isExpanded: true,
+              isDense: true,
+              elevation: 4,
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: Colors.white.withAlpha(180),
+              ),
+              dropdownColor: const Color(0xFF171C2C),
+              borderRadius: BorderRadius.circular(12),
+              style: TextStyle(
+                color: MuseCueColors.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+              value: value,
+              items: values.map((item) {
+                return DropdownMenuItem<T>(
+                  value: item.$2,
+                  child: valueDisplayBuilder != null
+                      ? valueDisplayBuilder!(item.$2)
+                      : Text(
+                          item.$1,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                );
+              }).toList(),
+              onChanged: enabled
+                  ? (newValue) {
+                      if (newValue != null) onValueChanged(newValue);
+                    }
+                  : null,
+            ),
+          ),
         ),
       ),
     );
@@ -172,7 +205,16 @@ class BooleanAppSetting extends AppSetting {
   @override
   Widget buildSetting(BuildContext context, WidgetRef ref) {
     return ListTile(
-      title: Text(displayText),
+      title: Text(
+        displayText,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: enabled ? MuseCueColors.textPrimary : MuseCueColors.textMuted,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       enabled: enabled,
       trailing: Switch(
         value: value,
@@ -190,14 +232,47 @@ class LinkAppSetting extends AppSetting {
     required super.feature,
     super.enabled,
     required this.value,
+    this.leadingIcon,
+    this.leadingColor,
+    this.subtitle,
   });
 
   final String value;
+  final IconData? leadingIcon;
+  final Color? leadingColor;
+  final String? subtitle;
 
   @override
   Widget buildSetting(BuildContext context, WidgetRef ref) {
     return ListTile(
-      title: Text(displayText),
+      leading: leadingIcon != null
+          ? MuseCueIconBadge(
+              icon: leadingIcon!,
+              color: leadingColor ?? MuseCueColors.accentIndigo,
+            )
+          : null,
+      title: Text(
+        displayText,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: enabled ? MuseCueColors.textPrimary : MuseCueColors.textMuted,
+          fontSize: 14.5,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      subtitle: subtitle != null
+          ? Text(
+              subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            )
+          : null,
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        size: 20,
+        color: Colors.white.withAlpha(110),
+      ),
       enabled: enabled,
       onTap: enabled ? () => context.push(value) : null,
     );
@@ -231,7 +306,15 @@ class _KeybindingAppSettingState
       enabled: widget.enabled,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [_getBindingsDisplay(), const Icon(Icons.chevron_right)],
+        children: [
+          _getBindingsDisplay(),
+          const SizedBox(width: 4),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: Colors.white.withAlpha(110),
+          ),
+        ],
       ),
       onTap: widget.enabled ? () => _showDialog(context) : null,
     );
@@ -268,7 +351,7 @@ class _KeybindingAppSettingState
                           dialogBindings.remove(b);
                         });
                       },
-                      icon: Icon(Icons.delete),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 20),
                     ),
                   ),
                 ),
@@ -523,7 +606,6 @@ class _NumberAppSettingState extends StatefulAppSettingState<NumberAppSetting> {
 
   @override
   Widget buildSetting(BuildContext context) {
-    final theme = Theme.of(context);
     final divisions = widget.stepSize == null
         ? null
         : ((widget.max - widget.min) / widget.stepSize!).round();
@@ -531,7 +613,7 @@ class _NumberAppSettingState extends StatefulAppSettingState<NumberAppSetting> {
     return Opacity(
       opacity: widget.enabled ? 1.0 : 0.45,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -540,17 +622,29 @@ class _NumberAppSettingState extends StatefulAppSettingState<NumberAppSetting> {
                 Expanded(
                   child: Text(
                     widget.displayText,
-                    style: theme.textTheme.bodyLarge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: MuseCueColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 SizedBox(
                   width: 82,
+                  height: 34,
                   child: TextField(
                     controller: _controller,
                     focusNode: _focusNode,
                     enabled: widget.enabled,
                     textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                       signed: true,
@@ -567,27 +661,54 @@ class _NumberAppSettingState extends StatefulAppSettingState<NumberAppSetting> {
                     },
                     decoration: InputDecoration(
                       isDense: true,
+                      filled: true,
+                      fillColor: MuseCueColors.cardElevated,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 6,
+                        vertical: 7,
                       ),
                       suffixText: widget.unit != null ? " ${widget.unit}" : null,
-                      suffixStyle: theme.textTheme.bodySmall,
+                      suffixStyle: TextStyle(
+                        color: MuseCueColors.textSecondary,
+                        fontSize: 11.5,
+                      ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(9),
+                        borderSide: BorderSide(color: Colors.white.withAlpha(24)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(9),
+                        borderSide: BorderSide(color: Colors.white.withAlpha(24)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(9),
+                        borderSide: const BorderSide(
+                          color: MuseCueColors.accentIndigo,
+                          width: 1.3,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            Slider(
-              value: _currentValue.clamp(widget.min, widget.max),
-              min: widget.min,
-              max: widget.max,
-              divisions: divisions != null && divisions > 0 ? divisions : null,
-              onChanged: widget.enabled ? _onSliderChanged : null,
-              onChangeEnd: widget.enabled ? _onSliderChangeEnd : null,
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 3.5,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7.5),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                activeTrackColor: MuseCueColors.accentIndigo,
+                inactiveTrackColor: Colors.white.withAlpha(28),
+                thumbColor: Colors.white,
+              ),
+              child: Slider(
+                value: _currentValue.clamp(widget.min, widget.max),
+                min: widget.min,
+                max: widget.max,
+                divisions: divisions != null && divisions > 0 ? divisions : null,
+                onChanged: widget.enabled ? _onSliderChanged : null,
+                onChangeEnd: widget.enabled ? _onSliderChangeEnd : null,
+              ),
             ),
           ],
         ),
@@ -737,9 +858,42 @@ class _ColorAppSettingState extends StatefulAppSettingState<ColorAppSetting> {
   @override
   Widget buildSetting(BuildContext context) {
     return ListTile(
-      title: Text(widget.displayText),
+      title: Text(
+        widget.displayText,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: widget.enabled
+              ? MuseCueColors.textPrimary
+              : MuseCueColors.textMuted,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       enabled: widget.enabled,
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: widget.value,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withAlpha(110),
+                width: 1.5,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: Colors.white.withAlpha(110),
+          ),
+        ],
+      ),
       subtitle: widget.enabled
           ? null
           : Text(context.tr("SettingsScreen.ColorAppSetting_Disabled")),

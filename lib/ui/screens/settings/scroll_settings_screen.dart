@@ -10,7 +10,7 @@ import 'package:musecue/providers/settings_provider.dart';
 import 'package:musecue/ui/widgets/app_settings.dart';
 import 'package:musecue/ui/widgets/async_settings_builder.dart';
 import 'package:musecue/ui/widgets/audio_level_display.dart';
-import 'package:musecue/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 
 class ScrollSettingsScreen extends ConsumerStatefulWidget {
   final bool embedded;
@@ -81,6 +81,9 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
             final activeModel = modelManagerState.selectedModel;
 
             final listView = ListView(
+                padding: widget.embedded
+                    ? const EdgeInsets.fromLTRB(4, 6, 4, 24)
+                    : const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: [
                   DropdownAppSetting<PrompterScrollMode>(
                     key: const Key("SettingsScreen.ScrollSettings.ScrollMode"),
@@ -98,14 +101,27 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                   ),
                   if (scrollMode == PrompterScrollMode.voiceFollow)
                     ListTile(
-                      leading: const Icon(Icons.record_voice_over_outlined),
-                      title: const Text("离线语音模型管理"),
+                      leading: const MuseCueIconBadge(
+                        icon: Icons.record_voice_over_rounded,
+                        color: MuseCueColors.success,
+                      ),
+                      title: const Text(
+                        "离线语音模型管理",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       subtitle: Text(
                         activeModel != null
                             ? "当前模型：${activeModel.name}"
                             : "尚未安装模型，点此下载或本地导入",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: Colors.white.withAlpha(110),
+                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const ModelManagerScreen(),
@@ -227,10 +243,8 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                 ],
               );
             if (widget.embedded) return listView;
-            return SafeScaffold(
-              appBar: AppBar(
-                title: Text(context.tr("SettingsScreen.ScrollSettings.Title")),
-              ),
+            return MuseCuePageScaffold(
+              title: context.tr("SettingsScreen.ScrollSettings.Title"),
               body: listView,
             );
           },

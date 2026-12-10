@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:musecue/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:go_router/go_router.dart';
@@ -51,10 +51,8 @@ class _SettingsRestoreView extends ConsumerWidget {
         .watch(settingsStorageServiceProvider.notifier)
         .getSettingDisplayData();
 
-    return SafeScaffold(
-      appBar: AppBar(
-        title: Text(context.tr("SettingsScreen.SettingsRestore.Title")),
-      ),
+    return MuseCuePageScaffold(
+      title: context.tr("SettingsScreen.SettingsRestore.Title"),
       body: StreamBuilder(
         stream: entriesStream,
         builder: (context, snapshot) {

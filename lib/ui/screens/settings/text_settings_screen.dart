@@ -5,7 +5,7 @@ import 'package:musecue/providers/combining_provider.dart';
 import 'package:musecue/providers/fonts_provider.dart';
 import 'package:tief_weave/markdown.dart';
 import 'package:musecue/ui/widgets/async_settings_builder.dart';
-import 'package:musecue/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:musecue/core/constants.dart';
 import 'package:musecue/providers/settings_provider.dart';
@@ -34,6 +34,9 @@ class TextSettingsScreen extends ConsumerWidget {
         final prompterConfig = settingsState.config;
 
         final listView = ListView(
+            padding: embedded
+                ? const EdgeInsets.fromLTRB(4, 6, 4, 24)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
               NumberAppSetting(
                 key: const Key("TextSettingsScreen.NumberAppSetting_FontSize"),
@@ -193,10 +196,8 @@ class TextSettingsScreen extends ConsumerWidget {
             ],
           );
         if (embedded) return listView;
-        return SafeScaffold(
-          appBar: AppBar(
-            title: Text(context.tr("SettingsScreen.TextSettings")),
-          ),
+        return MuseCuePageScaffold(
+          title: context.tr("SettingsScreen.TextSettings"),
           body: listView,
         );
       },

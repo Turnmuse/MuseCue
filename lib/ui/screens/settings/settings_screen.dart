@@ -1,19 +1,19 @@
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/utilities.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
-import 'package:musecue/ui/widgets/async_settings_builder.dart';
-import 'package:musecue/ui/widgets/safe_scaffold.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:musecue/core/constants.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/app_settings.dart';
+import 'package:musecue/ui/widgets/async_settings_builder.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -22,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final featureKind = ref.watch(featuresProvider).featureKind;
+    final selectedModelName = ref.watch(modelManagerProvider).selectedModel?.name;
 
     final supportsDynamicColors =
         Platform.isAndroid ||
@@ -34,242 +35,403 @@ class SettingsScreen extends ConsumerWidget {
     return AsyncSettingsBuilder(
       state: settings,
       screenTitle: title,
-      builder: (ref, value) => SafeScaffold(
-        appBar: AppBar(title: Text(title)),
+      builder: (ref, value) => MuseCuePageScaffold(
+        title: title,
         body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
-            DropdownAppSetting<Locale>(
-              key: const Key(
-                "SettingsScreen.DropdownAppSetting_DefaultLanguage",
-              ),
-              feature: Feature.appLanguage,
-              value: context.locale,
-              displayText: context.tr(
-                "SettingsScreen.DropdownAppSetting_DefaultLanguage",
-              ),
-              onValueChanged: (updatedValue) {
-                context.setLocale(updatedValue);
-              },
-              values: kSupportedLocales,
+            // 1. Prompter Core
+            MuseCueSectionHeader(
+              context.tr("SettingsScreen.ScrollSettings.Title"),
+              padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
             ),
-            LinkAppSetting(
-              key: const Key("SettingsScreen.DisplaySettings"),
-              displayText: context.tr("SettingsScreen.DisplaySettings.Title"),
-              feature: Feature.displaySettings,
-              value: "/settings/display",
-            ),
-            LinkAppSetting(
-              key: const Key("SettingsScreen.TextSettings"),
-              displayText: context.tr("SettingsScreen.TextSettings"),
-              feature: Feature.textSettings,
-              value: "/settings/text",
-            ),
-            LinkAppSetting(
-              key: const Key("SettingsScreen.ScrollSettings"),
-              displayText: context.tr("SettingsScreen.ScrollSettings.Title"),
-              feature: Feature.scrollSettings,
-              value: "/settings/scroll",
-            ),
-            ListTile(
-              key: const Key("SettingsScreen.VoiceFollowModels"),
-              leading: const Icon(Icons.record_voice_over_outlined),
-              title: const Text("离线语音模型管理"),
-              subtitle: Text(
-                ref.watch(modelManagerProvider).selectedModel?.name ??
-                    "下载或本地导入离线语音跟随模型",
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const ModelManagerScreen(),
-                ),
-              ),
-            ),
-            LinkAppSetting(
-              key: const Key("SettingsScreen.KeybindingsSettings"),
-              displayText: context.tr(
-                "SettingsScreen.KeybindingsSettings.Title",
-              ),
-              feature: Feature.keybindings,
-              value: "/settings/keybindings",
-            ),
-            DropdownAppSetting<ThemeMode>(
-              key: const Key("SettingsScreen.DropdownAppSetting_Theme"),
-              feature: Feature.appTheme,
-              value: value.themeMode,
-              displayText: context.tr(
-                "SettingsScreen.DropdownAppSetting_Theme",
-              ),
-              onValueChanged: (updatedValue) {
-                ref.read(settingsProvider.notifier).setThemeMode(updatedValue);
-              },
-              values: ThemeMode.values
-                  .map(
-                    (mode) => (
-                      context.tr(
-                        "SettingsScreen.DropdownAppSetting_Theme_${mode.name}",
-                      ),
-                      mode,
+            MuseCueCard(
+              child: Column(
+                children: [
+                  LinkAppSetting(
+                    key: const Key("SettingsScreen.DisplaySettings"),
+                    displayText: context.tr(
+                      "SettingsScreen.DisplaySettings.Title",
                     ),
-                  )
-                  .toList(),
-            ),
-            ColorAppSetting(
-              key: const Key("SettingsScreen.ColorAppSetting_AppPrimaryColor"),
-              feature: Feature.primaryAppColor,
-              value: value.appPrimaryColor,
-              displayText: context.tr(
-                "SettingsScreen.ColorAppSetting_AppPrimaryColor",
-              ),
-              onValueChanged: (updatedValue) => ref
-                  .read(settingsProvider.notifier)
-                  .setAppPrimaryColor(updatedValue),
-              enabled: !value.useSystemColors,
-            ),
-            if (supportsDynamicColors)
-              BooleanAppSetting(
-                key: const Key(
-                  "SettingsScreen.BooleanAppSetting_UseSystemColors",
-                ),
-                feature: Feature.useSystemColors,
-                value: value.useSystemColors,
-                displayText: context.tr(
-                  "SettingsScreen.BooleanAppSetting_UseSystemColors",
-                ),
-                onValueChanged: (updatedValue) => ref
-                    .read(settingsProvider.notifier)
-                    .setUseSystemColors(updatedValue),
-              ),
-            LinkAppSetting(
-              key: const Key("SettingsScreen.SettingsRestore"),
-              displayText: context.tr("SettingsScreen.SettingsRestore.Title"),
-              feature: Feature.settingsRestore,
-              value: "/settings/settingsrestore",
-            ),
-            if (featureKind == FeatureKind.freeVersion ||
-                featureKind == FeatureKind.paidVersion)
-              ListTile(
-                key: const Key("SettingsScreen.RestorePurchases"),
-                title: Text(context.tr("SettingsScreen.RestorePurchases")),
-                leading: Icon(Icons.restore),
-                onTap: () {
-                  ref.read(featuresProvider.notifier).restorePurchase();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        context.tr("SettingsScreen.RestorePurchases_Snackbar"),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ListTile(
-              key: const Key("SettingsScreen.ViewLogs"),
-              leading: const Icon(Icons.bug_report_outlined),
-              title: Text(context.tr("SettingsScreen.ViewLogs")),
-              onTap: () => context.push('/settings/logs'),
-            ),
-            const Divider(),
-            ListTile(
-              key: const Key("SettingsScreen.SourceCode"),
-              leading: const Icon(Icons.code),
-              title: Text(context.tr("HomeScreen.IconButton_SourceCode")),
-              onTap: () => launchUrlFromString(kRepoUrl),
-            ),
-            FutureBuilder<PackageInfo>(
-              future: PackageInfo.fromPlatform(),
-              builder: (buildContext, packageInfo) => ListTile(
-                key: const Key("SettingsScreen.About"),
-                leading: const Icon(Icons.info_outline),
-                title: Text(context.tr("HomeScreen.IconButton_About")),
-                subtitle: packageInfo.hasData
-                    ? Text(
-                        "v${packageInfo.data!.version} (Build ${packageInfo.data!.buildNumber})",
-                      )
-                    : null,
-                onTap: () => showAboutDialog(
-                  context: context,
-                  applicationName: context.tr("title"),
-                  applicationIcon: Image.asset(
-                    Theme.of(context).brightness == Brightness.dark
-                        ? 'assets/images/musecue_logo_transparent_white.png'
-                        : 'assets/images/musecue_logo_transparent_black.png',
-                    width: 48,
-                    height: 48,
-                    fit: BoxFit.contain,
+                    feature: Feature.displaySettings,
+                    value: "/settings/display",
+                    leadingIcon: Icons.display_settings_rounded,
+                    leadingColor: MuseCueColors.accentSky,
                   ),
-                  applicationLegalese:
-                      "${context.tr("copyright")}\n${context.tr("credits")}",
-                  applicationVersion:
-                      "${packageInfo.data?.version} (Build ${packageInfo.data?.buildNumber})",
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 8,
+                  const MuseCueCardDivider(),
+                  LinkAppSetting(
+                    key: const Key("SettingsScreen.TextSettings"),
+                    displayText: context.tr("SettingsScreen.TextSettings"),
+                    feature: Feature.textSettings,
+                    value: "/settings/text",
+                    leadingIcon: Icons.text_fields_rounded,
+                    leadingColor: MuseCueColors.accentViolet,
+                  ),
+                  const MuseCueCardDivider(),
+                  LinkAppSetting(
+                    key: const Key("SettingsScreen.ScrollSettings"),
+                    displayText: context.tr(
+                      "SettingsScreen.ScrollSettings.Title",
+                    ),
+                    feature: Feature.scrollSettings,
+                    value: "/settings/scroll",
+                    leadingIcon: Icons.swap_vert_rounded,
+                    leadingColor: MuseCueColors.accentIndigo,
+                  ),
+                  const MuseCueCardDivider(),
+                  ListTile(
+                    key: const Key("SettingsScreen.VoiceFollowModels"),
+                    leading: const MuseCueIconBadge(
+                      icon: Icons.record_voice_over_rounded,
+                      color: MuseCueColors.success,
+                    ),
+                    title: const Text(
+                      "离线语音模型管理",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      selectedModelName ?? "下载或本地导入离线语音跟随模型",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: Colors.white.withAlpha(110),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ModelManagerScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // 2. Appearance & Language
+            MuseCueSectionHeader(
+              context.tr("SettingsScreen.DropdownAppSetting_Theme"),
+            ),
+            MuseCueCard(
+              child: Column(
+                children: [
+                  DropdownAppSetting<Locale>(
+                    key: const Key(
+                      "SettingsScreen.DropdownAppSetting_DefaultLanguage",
+                    ),
+                    feature: Feature.appLanguage,
+                    value: context.locale,
+                    displayText: context.tr(
+                      "SettingsScreen.DropdownAppSetting_DefaultLanguage",
+                    ),
+                    onValueChanged: (updatedValue) {
+                      context.setLocale(updatedValue);
+                    },
+                    values: kSupportedLocales,
+                  ),
+                  const MuseCueCardDivider(),
+                  DropdownAppSetting<ThemeMode>(
+                    key: const Key("SettingsScreen.DropdownAppSetting_Theme"),
+                    feature: Feature.appTheme,
+                    value: value.themeMode,
+                    displayText: context.tr(
+                      "SettingsScreen.DropdownAppSetting_Theme",
+                    ),
+                    onValueChanged: (updatedValue) {
+                      ref
+                          .read(settingsProvider.notifier)
+                          .setThemeMode(updatedValue);
+                    },
+                    values: ThemeMode.values
+                        .map(
+                          (mode) => (
+                            context.tr(
+                              "SettingsScreen.DropdownAppSetting_Theme_${mode.name}",
+                            ),
+                            mode,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const MuseCueCardDivider(),
+                  ColorAppSetting(
+                    key: const Key(
+                      "SettingsScreen.ColorAppSetting_AppPrimaryColor",
+                    ),
+                    feature: Feature.primaryAppColor,
+                    value: value.appPrimaryColor,
+                    displayText: context.tr(
+                      "SettingsScreen.ColorAppSetting_AppPrimaryColor",
+                    ),
+                    onValueChanged: (updatedValue) => ref
+                        .read(settingsProvider.notifier)
+                        .setAppPrimaryColor(updatedValue),
+                    enabled: !value.useSystemColors,
+                  ),
+                  if (supportsDynamicColors) ...[
+                    const MuseCueCardDivider(),
+                    BooleanAppSetting(
+                      key: const Key(
+                        "SettingsScreen.BooleanAppSetting_UseSystemColors",
+                      ),
+                      feature: Feature.useSystemColors,
+                      value: value.useSystemColors,
+                      displayText: context.tr(
+                        "SettingsScreen.BooleanAppSetting_UseSystemColors",
+                      ),
+                      onValueChanged: (updatedValue) => ref
+                          .read(settingsProvider.notifier)
+                          .setUseSystemColors(updatedValue),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            // 3. Advanced & Data
+            MuseCueSectionHeader(
+              context.tr("SettingsScreen.SettingsRestore.Title"),
+            ),
+            MuseCueCard(
+              child: Column(
+                children: [
+                  LinkAppSetting(
+                    key: const Key("SettingsScreen.KeybindingsSettings"),
+                    displayText: context.tr(
+                      "SettingsScreen.KeybindingsSettings.Title",
+                    ),
+                    feature: Feature.keybindings,
+                    value: "/settings/keybindings",
+                    leadingIcon: Icons.keyboard_rounded,
+                    leadingColor: MuseCueColors.accentSky,
+                  ),
+                  const MuseCueCardDivider(),
+                  LinkAppSetting(
+                    key: const Key("SettingsScreen.SettingsRestore"),
+                    displayText: context.tr(
+                      "SettingsScreen.SettingsRestore.Title",
+                    ),
+                    feature: Feature.settingsRestore,
+                    value: "/settings/settingsrestore",
+                    leadingIcon: Icons.backup_rounded,
+                    leadingColor: MuseCueColors.accentIndigo,
+                  ),
+                  if (featureKind == FeatureKind.freeVersion ||
+                      featureKind == FeatureKind.paidVersion) ...[
+                    const MuseCueCardDivider(),
+                    ListTile(
+                      key: const Key("SettingsScreen.RestorePurchases"),
+                      leading: const MuseCueIconBadge(
+                        icon: Icons.restore_rounded,
+                        color: MuseCueColors.warning,
+                      ),
+                      title: Text(
+                        context.tr("SettingsScreen.RestorePurchases"),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: Colors.white.withAlpha(110),
+                      ),
+                      onTap: () {
+                        ref.read(featuresProvider.notifier).restorePurchase();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              context.tr(
+                                "SettingsScreen.RestorePurchases_Snackbar",
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                  const MuseCueCardDivider(),
+                  ListTile(
+                    key: const Key("SettingsScreen.ViewLogs"),
+                    leading: const MuseCueIconBadge(
+                      icon: Icons.bug_report_rounded,
+                      color: MuseCueColors.warning,
+                    ),
+                    title: Text(
+                      context.tr("SettingsScreen.ViewLogs"),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: Colors.white.withAlpha(110),
+                    ),
+                    onTap: () => context.push('/settings/logs'),
+                  ),
+                ],
+              ),
+            ),
+
+            // 4. About & Maintenance
+            MuseCueSectionHeader(context.tr("HomeScreen.IconButton_About")),
+            MuseCueCard(
+              child: Column(
+                children: [
+                  ListTile(
+                    key: const Key("SettingsScreen.SourceCode"),
+                    leading: const MuseCueIconBadge(
+                      icon: Icons.code_rounded,
+                      color: MuseCueColors.accentSky,
+                    ),
+                    title: Text(
+                      context.tr("HomeScreen.IconButton_SourceCode"),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Icon(
+                      Icons.open_in_new_rounded,
+                      size: 18,
+                      color: Colors.white.withAlpha(110),
+                    ),
+                    onTap: () => launchUrlFromString(kRepoUrl),
+                  ),
+                  const MuseCueCardDivider(),
+                  FutureBuilder<PackageInfo>(
+                    future: PackageInfo.fromPlatform(),
+                    builder: (buildContext, packageInfo) => ListTile(
+                      key: const Key("SettingsScreen.About"),
+                      leading: const MuseCueIconBadge(
+                        icon: Icons.info_rounded,
+                        color: MuseCueColors.accentIndigo,
+                      ),
+                      title: Text(
+                        context.tr("HomeScreen.IconButton_About"),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: packageInfo.hasData
+                          ? Text(
+                              "v${packageInfo.data!.version} (Build ${packageInfo.data!.buildNumber})",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : null,
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: Colors.white.withAlpha(110),
+                      ),
+                      onTap: () => showAboutDialog(
+                        context: context,
+                        applicationName: context.tr("title"),
+                        applicationIcon: Image.asset(
+                          'assets/images/musecue_logo_transparent_white.png',
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.contain,
+                        ),
+                        applicationLegalese:
+                            "${context.tr("copyright")}\n${context.tr("credits")}",
+                        applicationVersion:
+                            "${packageInfo.data?.version} (Build ${packageInfo.data?.buildNumber})",
                         children: [
-                          Text(
-                            context.tr("Brand.Slogan"),
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          Text(
-                            context.tr("Brand.Tagline"),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const Divider(height: 20),
-                          Text(context.tr("AboutDialog.Text_PrivacyText")),
-                          ElevatedButton(
-                            onPressed: () =>
-                                launchUrlFromString(kPrivacyPolicyUrl),
-                            child: Text(
-                              context.tr("AboutDialog.ElevatedButton_Privacy"),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 8,
+                              children: [
+                                Text(
+                                  context.tr("Brand.Slogan"),
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                Text(
+                                  context.tr("Brand.Tagline"),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                const Divider(height: 20),
+                                Text(
+                                  context.tr("AboutDialog.Text_PrivacyText"),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () =>
+                                      launchUrlFromString(kPrivacyPolicyUrl),
+                                  child: MuseCueButtonLabel(
+                                    context.tr(
+                                      "AboutDialog.ElevatedButton_Privacy",
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            const Divider(),
-            ListTile(
-              key: const Key("SettingsScreen.ListTile_Reset"),
-              hoverColor: const Color.fromARGB(255, 255, 175, 169),
-              title: Text(context.tr("SettingsScreen.ListTile_Reset")),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(context.tr("SettingsScreen.Reset_Warning")),
-                    icon: Icon(
-                      Icons.warning_amber_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    actions: [
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(context.tr("SettingsScreen.Abort")),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.error,
-                          foregroundColor: Theme.of(context)
-                              .colorScheme
-                              .onError,
-                        ),
-                        onPressed: () {
-                          ref.read(settingsProvider.notifier).resetSettings();
-                          Navigator.pop(context);
-                        },
-                        child: Text(context.tr("SettingsScreen.Confirm")),
-                      ),
-                    ],
+
+            const SizedBox(height: 16),
+
+            // Danger zone: Reset Settings
+            MuseCueCard(
+              borderColor: MuseCueColors.danger.withAlpha(70),
+              child: ListTile(
+                key: const Key("SettingsScreen.ListTile_Reset"),
+                leading: const MuseCueIconBadge(
+                  icon: Icons.restart_alt_rounded,
+                  color: MuseCueColors.danger,
+                ),
+                title: Text(
+                  context.tr("SettingsScreen.ListTile_Reset"),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFFCA5A5),
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
                   ),
-                );
-              },
+                ),
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: Text(context.tr("SettingsScreen.Reset_Warning")),
+                      icon: const Icon(
+                        Icons.warning_amber_rounded,
+                        color: MuseCueColors.danger,
+                        size: 28,
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: MuseCueButtonLabel(
+                            context.tr("SettingsScreen.Abort"),
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: MuseCueColors.danger,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () {
+                            ref.read(settingsProvider.notifier).resetSettings();
+                            Navigator.pop(dialogContext);
+                          },
+                          child: MuseCueButtonLabel(
+                            context.tr("SettingsScreen.Confirm"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),

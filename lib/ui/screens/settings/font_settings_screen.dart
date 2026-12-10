@@ -10,7 +10,7 @@ import 'package:tief_fonts/tief_fonts.dart';
 import 'package:musecue/core/fonts.dart';
 import 'package:musecue/providers/fonts_provider.dart';
 import 'package:musecue/ui/widgets/async_settings_builder.dart';
-import 'package:musecue/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/theme/musecue_design.dart';
 
 class FontSettingsScreen extends ConsumerWidget {
   const FontSettingsScreen({super.key});
@@ -25,10 +25,8 @@ class FontSettingsScreen extends ConsumerWidget {
       builder: (ref, value) {
         final fontsList = value..sort((a, b) => a.name.compareTo(b.name));
 
-        return SafeScaffold(
-          appBar: AppBar(
-            title: Text(context.tr("SettingsScreen.FontSettings.Title")),
-          ),
+        return MuseCuePageScaffold(
+          title: context.tr("SettingsScreen.FontSettings.Title"),
           body: Column(
             children: [
               Row(
