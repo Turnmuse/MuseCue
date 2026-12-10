@@ -28,9 +28,16 @@
 ## Preview
 
 <p align="center">
-  <img src="docs/images/screenshot_home.png" alt="MuseCue Script Library" width="230" />
-  &nbsp;&nbsp;
-  <img src="docs/images/screenshot_prompter.png" alt="MuseCue Teleprompter Preview" width="540" />
+  <img src="docs/images/首页.png" alt="MuseCue Script Library" width="15.5%" />
+  <img src="docs/images/设置界面.png" alt="MuseCue Settings" width="15.5%" />
+  <img src="docs/images/模型选择.png" alt="MuseCue Offline Voice Models" width="15.5%" />
+  <img src="docs/images/显示设置.png" alt="MuseCue Display Settings" width="15.5%" />
+  <img src="docs/images/文本设置.png" alt="MuseCue Text Settings" width="15.5%" />
+  <img src="docs/images/滚动设置.png" alt="MuseCue Scroll Settings" width="15.5%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/screenshot_prompter.png" alt="MuseCue Landscape Teleprompter Preview" width="82%" />
 </p>
 
 ---

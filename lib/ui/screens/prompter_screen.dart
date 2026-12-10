@@ -55,10 +55,12 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
   late final Debouncer _scrollableTextControllerSaveDebouncer;
   late final StreamSubscription<CommandEvent>
   _commandProviderStreamSubscription;
+  late final VoiceFollowSessionNotifier _voiceFollowNotifier;
 
   @override
   void initState() {
     super.initState();
+    _voiceFollowNotifier = ref.read(voiceFollowSessionProvider.notifier);
     _scrollableTextController = ScrollableTextController();
     _scrollableTextControllerSaveDebouncer = PeriodicRunDebouncer(
       delay: Duration(seconds: 1),
@@ -84,6 +86,7 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
         });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       if (_scrollableTextController.scrollController.hasClients) {
         final storedScrollOffset = ref.read(scriptProvider).scrollPosition;
         _scrollableTextController.jumpTo(
@@ -237,9 +240,7 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
 
   @override
   void dispose() {
-    unawaited(
-      ref.read(voiceFollowSessionProvider.notifier).stop(updateState: false),
-    );
+    unawaited(_voiceFollowNotifier.stop(updateState: false));
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     Future.delayed(const Duration(milliseconds: 500), () {
       SystemChrome.setPreferredOrientations([]);

@@ -28,9 +28,16 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/images/screenshot_home.png" alt="MuseCue 首页稿件库" width="230" />
-  &nbsp;&nbsp;
-  <img src="docs/images/screenshot_prompter.png" alt="MuseCue 提词界面预览" width="540" />
+  <img src="docs/images/首页.png" alt="MuseCue 首页稿件库" width="15.5%" />
+  <img src="docs/images/设置界面.png" alt="MuseCue 设置界面" width="15.5%" />
+  <img src="docs/images/模型选择.png" alt="MuseCue 离线语音模型管理" width="15.5%" />
+  <img src="docs/images/显示设置.png" alt="MuseCue 显示设置" width="15.5%" />
+  <img src="docs/images/文本设置.png" alt="MuseCue 文本设置" width="15.5%" />
+  <img src="docs/images/滚动设置.png" alt="MuseCue 滚动设置" width="15.5%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/screenshot_prompter.png" alt="MuseCue 横屏提词界面预览" width="82%" />
 </p>
 
 ---
