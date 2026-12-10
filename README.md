@@ -14,12 +14,17 @@
 </p>
 
 <p align="center">
-  English | <a href="README_ZH.md">简体中文</a>
+  <strong>English</strong> | <a href="README_ZH.md">简体中文</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/Turnmuse/MuseCue/releases/latest">
     <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=Download%20Android%20APK&color=6366F1&style=for-the-badge" alt="Download Android APK" />
+  </a>
+  <img src="https://img.shields.io/badge/100%25%20Offline-Privacy%20First-10B981?style=for-the-badge" alt="100% Offline" />
+  <img src="https://img.shields.io/badge/Languages-6%20Supported-0EA5E9?style=for-the-badge" alt="6 Languages" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License" />
   </a>
 </p>
 
@@ -48,26 +53,22 @@
 
 On top of the essentials, **MuseCue** delivers 6 standout capabilities built for real-world speaking:
 
-### 1. Three Flexible Scrolling Modes for Every Scenario
-* **Offline Voice-Follow Mode (Signature Feature)**: Powered by our proprietary **Adaptive Semantic-Flow Alignment Engine** and ultra-lightweight local models, MuseCue eliminates the frustration of rigid word-by-word prompters that freeze on skipped words or jump pages when you improvise. It glides smoothly as you talk, pauses naturally when you stop, resists ambient noise, and runs effortlessly even on low-end devices — 100% offline. Ideal for video creators, educators, and natural improvised delivery.
-* **Volume-Triggered Mode**: Scrolls only while you speak above your chosen decibel threshold, with live audio level preview. Ideal for hands-free straight script reading at a steady pace.
-* **Classic Auto-Scroll Mode**: Smooth constant-speed scrolling with instant speed adjustments. Ideal for rehearsed broadcasts and timed presentations.
+| Highlight | What It Solves & Why It Stands Out |
+| :--- | :--- |
+| **1. Three Flexible Scrolling Modes** | • **Offline Voice-Follow Mode (Signature Feature)**: Powered by our proprietary **Adaptive Semantic-Flow Alignment Engine** and ultra-lightweight local models — no more freezing on skipped words or jarring page jumps when improvising. Glides smoothly as you talk, pauses naturally when you stop, resists ambient noise, and runs effortlessly even on budget Android phones.<br>• **Volume-Triggered Mode**: Scrolls only while speaking above your custom decibel threshold, with live audio preview. Great for steady hands-free script reading.<br>• **Classic Auto-Scroll Mode**: Smooth constant-speed scrolling for rehearsed broadcasts and timed talks. |
+| **2. Adjustable Side Margins** | Narrow the text column directly in front of your camera lens with wide side-margin controls, dramatically reducing horizontal eye movement so your on-camera gaze looks natural and locked onto the audience. |
+| **3. Universal Keybindings (Auto-Listen)** | Map play/pause, scroll jumps, and speed tweaks to **keyboards, Bluetooth clickers, or gamepads**. Tap **Add Binding** and simply press any key or button — MuseCue **automatically listens and captures the input** for instant pairing. |
+| **4. Native Markdown & Chapter Banner** | Render `# Headings`, `**bold**`, `*italic*`, and `__underline__` directly inside the prompter to highlight key lines and pacing cues, paired with a floating **Current Chapter Banner** for long-form talks and courses. |
+| **5. Rich Reading Aids** | Fine-tune a resizable **reading guide box**, top/bottom **fade focus masks**, and fully customizable background and text colors for studios, outdoors, or beam-splitter rigs. |
+| **6. Config Presets & Export / Import** | Save multiple setting presets or export your entire configuration to a portable file. Switching phones or syncing a second device takes one tap — no re-tuning from scratch. |
 
-### 2. Adjustable Side Margins to Prevent Eye Drift
-* Narrow the text column directly in front of your camera lens with wide side-margin controls, dramatically reducing horizontal eye movement so your on-camera gaze looks natural and locked onto the audience.
+---
 
-### 3. Universal Keybinding Customization (Keyboards, Remotes & Gamepads)
-* Map play/pause, scroll jumps, and speed tweaks to virtually any external controller.
-* **Auto-Listen Setup**: Open Keybindings, tap any action, choose **Add Binding**, and simply press the key or button on your keyboard, Bluetooth clicker, or gamepad — MuseCue **automatically listens and captures the input** for instant pairing.
+## Quick Start (3 Steps)
 
-### 4. Native Markdown Rendering & Live Chapter Banner
-* Render `# Headings`, `**bold**`, `*italic*`, and `__underline__` directly inside the prompter to highlight key lines and pacing cues. Enable the optional **Current Chapter Banner** to keep long lectures and speeches structured at a glance.
-
-### 5. Rich Reading Aids (Guide Box · Fade Masks · Custom Colors)
-* Fine-tune a resizable **reading guide box**, top/bottom **fade focus masks**, and fully customizable background and text colors to stay readable under studio lights, outdoors, or beam-splitter glass.
-
-### 6. Configuration Export & Import for Cross-Device Sync
-* Save multiple setting presets or export your entire display, text, scroll, and color configuration to a portable file. Switching phones or setting up a second device takes one tap — no more re-tuning from scratch.
+1. **Create or Import a Script**: Tap `+` on the home screen (auto-saved continuously) or import local `.txt` / `.md` files.
+2. **Pick Your Scroll Mode**: Tap Play on any script card, slide open the live side panel, and switch between Voice-Follow, Volume-Triggered, or Auto-Scroll (for first-time Voice-Follow use, download the device-recommended lightweight model or import one locally in *Offline Voice Models*).
+3. **Tune Live & Roll Camera**: Drag sliders directly over the live teleprompter for font size, line height, side margins, and guide box, then hit Play and speak naturally.
 
 ---
 
@@ -86,10 +87,33 @@ MuseCue currently supports **6 interface languages** (100% localized):
 
 ## Download
 
-Currently supporting **Android (`arm64-v8a`)**:
-
 1. Open the [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) page.
-2. Download `MuseCue-v1.0.0-android-arm64-v8a.apk` and install it on your Android device.
+2. Download `MuseCue-v1.0.0-android-arm64-v8a.apk` (~43 MB, compatible with almost all modern 64-bit Android devices) and install it.
+
+> **Looking for another platform or architecture?**  
+> In this early release stage, we are prioritizing the most common **Android (`arm64-v8a`)** build rather than pre-packaging every platform. If you need **32-bit Android (`armeabi-v7a`), iOS, macOS, Windows, or Linux** builds, please open a request in [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues) — the developer will happily package it for you!
+
+---
+
+## FAQ
+
+<details>
+<summary><strong>Q: Does Voice-Follow require an internet connection or upload my audio?</strong></summary>
+
+No. All scripts and voice recognition run 100% offline on your device — no internet required, no tracking, no subscriptions. Returning to the home screen automatically stops the microphone and frees all model memory so your phone stays fast.
+</details>
+
+<details>
+<summary><strong>Q: How do I pair a Bluetooth remote, keyboard, or gamepad?</strong></summary>
+
+Connect your controller to your device, open **Settings → Keybindings**, tap any action → **Add Binding**, and press the desired button on your controller — MuseCue captures it automatically.
+</details>
+
+<details>
+<summary><strong>Q: How do I move my settings to a new phone?</strong></summary>
+
+Go to **Settings → Settings Backup & Restore**, export your settings file, transfer it to your new phone, and import it on the same screen.
+</details>
 
 ---
 
