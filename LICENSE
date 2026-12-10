@@ -1,40 +1,77 @@
-MuseCue Non-Commercial License (NC-1.0)
+MuseCue 个人非商用授权协议 / MuseCue Non-Commercial License (NC-1.0)
 
-Copyright (c) 2026 Turnmuse (MuseCue modifications, UI/UX redesign, brand assets,
-and offline voice-follow features)
-
-================================================================================
-1. PERMITTED PERSONAL & NON-COMMERCIAL USE
-================================================================================
-Permission is hereby granted, free of charge, to any INDIVIDUAL (natural person)
-obtaining a copy of MuseCue ("the Software") and its associated documentation
-files to:
-  (a) Use the Software for personal, educational, or non-commercial purposes;
-  (b) Study, modify, and build the source code for personal, non-commercial
-      learning and development.
+Copyright (c) 2026 Turnmuse
+（包含 MuseCue / 妙思提词的所有新增功能、离线语音跟随模块、界面与交互重构、品牌标识及文档）
+(Covers all MuseCue additions, offline voice-follow features, UI/UX redesign,
+brand assets, and documentation)
 
 ================================================================================
-2. PROHIBITED COMMERCIAL USE
+中文条款（与英文条款具有同等效力）
 ================================================================================
-Without prior written commercial authorization from Turnmuse, ANY commercial use
-of the Software (in whole or in part, in source or binary form) is STRICTLY
-PROHIBITED, including but not limited to:
-  (a) Any use, redistribution, or internal deployment by a company, corporation,
-      enterprise, studio, agency, or commercial organization;
-  (b) Selling, licensing, renting, or offering the Software as a paid product,
-      subscription, SaaS, or ad-monetized application;
-  (c) Bundling, pre-installing, white-labeling, or packaging the Software with
-      any hardware device (such as teleprompter rigs, cameras, tablets, or
-      remotes) or any commercial software/service product;
-  (d) Removing, altering, or obscuring the MuseCue copyright notices, brand
-      attributions, or this License.
 
-For commercial licensing inquiries, please contact Turnmuse via GitHub Issues:
+一、允许的个人非商用范围
+在遵守本协议全部条款的前提下，版权持有人（Turnmuse）特此免费授予任何「自然人（个人）」以下非独占、不可转让的有限许可：
+  1. 出于个人使用、学习、研究或非盈利目的，免费下载、安装与使用本软件（MuseCue / 妙思提词）；
+  2. 出于个人学习与非商用研究目的，查阅、修改与编译本软件源代码。
+
+二、严禁的商业使用行为
+未经版权持有人（Turnmuse）事先书面商业授权，严禁任何主体以任何形式将本软件（全部或部分，包括源代码、编译产物、界面设计、品牌名称及 Logo 素材）用于任何商业用途，包括但不限于：
+  1. 任何公司、企业、工作室、机构、社会组织或其他非个人主体的内部部署、外部使用或二次分发；
+  2. 将本软件或其衍生版本用于直接或间接盈利，包括但不限于付费下载、会员订阅、SaaS 服务、定制外包、内置广告变现或引流变现；
+  3. 将本软件作为配套软件、预装软件、贴牌（OEM/白牌）软件，捆绑任何硬件设备（如提词器硬件、相机配件、平板、蓝牙遥控器等）或任何商业软件/服务进行销售或赠送；
+  4. 删除、篡改或隐藏本软件中的 MuseCue / Turnmuse 版权声明、品牌标识及本授权协议文本。
+
+三、违约自动终止授权
+一旦您或您所属机构违反本协议第二条或其他任何条款，本协议授予您的全部使用、复制、修改及分发许可将**立即自动终止**，无需另行通知。许可终止后，您必须立即停止使用、分发并销毁所持有的一切本软件副本；继续使用或分发将构成对本软件著作权的直接侵犯，版权持有人保留通过平台投诉（应用商店/电商平台/DMCA）及法律诉讼追究侵权责任与经济赔偿的权利。
+
+四、商业授权联系
+如企业或个人有商业使用、硬件配套或定制合作需求，请通过以下方式联系 Turnmuse 获取正式书面商业授权：
 https://github.com/Turnmuse/MuseCue/issues
 
+五、免责声明
+本软件按“现状（AS IS）”提供，不附带任何明示或默示的担保（包括但不限于适销性、特定用途适用性及不侵权担保）。在任何情况下，作者或版权持有人均不对因使用或无法使用本软件所产生的任何直接或间接损失承担责任。
+
 ================================================================================
-3. DISCLAIMER OF WARRANTY
+ENGLISH TERMS
 ================================================================================
+
+1. PERMITTED PERSONAL & NON-COMMERCIAL USE
+Subject to the terms of this License, Turnmuse hereby grants any INDIVIDUAL
+(natural person) a free, non-exclusive, non-transferable, limited license to:
+  (a) Download, install, and use the Software (MuseCue) for personal,
+      educational, or non-commercial purposes;
+  (b) Study, modify, and build the source code strictly for personal,
+      non-commercial learning and development.
+
+2. PROHIBITED COMMERCIAL USE
+Without prior written commercial authorization from Turnmuse, ANY commercial use
+of the Software (in whole or in part, in source or binary form, including UI
+design, brand names, and visual assets) is STRICTLY PROHIBITED, including but
+not limited to:
+  (a) Any internal deployment, external use, or redistribution by any company,
+      corporation, enterprise, studio, agency, or organization;
+  (b) Selling, licensing, renting, or monetizing the Software or any derivative
+      thereof via paid downloads, subscriptions, SaaS, client work, or ads;
+  (c) Bundling, pre-installing, white-labeling (OEM), or packaging the Software
+      with any hardware device (such as teleprompter rigs, cameras, tablets, or
+      remotes) or any commercial software/service product;
+  (d) Removing, altering, or obscuring MuseCue / Turnmuse copyright notices,
+      brand attributions, or this License.
+
+3. AUTOMATIC TERMINATION UPON BREACH
+If you or your organization breach Section 2 or any other provision of this
+License, ALL rights and permissions granted under this License shall
+AUTOMATICALLY AND IMMEDIATELY TERMINATE without prior notice. Upon termination,
+you must immediately cease all use and distribution and destroy all copies of
+the Software. Any continued use or distribution constitutes direct copyright
+infringement, and Turnmuse reserves all rights to pursue platform takedowns
+(App Stores, e-commerce platforms, DMCA) and legal remedies.
+
+4. COMMERCIAL LICENSING INQUIRIES
+For commercial licensing or hardware bundling inquiries, please contact Turnmuse:
+https://github.com/Turnmuse/MuseCue/issues
+
+5. DISCLAIMER OF WARRANTY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -44,7 +81,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-4. UPSTREAM THIRD-PARTY NOTICE (MIT LICENSE)
+UPSTREAM THIRD-PARTY NOTICE (MIT LICENSE) / 上游开源项目声明
 ================================================================================
 MuseCue includes portions derived from the open-source project TiefPrompt
 (https://github.com/Tiefseetauchner/tiefprompt), which is licensed under the
