@@ -574,20 +574,25 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
           )
         : effectiveBase;
 
+    final textColor = blockStyle.color ?? Colors.white;
+    final isHeading = segment.headingLevel > 0;
+
     return TextSpan(
       style: blockStyle,
       children: segment.styledRuns!.map((run) {
         final runText = textDirectionMode == TextDirectionMode.auto
             ? String.fromCharCodes(bidi.logicalToVisual(run.text))
             : run.text;
+        final isInlineBold = run.bold && !isHeading;
         return TextSpan(
           text: runText,
           style: blockStyle.copyWith(
-            fontWeight: run.bold ? FontWeight.w800 : blockStyle.fontWeight,
+            fontWeight: run.bold ? FontWeight.w900 : blockStyle.fontWeight,
             fontStyle: run.italic ? FontStyle.italic : blockStyle.fontStyle,
             decoration: run.underline
                 ? TextDecoration.underline
                 : blockStyle.decoration,
+            backgroundColor: isInlineBold ? textColor.withAlpha(38) : null,
           ),
         );
       }).toList(),
