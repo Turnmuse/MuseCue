@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/providers/prompter_config.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/providers/prompter_config.dart';
+import 'package:musecue/providers/settings_provider.dart';
 
 part 'prompter_provider.freezed.dart';
 part 'prompter_provider.g.dart';

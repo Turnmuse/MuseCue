@@ -5,30 +5,30 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "tiefprompt",
+      "name": "musecue",
       "request": "launch",
       "type": "dart"
     },
     {
-      "name": "tiefprompt freemium",
+      "name": "musecue freemium",
       "request": "launch",
       "type": "dart",
       "args": ["-t", "lib/main_freemium.dart"]
     },
     {
-      "name": "tiefprompt foss",
+      "name": "musecue foss",
       "request": "launch",
       "type": "dart",
       "args": ["-t", "lib/main_foss.dart"]
     },
     {
-      "name": "tiefprompt (profile mode)",
+      "name": "musecue (profile mode)",
       "request": "launch",
       "type": "dart",
       "flutterMode": "profile"
     },
     {
-      "name": "tiefprompt (release mode)",
+      "name": "musecue (release mode)",
       "request": "launch",
       "type": "dart",
       "flutterMode": "release"

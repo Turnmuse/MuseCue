@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/ui/screens/open_file_screen.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/ui/screens/open_file_screen.dart';
 import 'package:tief_screen/tief_screen.dart';
 import 'package:tief_test_harness/tief_test_harness.dart';
 

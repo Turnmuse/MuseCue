@@ -1,4 +1,4 @@
-import 'package:tiefprompt/providers/voice_activation_provider.dart';
+import 'package:musecue/providers/voice_activation_provider.dart';
 
 class VoiceActivationFake extends VoiceActivation {
   VoiceActivationFake(this.level);

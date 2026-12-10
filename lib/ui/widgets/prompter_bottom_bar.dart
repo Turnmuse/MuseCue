@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/core/disabled_feature_screen_state.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/providers/combining_provider.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/fonts_provider.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/providers/theme_provider.dart';
-import 'package:tiefprompt/ui/screens/reset_settings_screen.dart';
-import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/core/disabled_feature_screen_state.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/providers/combining_provider.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/fonts_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/providers/theme_provider.dart';
+import 'package:musecue/ui/screens/reset_settings_screen.dart';
+import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
 
 class _BoolToggle extends Notifier<bool> {
   _BoolToggle(this._initial);
@@ -338,7 +338,7 @@ class _FontSettingsDialog extends ConsumerWidget {
                       children: [
                         DropdownButton(
                           value: fontFamily,
-                          items: (value.states[1] as List<TiefPromptFontsFile>)
+                          items: (value.states[1] as List<MuseCueFontsFile>)
                               .map(
                                 (font) => DropdownMenuItem(
                                   value: font.name,

@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
-import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
-import 'package:tiefprompt/features/voice_follow/ui/voice_follow_script_view.dart';
-import 'package:tiefprompt/providers/all_chapter_provider.dart';
-import 'package:tiefprompt/providers/banner_provider.dart';
-import 'package:tiefprompt/providers/current_chapter_provider.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
+import 'package:musecue/features/voice_follow/models/scroll_mode.dart';
+import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:musecue/features/voice_follow/ui/voice_follow_script_view.dart';
+import 'package:musecue/providers/all_chapter_provider.dart';
+import 'package:musecue/providers/banner_provider.dart';
+import 'package:musecue/providers/current_chapter_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
 import 'package:bidi/bidi.dart' as bidi;
-import 'package:tiefprompt/providers/voice_activation_provider.dart';
+import 'package:musecue/providers/voice_activation_provider.dart';
 
 class ScrollableTextController {
   final ScrollController scrollController;

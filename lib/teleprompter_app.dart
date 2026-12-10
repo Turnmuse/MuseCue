@@ -2,16 +2,16 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/providers/banner_provider.dart';
-import 'package:tiefprompt/providers/database_provider.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/router_provider.dart';
-import 'package:tiefprompt/providers/script_provider.dart';
-import 'package:tiefprompt/providers/talker_provider.dart';
-import 'package:tiefprompt/services/script_service.dart';
-import 'package:tiefprompt/ui/widgets/banner_listener.dart';
-import 'package:tiefprompt/ui/widgets/themed_app.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/providers/banner_provider.dart';
+import 'package:musecue/providers/database_provider.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/router_provider.dart';
+import 'package:musecue/providers/script_provider.dart';
+import 'package:musecue/providers/talker_provider.dart';
+import 'package:musecue/services/script_service.dart';
+import 'package:musecue/ui/widgets/banner_listener.dart';
+import 'package:musecue/ui/widgets/themed_app.dart';
 
 class TeleprompterApp extends ConsumerStatefulWidget {
   const TeleprompterApp({super.key});
@@ -65,7 +65,7 @@ class _TeleprompterAppState extends ConsumerState<TeleprompterApp> {
             ref
                 .read(bannerMessageProvider.notifier)
                 .set(
-                  "Multiple ephemeral scripts were found. Creating empty new ephemeral script. This is a bug in TiefPrompt, please report it to the author.",
+                  "Multiple ephemeral scripts were found. Creating empty new ephemeral script. This is a bug in MuseCue, please report it to the author.",
                 );
           }
 
@@ -91,7 +91,7 @@ class _TeleprompterAppState extends ConsumerState<TeleprompterApp> {
   @override
   Widget build(BuildContext context) {
     return ThemedApp(
-      routerConfig: ref.watch(tiefPromptRouterProvider),
+      routerConfig: ref.watch(museCueRouterProvider),
       builder: (context, child) => BannerListener(
         child:
             child ??

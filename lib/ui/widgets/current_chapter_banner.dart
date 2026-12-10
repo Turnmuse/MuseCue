@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiefprompt/providers/current_chapter_provider.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/ui/widgets/scrollable_text.dart';
+import 'package:musecue/providers/current_chapter_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/ui/widgets/scrollable_text.dart';
 
 class CurrentChapterBanner extends ConsumerWidget {
   final EdgeInsets? offset;

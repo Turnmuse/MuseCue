@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/in_app_purchase_provider.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/in_app_purchase_provider.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
 
 class BuyProScreen extends ConsumerWidget {
   final Feature? feature;

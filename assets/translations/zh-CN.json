@@ -1,7 +1,7 @@
 {
   "title": "MuseCue",
   "empty_title": "未命名稿件",
-  "copyright": "Copyright © 2026 Turnmuse\n基于 TiefPrompt（Copyright © 2026 Lena Tauchner）二次开发\n\n本项目采用 MIT 协议开源，详情请参阅 LICENSE 文件。\n",
+  "copyright": "Copyright © 2026 Turnmuse\n基于 MuseCue（Copyright © 2026 Lena Tauchner）二次开发\n\n本项目采用 MIT 协议开源，详情请参阅 LICENSE 文件。\n",
   "credits": "感谢以下贡献者提供软件翻译：\n 中文：@TaoEngine\n 俄语：@Xapitonov\n 阿拉伯语：@shadigaafar",
   "ProFeatureDisabled": "此功能仅在专业版中可用。",
   "AboutDialog": {
@@ -44,10 +44,10 @@
     "FossVersion": "自由开源版本",
     "FossVersion_Explanation": "这是一个自由开源项目，意味着你可以永久免费使用本应用，所有功能均可无限制使用。这是一个倾注了大量心血的社区项目，如果你喜欢并希望它持续维护，欢迎考虑捐赠支持。你可以在源代码仓库中找到最新的捐赠链接。",
     "FreeVersion": "免费版本",
-    "FreeVersion_Explanation": "这是一个自由开源项目。但维护 TiefPrompt 需要耗费大量时间和资金成本（包括开发、设计以及各平台分发费用等）。为了让项目可持续维护，我采用了免费增值模式：应用本身免费使用，部分高级功能仅在专业版中提供。\n\n如果你不方便或不愿付费，依然欢迎使用免费功能，或者自行从源码编译——完全没关系。\n\n希望你能理解，也希望这款应用能真正帮到你。",
+    "FreeVersion_Explanation": "这是一个自由开源项目。但维护 MuseCue 需要耗费大量时间和资金成本（包括开发、设计以及各平台分发费用等）。为了让项目可持续维护，我采用了免费增值模式：应用本身免费使用，部分高级功能仅在专业版中提供。\n\n如果你不方便或不愿付费，依然欢迎使用免费功能，或者自行从源码编译——完全没关系。\n\n希望你能理解，也希望这款应用能真正帮到你。",
     "FreeVersion_BuyPro": "购买专业版",
-    "PaidVersion": "TiefPrompt 专业版",
-    "PaidVersion_Explanation": "非常感谢你购买 TiefPrompt 专业版！你的支持对我意义重大。你不仅解锁了更多功能，也在帮助这个项目持续生存、维护并变得更好。\n\n衷心感谢你的支持！",
+    "PaidVersion": "MuseCue 专业版",
+    "PaidVersion_Explanation": "非常感谢你购买 MuseCue 专业版！你的支持对我意义重大。你不仅解锁了更多功能，也在帮助这个项目持续生存、维护并变得更好。\n\n衷心感谢你的支持！",
     "Understood": "知道了",
     "SearchHint": "搜索稿件标题或内容...",
     "NewScript": "新建稿件",
@@ -218,7 +218,7 @@
         "Content": "请选择要导入的设置配置文件。注意：导入的配置将作为新配置添加，不会覆盖当前设置。",
         "Cancel": "取消",
         "Import": "选择文件",
-        "InvalidVersion": "无效的配置文件架构版本，请使用与当前 TiefPrompt 版本匹配的配置文件。"
+        "InvalidVersion": "无效的配置文件架构版本，请使用与当前 MuseCue 版本匹配的配置文件。"
       },
       "SaveDialog": {
         "Title": "保存设置配置",
@@ -312,8 +312,8 @@
   },
   "HelpRequestScreen": {
     "Title": "支持我们！",
-    "Abstract": "简要说明：TiefPrompt 是一个由社区创建和支持的自由开源项目。虽然开源让每个人都能参与贡献，但开发和发布应用依然存在时间和平台费用等成本。你的支持能帮助项目持续维护下去。你可以在下方了解更多，或访问 GitHub 参与贡献。",
-    "ElaborateExplanation": "如果你继续读到这里，说明你对我们的项目很感兴趣。TiefPrompt 是一款不含任何广告、追踪器或商业变现套路的提词器应用，因此我们完全依靠专业版购买和社区捐赠来维持项目运行。\n\n由于开发者投入了大量时间和资金（例如隐私政策合规、应用商店开发者年费等），我们采用了两种支持方式：在应用商店发布的版本中提供专业版内购；同时，整个项目完全开源，你随时可以自由使用、修改或自行编译，也可以从 F-Droid 或 GitHub 获取免费版本。\n\n如果你正在免费使用本应用并觉得它有帮助，欢迎考虑捐赠支持；当然不捐赠也完全没关系。除此之外，你也可以通过提交反馈、贡献代码或协助改进翻译来帮助这个项目变得更好。\n\n最后，由衷感谢你下载并使用 TiefPrompt。看到自己的项目能真正帮到大家，是持续开发的最大动力。\n\n祝好，Lena",
+    "Abstract": "简要说明：MuseCue 是一个由社区创建和支持的自由开源项目。虽然开源让每个人都能参与贡献，但开发和发布应用依然存在时间和平台费用等成本。你的支持能帮助项目持续维护下去。你可以在下方了解更多，或访问 GitHub 参与贡献。",
+    "ElaborateExplanation": "如果你继续读到这里，说明你对我们的项目很感兴趣。MuseCue 是一款不含任何广告、追踪器或商业变现套路的提词器应用，因此我们完全依靠专业版购买和社区捐赠来维持项目运行。\n\n由于开发者投入了大量时间和资金（例如隐私政策合规、应用商店开发者年费等），我们采用了两种支持方式：在应用商店发布的版本中提供专业版内购；同时，整个项目完全开源，你随时可以自由使用、修改或自行编译，也可以从 F-Droid 或 GitHub 获取免费版本。\n\n如果你正在免费使用本应用并觉得它有帮助，欢迎考虑捐赠支持；当然不捐赠也完全没关系。除此之外，你也可以通过提交反馈、贡献代码或协助改进翻译来帮助这个项目变得更好。\n\n最后，由衷感谢你下载并使用 MuseCue。看到自己的项目能真正帮到大家，是持续开发的最大动力。\n\n祝好，Lena",
     "ReadMore": "了解更多",
     "Continue": "继续使用应用"
   },
@@ -323,7 +323,7 @@
     "RestorePurchases": "恢复购买",
     "BuyPro": "购买专业版",
     "BuyRequest": {
-      "Generic": "## 考虑升级？\n\n这是 TiefPrompt 免费版，轻点一下即可解锁全部专业版功能。",
+      "Generic": "## 考虑升级？\n\n这是 MuseCue 免费版，轻点一下即可解锁全部专业版功能。",
       "appLanguage": "## 应用语言\n\n切换应用的界面语言。",
       "appTheme": "## 应用主题\n\n在浅色、深色和自定义主题之间切换，适配你的拍摄环境。",
       "primaryAppColor": "## 主题强调色\n\n使用你喜欢的主题色个性化应用界面。",
@@ -347,7 +347,7 @@
       "markdown": "## Markdown 格式\n\n支持标题、加粗、斜体和下划线，并在提词时实时渲染。",
       "settingsRestore": "## 保存与恢复设置\n\n将提词器设置保存为配置方案，随时在任意设备上恢复。",
       "controlButtons": "## 屏幕控制按钮\n\n提供直观的屏幕控制按钮，操作更便捷。",
-      "showHelpRequest": "## 支持 TiefPrompt\n\n了解如何帮助 TiefPrompt 持续维护与成长。",
+      "showHelpRequest": "## 支持 MuseCue\n\n了解如何帮助 MuseCue 持续维护与成长。",
       "ephemeralScript": "## 快速提词\n\n无需先保存稿件即可立即开始提词。",
       "currentChapter": "## 当前章节\n\n在屏幕顶部显示当前所在章节，随时掌握进度。",
       "customFonts": "## 自定义字体\n\n导入并使用你自己的字体来显示提词内容。",
@@ -355,7 +355,7 @@
       "useSystemColors": "## 使用系统配色\n\n启用后将跟随系统的动态配色方案（Material You）。",
       "voiceActivation": "## 语音触发滚动\n\n开启语音触发，仅在你说话时自动滚动提词。",
       "prompterOrientation": "## 提词器屏幕方向\n\n为提词器选择横屏、竖屏或自动旋转方向。",
-      "MainBlock": "一次买断，永久解锁全部专业版功能，无订阅制。\n\nTiefPrompt 除翻译外基本由个人独立开发维护，你的支持能让本应用保持无广告、无追踪，并持续迭代更新。感谢你的阅读与支持！\n\n  ~ Lena"
+      "MainBlock": "一次买断，永久解锁全部专业版功能，无订阅制。\n\nMuseCue 除翻译外基本由个人独立开发维护，你的支持能让本应用保持无广告、无追踪，并持续迭代更新。感谢你的阅读与支持！\n\n  ~ Lena"
     }
   },
   "NoPurchaseAvailable": {

@@ -5,12 +5,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/core/json_converters.dart';
-import 'package:tiefprompt/core/prompter_orientation.dart';
-import 'package:tiefprompt/providers/prompter_config.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/core/json_converters.dart';
+import 'package:musecue/core/prompter_orientation.dart';
+import 'package:musecue/providers/prompter_config.dart';
+import 'package:musecue/providers/prompter_provider.dart';
 
 part 'settings_provider.freezed.dart';
 part 'settings_provider.g.dart';

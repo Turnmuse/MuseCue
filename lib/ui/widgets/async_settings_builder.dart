@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:tiefprompt/ui/screens/reset_settings_screen.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/screens/reset_settings_screen.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
 
 class AsyncSettingsBuilder<T> extends ConsumerWidget {
   final AsyncValue<T> state;

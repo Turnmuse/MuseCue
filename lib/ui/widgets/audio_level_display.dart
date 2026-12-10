@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/providers/prompter_config.dart';
-import 'package:tiefprompt/providers/voice_activation_provider.dart';
+import 'package:musecue/providers/prompter_config.dart';
+import 'package:musecue/providers/voice_activation_provider.dart';
 
 class AudioLevelDisplay extends ConsumerWidget {
   final PrompterConfiguration config;

@@ -1,20 +1,20 @@
 import 'package:drift/drift.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/models/custom_font_model.dart';
-import 'package:tiefprompt/models/custom_font_model.drift.dart';
-import 'package:tiefprompt/providers/database_provider.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
-import 'package:tiefprompt/providers/talker_provider.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/models/custom_font_model.dart';
+import 'package:musecue/models/custom_font_model.drift.dart';
+import 'package:musecue/providers/database_provider.dart';
+import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/providers/talker_provider.dart';
 
 part 'fonts_provider.g.dart';
 
 @Riverpod(keepAlive: true, dependencies: [Settings, AppDatabaseManager])
 class Fonts extends _$Fonts {
   @override
-  Future<List<TiefPromptFontsFile>> build() async {
+  Future<List<MuseCueFontsFile>> build() async {
     final customFonts = await _getFontFilesFromDatabase();
 
     final allFonts = [...kAvailableFonts, ...customFonts];
@@ -28,7 +28,7 @@ class Fonts extends _$Fonts {
     return allFonts;
   }
 
-  Future<void> addFont(TiefPromptFontsFile font) async {
+  Future<void> addFont(MuseCueFontsFile font) async {
     final finalFont = _getMergedFont(font);
 
     await _saveFontToDatabase(finalFont);
@@ -37,11 +37,11 @@ class Fonts extends _$Fonts {
   }
 
   // NOTE: This method is not yet required but left for future expansion.
-  // Future<void> removeFont(TiefPromptFontsFile font) async {}
+  // Future<void> removeFont(MuseCueFontsFile font) async {}
 
   Future<void> removeFontVariant(
-    TiefPromptFontsFile font,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsFile font,
+    MuseCueFontsVariant variant,
   ) async {
     final updatedFont = font.copyWith(
       variants: font.variants.where(_allOtherVariantsFilter(variant)).toList(),
@@ -58,7 +58,7 @@ class Fonts extends _$Fonts {
     state.whenData((fonts) => _ensureSelectedFontExists(fonts));
   }
 
-  Future<void> updateFont(TiefPromptFontsFile font, String name) async {
+  Future<void> updateFont(MuseCueFontsFile font, String name) async {
     if (_fontNameExists(name)) {
       throw Exception('Font with name $name already exists');
     }
@@ -77,7 +77,7 @@ class Fonts extends _$Fonts {
 
   Future<void> moveFontVariant(
     String fontName,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
     String newFontName,
   ) async {
     final originFontFile = _getFontByName(fontName);
@@ -121,7 +121,7 @@ class Fonts extends _$Fonts {
 
   Future<void> updateFontVariant(
     String fontName,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
     int newWeight,
     FontStyle newStyle,
   ) async {
@@ -147,7 +147,7 @@ class Fonts extends _$Fonts {
     );
   }
 
-  Future<List<TiefPromptFontsFile>> _getFontFilesFromDatabase() async {
+  Future<List<MuseCueFontsFile>> _getFontFilesFromDatabase() async {
     final allFontNames =
         (await ref
                 .read(databaseManagersProvider)
@@ -156,7 +156,7 @@ class Fonts extends _$Fonts {
                 .get())
             .toSet();
 
-    final fontFiles = <TiefPromptFontsFile>[];
+    final fontFiles = <MuseCueFontsFile>[];
 
     for (final fontName in allFontNames) {
       final variants = await ref
@@ -177,7 +177,7 @@ class Fonts extends _$Fonts {
   }
 
   Future<void> _ensureSelectedFontExists(
-    List<TiefPromptFontsFile> allFonts,
+    List<MuseCueFontsFile> allFonts,
   ) async {
     final settings = ref.read(settingsProvider).requireValue;
     final currentFontName = settings.config.fontFamily;
@@ -195,7 +195,7 @@ class Fonts extends _$Fonts {
     }
   }
 
-  TiefPromptFontsFile _getMergedFont(TiefPromptFontsFile font) {
+  MuseCueFontsFile _getMergedFont(MuseCueFontsFile font) {
     final existingFont = state.requireValue
         // NOTE: Never merge with a built-in font
         .where((f) => !f.isBuiltIn)
@@ -225,7 +225,7 @@ class Fonts extends _$Fonts {
     return state.requireValue.any((font) => font.name == name);
   }
 
-  Future<void> _saveFontToDatabase(TiefPromptFontsFile font) async {
+  Future<void> _saveFontToDatabase(MuseCueFontsFile font) async {
     final databaseManager = ref.read(databaseManagersProvider);
     final existingVariantsForFont = await databaseManager.customFontModel
         .filter((f) => f.familyName.equals(font.name))
@@ -245,7 +245,7 @@ class Fonts extends _$Fonts {
     }
   }
 
-  Future<void> _removeFontFamilyFromDatabase(TiefPromptFontsFile font) async {
+  Future<void> _removeFontFamilyFromDatabase(MuseCueFontsFile font) async {
     final databaseManager = ref.read(databaseManagersProvider);
 
     await databaseManager.customFontModel
@@ -254,7 +254,7 @@ class Fonts extends _$Fonts {
   }
 
   bool Function(CustomFontModelData dbVariant) _dbVariantFilter(
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
   ) {
     return (CustomFontModelData dbVariant) =>
         dbVariant.weight == variant.weight &&
@@ -263,7 +263,7 @@ class Fonts extends _$Fonts {
 
   Future<void> _insertFontVariantToDatabase(
     String fontName,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
   ) async {
     final databaseManager = ref.read(databaseManagersProvider);
 
@@ -285,7 +285,7 @@ class Fonts extends _$Fonts {
 
   Future<void> _updateFontVariantInDatabase(
     int idToUpdate,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
   ) async {
     final databaseManager = ref.read(databaseManagersProvider);
 
@@ -308,7 +308,7 @@ class Fonts extends _$Fonts {
 
   Future<void> _deleteFontVariantFromDatabase(
     int idToDelete,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
   ) async {
     final databaseManager = ref.read(databaseManagersProvider);
 
@@ -328,7 +328,7 @@ class Fonts extends _$Fonts {
         .update((o) => o(familyName: Value(newFontName)));
   }
 
-  Future<void> _updateStateWithFont(TiefPromptFontsFile font) async {
+  Future<void> _updateStateWithFont(MuseCueFontsFile font) async {
     final currentFonts = state.requireValue;
     final updatedFonts = [
       ...currentFonts.where((f) => f.name != font.name),
@@ -338,7 +338,7 @@ class Fonts extends _$Fonts {
   }
 
   Future<void> _removeEmptyFontIfNoVariantsLeft(
-    TiefPromptFontsFile font,
+    MuseCueFontsFile font,
   ) async {
     state.whenData((fonts) {
       if (fonts
@@ -353,7 +353,7 @@ class Fonts extends _$Fonts {
     });
   }
 
-  TiefPromptFontsFile _getFontByName(String fontName) {
+  MuseCueFontsFile _getFontByName(String fontName) {
     final fontFile = state.requireValue
         .where((font) => font.name == fontName)
         .singleOrNull;
@@ -365,9 +365,9 @@ class Fonts extends _$Fonts {
     return fontFile;
   }
 
-  TiefPromptFontsVariant _getVariantFromFont(
-    TiefPromptFontsFile font,
-    TiefPromptFontsVariant variant,
+  MuseCueFontsVariant _getVariantFromFont(
+    MuseCueFontsFile font,
+    MuseCueFontsVariant variant,
   ) {
     final variantFile = font.variants
         .where(_variantFilter(variant))
@@ -380,25 +380,25 @@ class Fonts extends _$Fonts {
     return variantFile;
   }
 
-  bool Function(TiefPromptFontsVariant variant) _variantFilter(
-    TiefPromptFontsVariant variant,
+  bool Function(MuseCueFontsVariant variant) _variantFilter(
+    MuseCueFontsVariant variant,
   ) {
-    return (TiefPromptFontsVariant existingVariant) =>
+    return (MuseCueFontsVariant existingVariant) =>
         existingVariant.weight == variant.weight &&
         existingVariant.fontStyle == variant.fontStyle;
   }
 
-  bool Function(TiefPromptFontsVariant variant) _allOtherVariantsFilter(
-    TiefPromptFontsVariant variant,
+  bool Function(MuseCueFontsVariant variant) _allOtherVariantsFilter(
+    MuseCueFontsVariant variant,
   ) {
-    return (TiefPromptFontsVariant existingVariant) =>
+    return (MuseCueFontsVariant existingVariant) =>
         existingVariant.weight != variant.weight ||
         existingVariant.fontStyle != variant.fontStyle;
   }
 
   Future<int> _getVariantIdFromDatabase(
     String fontName,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsVariant variant,
   ) async {
     final databaseManager = ref.read(databaseManagersProvider);
 

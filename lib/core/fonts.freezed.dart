@@ -13,42 +13,42 @@ part of 'fonts.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$TiefPromptFontsVariant {
+mixin _$MuseCueFontsVariant {
 
  int get weight; FontStyle get fontStyle; Future<ByteData> Function() get load; String? get originalFileName; bool get isVariable; (int, int,)? get weightRange;
-/// Create a copy of TiefPromptFontsVariant
+/// Create a copy of MuseCueFontsVariant
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$TiefPromptFontsVariantCopyWith<TiefPromptFontsVariant> get copyWith => _$TiefPromptFontsVariantCopyWithImpl<TiefPromptFontsVariant>(this as TiefPromptFontsVariant, _$identity);
+$MuseCueFontsVariantCopyWith<MuseCueFontsVariant> get copyWith => _$MuseCueFontsVariantCopyWithImpl<MuseCueFontsVariant>(this as MuseCueFontsVariant, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as TiefPromptFontsVariant;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TiefPromptFontsVariant&&(identical(other.weight, _this.weight) || other.weight == _this.weight)&&(identical(other.fontStyle, _this.fontStyle) || other.fontStyle == _this.fontStyle)&&(identical(other.load, _this.load) || other.load == _this.load)&&(identical(other.originalFileName, _this.originalFileName) || other.originalFileName == _this.originalFileName)&&(identical(other.isVariable, _this.isVariable) || other.isVariable == _this.isVariable)&&(identical(other.weightRange, _this.weightRange) || other.weightRange == _this.weightRange));
+  final _this = this as MuseCueFontsVariant;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MuseCueFontsVariant&&(identical(other.weight, _this.weight) || other.weight == _this.weight)&&(identical(other.fontStyle, _this.fontStyle) || other.fontStyle == _this.fontStyle)&&(identical(other.load, _this.load) || other.load == _this.load)&&(identical(other.originalFileName, _this.originalFileName) || other.originalFileName == _this.originalFileName)&&(identical(other.isVariable, _this.isVariable) || other.isVariable == _this.isVariable)&&(identical(other.weightRange, _this.weightRange) || other.weightRange == _this.weightRange));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as TiefPromptFontsVariant;
+  final _this = this as MuseCueFontsVariant;
   return Object.hash(runtimeType,_this.weight,_this.fontStyle,_this.load,_this.originalFileName,_this.isVariable,_this.weightRange);
 }
 
 @override
 String toString() {
-  final _this = this as TiefPromptFontsVariant;
-  return 'TiefPromptFontsVariant(weight: ${_this.weight}, fontStyle: ${_this.fontStyle}, load: ${_this.load}, originalFileName: ${_this.originalFileName}, isVariable: ${_this.isVariable}, weightRange: ${_this.weightRange})';
+  final _this = this as MuseCueFontsVariant;
+  return 'MuseCueFontsVariant(weight: ${_this.weight}, fontStyle: ${_this.fontStyle}, load: ${_this.load}, originalFileName: ${_this.originalFileName}, isVariable: ${_this.isVariable}, weightRange: ${_this.weightRange})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $TiefPromptFontsVariantCopyWith<$Res>  {
-  factory $TiefPromptFontsVariantCopyWith(TiefPromptFontsVariant value, $Res Function(TiefPromptFontsVariant) _then) = _$TiefPromptFontsVariantCopyWithImpl;
+abstract mixin class $MuseCueFontsVariantCopyWith<$Res>  {
+  factory $MuseCueFontsVariantCopyWith(MuseCueFontsVariant value, $Res Function(MuseCueFontsVariant) _then) = _$MuseCueFontsVariantCopyWithImpl;
 @useResult
 $Res call({
  int weight, FontStyle fontStyle, Future<ByteData> Function() load, String? originalFileName, bool isVariable, (int, int,)? weightRange
@@ -59,17 +59,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$TiefPromptFontsVariantCopyWithImpl<$Res>
-    implements $TiefPromptFontsVariantCopyWith<$Res> {
-  _$TiefPromptFontsVariantCopyWithImpl(this._self, this._then);
+class _$MuseCueFontsVariantCopyWithImpl<$Res>
+    implements $MuseCueFontsVariantCopyWith<$Res> {
+  _$MuseCueFontsVariantCopyWithImpl(this._self, this._then);
 
-  final TiefPromptFontsVariant _self;
-  final $Res Function(TiefPromptFontsVariant) _then;
+  final MuseCueFontsVariant _self;
+  final $Res Function(MuseCueFontsVariant) _then;
 
-/// Create a copy of TiefPromptFontsVariant
+/// Create a copy of MuseCueFontsVariant
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? weight = null,Object? fontStyle = null,Object? load = null,Object? originalFileName = freezed,Object? isVariable = null,Object? weightRange = freezed,}) {
-  return _then(TiefPromptFontsVariant(
+  return _then(MuseCueFontsVariant(
 weight: null == weight ? _self.weight : weight // ignore: cast_nullable_to_non_nullable
 as int,fontStyle: null == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
 as FontStyle,load: null == load ? _self.load : load // ignore: cast_nullable_to_non_nullable
@@ -83,8 +83,8 @@ as (int, int,)?,
 }
 
 
-/// Adds pattern-matching-related methods to [TiefPromptFontsVariant].
-extension TiefPromptFontsVariantPatterns on TiefPromptFontsVariant {
+/// Adds pattern-matching-related methods to [MuseCueFontsVariant].
+extension MuseCueFontsVariantPatterns on MuseCueFontsVariant {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -97,10 +97,10 @@ extension TiefPromptFontsVariantPatterns on TiefPromptFontsVariant {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TiefPromptFontsVariant value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MuseCueFontsVariant value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _TiefPromptFontsVariant() when $default != null:
+case _MuseCueFontsVariant() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -119,10 +119,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TiefPromptFontsVariant value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MuseCueFontsVariant value)  $default,){
 final _that = this;
 switch (_that) {
-case _TiefPromptFontsVariant():
+case _MuseCueFontsVariant():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -140,10 +140,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TiefPromptFontsVariant value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MuseCueFontsVariant value)?  $default,){
 final _that = this;
 switch (_that) {
-case _TiefPromptFontsVariant() when $default != null:
+case _MuseCueFontsVariant() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -163,7 +163,7 @@ return $default(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int weight,  FontStyle fontStyle,  Future<ByteData> Function() load,  String? originalFileName,  bool isVariable,  (int, int,)? weightRange)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _TiefPromptFontsVariant() when $default != null:
+case _MuseCueFontsVariant() when $default != null:
 return $default(_that.weight,_that.fontStyle,_that.load,_that.originalFileName,_that.isVariable,_that.weightRange);case _:
   return orElse();
 
@@ -184,7 +184,7 @@ return $default(_that.weight,_that.fontStyle,_that.load,_that.originalFileName,_
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int weight,  FontStyle fontStyle,  Future<ByteData> Function() load,  String? originalFileName,  bool isVariable,  (int, int,)? weightRange)  $default,) {final _that = this;
 switch (_that) {
-case _TiefPromptFontsVariant():
+case _MuseCueFontsVariant():
 return $default(_that.weight,_that.fontStyle,_that.load,_that.originalFileName,_that.isVariable,_that.weightRange);case _:
   throw StateError('Unexpected subclass');
 
@@ -204,7 +204,7 @@ return $default(_that.weight,_that.fontStyle,_that.load,_that.originalFileName,_
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int weight,  FontStyle fontStyle,  Future<ByteData> Function() load,  String? originalFileName,  bool isVariable,  (int, int,)? weightRange)?  $default,) {final _that = this;
 switch (_that) {
-case _TiefPromptFontsVariant() when $default != null:
+case _MuseCueFontsVariant() when $default != null:
 return $default(_that.weight,_that.fontStyle,_that.load,_that.originalFileName,_that.isVariable,_that.weightRange);case _:
   return null;
 
@@ -216,8 +216,8 @@ return $default(_that.weight,_that.fontStyle,_that.load,_that.originalFileName,_
 /// @nodoc
 
 
-class _TiefPromptFontsVariant implements TiefPromptFontsVariant {
-   _TiefPromptFontsVariant({required this.weight, required this.fontStyle, required this.load, this.originalFileName, this.isVariable = false, this.weightRange = null});
+class _MuseCueFontsVariant implements MuseCueFontsVariant {
+   _MuseCueFontsVariant({required this.weight, required this.fontStyle, required this.load, this.originalFileName, this.isVariable = false, this.weightRange = null});
   
 
 @override final  int weight;
@@ -227,17 +227,17 @@ class _TiefPromptFontsVariant implements TiefPromptFontsVariant {
 @override@JsonKey() final  bool isVariable;
 @override@JsonKey() final  (int, int,)? weightRange;
 
-/// Create a copy of TiefPromptFontsVariant
+/// Create a copy of MuseCueFontsVariant
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$TiefPromptFontsVariantCopyWith<_TiefPromptFontsVariant> get copyWith => __$TiefPromptFontsVariantCopyWithImpl<_TiefPromptFontsVariant>(this, _$identity);
+_$MuseCueFontsVariantCopyWith<_MuseCueFontsVariant> get copyWith => __$MuseCueFontsVariantCopyWithImpl<_MuseCueFontsVariant>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TiefPromptFontsVariant&&(identical(other.weight, weight) || other.weight == weight)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.load, load) || other.load == load)&&(identical(other.originalFileName, originalFileName) || other.originalFileName == originalFileName)&&(identical(other.isVariable, isVariable) || other.isVariable == isVariable)&&(identical(other.weightRange, weightRange) || other.weightRange == weightRange));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MuseCueFontsVariant&&(identical(other.weight, weight) || other.weight == weight)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.load, load) || other.load == load)&&(identical(other.originalFileName, originalFileName) || other.originalFileName == originalFileName)&&(identical(other.isVariable, isVariable) || other.isVariable == isVariable)&&(identical(other.weightRange, weightRange) || other.weightRange == weightRange));
 }
 
 
@@ -248,15 +248,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'TiefPromptFontsVariant(weight: $weight, fontStyle: $fontStyle, load: $load, originalFileName: $originalFileName, isVariable: $isVariable, weightRange: $weightRange)';
+    return 'MuseCueFontsVariant(weight: $weight, fontStyle: $fontStyle, load: $load, originalFileName: $originalFileName, isVariable: $isVariable, weightRange: $weightRange)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$TiefPromptFontsVariantCopyWith<$Res> implements $TiefPromptFontsVariantCopyWith<$Res> {
-  factory _$TiefPromptFontsVariantCopyWith(_TiefPromptFontsVariant value, $Res Function(_TiefPromptFontsVariant) _then) = __$TiefPromptFontsVariantCopyWithImpl;
+abstract mixin class _$MuseCueFontsVariantCopyWith<$Res> implements $MuseCueFontsVariantCopyWith<$Res> {
+  factory _$MuseCueFontsVariantCopyWith(_MuseCueFontsVariant value, $Res Function(_MuseCueFontsVariant) _then) = __$MuseCueFontsVariantCopyWithImpl;
 @override @useResult
 $Res call({
  int weight, FontStyle fontStyle, Future<ByteData> Function() load, String? originalFileName, bool isVariable, (int, int,)? weightRange
@@ -267,17 +267,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$TiefPromptFontsVariantCopyWithImpl<$Res>
-    implements _$TiefPromptFontsVariantCopyWith<$Res> {
-  __$TiefPromptFontsVariantCopyWithImpl(this._self, this._then);
+class __$MuseCueFontsVariantCopyWithImpl<$Res>
+    implements _$MuseCueFontsVariantCopyWith<$Res> {
+  __$MuseCueFontsVariantCopyWithImpl(this._self, this._then);
 
-  final _TiefPromptFontsVariant _self;
-  final $Res Function(_TiefPromptFontsVariant) _then;
+  final _MuseCueFontsVariant _self;
+  final $Res Function(_MuseCueFontsVariant) _then;
 
-/// Create a copy of TiefPromptFontsVariant
+/// Create a copy of MuseCueFontsVariant
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? weight = null,Object? fontStyle = null,Object? load = null,Object? originalFileName = freezed,Object? isVariable = null,Object? weightRange = freezed,}) {
-  return _then(_TiefPromptFontsVariant(
+  return _then(_MuseCueFontsVariant(
 weight: null == weight ? _self.weight : weight // ignore: cast_nullable_to_non_nullable
 as int,fontStyle: null == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
 as FontStyle,load: null == load ? _self.load : load // ignore: cast_nullable_to_non_nullable
@@ -292,45 +292,45 @@ as (int, int,)?,
 }
 
 /// @nodoc
-mixin _$TiefPromptFontsFile {
+mixin _$MuseCueFontsFile {
 
- String get name; List<TiefPromptFontsVariant> get variants; bool get isBuiltIn;
-/// Create a copy of TiefPromptFontsFile
+ String get name; List<MuseCueFontsVariant> get variants; bool get isBuiltIn;
+/// Create a copy of MuseCueFontsFile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$TiefPromptFontsFileCopyWith<TiefPromptFontsFile> get copyWith => _$TiefPromptFontsFileCopyWithImpl<TiefPromptFontsFile>(this as TiefPromptFontsFile, _$identity);
+$MuseCueFontsFileCopyWith<MuseCueFontsFile> get copyWith => _$MuseCueFontsFileCopyWithImpl<MuseCueFontsFile>(this as MuseCueFontsFile, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as TiefPromptFontsFile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TiefPromptFontsFile&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.variants, _this.variants)&&(identical(other.isBuiltIn, _this.isBuiltIn) || other.isBuiltIn == _this.isBuiltIn));
+  final _this = this as MuseCueFontsFile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MuseCueFontsFile&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.variants, _this.variants)&&(identical(other.isBuiltIn, _this.isBuiltIn) || other.isBuiltIn == _this.isBuiltIn));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as TiefPromptFontsFile;
+  final _this = this as MuseCueFontsFile;
   return Object.hash(runtimeType,_this.name,const DeepCollectionEquality().hash(_this.variants),_this.isBuiltIn);
 }
 
 @override
 String toString() {
-  final _this = this as TiefPromptFontsFile;
-  return 'TiefPromptFontsFile(name: ${_this.name}, variants: ${_this.variants}, isBuiltIn: ${_this.isBuiltIn})';
+  final _this = this as MuseCueFontsFile;
+  return 'MuseCueFontsFile(name: ${_this.name}, variants: ${_this.variants}, isBuiltIn: ${_this.isBuiltIn})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $TiefPromptFontsFileCopyWith<$Res>  {
-  factory $TiefPromptFontsFileCopyWith(TiefPromptFontsFile value, $Res Function(TiefPromptFontsFile) _then) = _$TiefPromptFontsFileCopyWithImpl;
+abstract mixin class $MuseCueFontsFileCopyWith<$Res>  {
+  factory $MuseCueFontsFileCopyWith(MuseCueFontsFile value, $Res Function(MuseCueFontsFile) _then) = _$MuseCueFontsFileCopyWithImpl;
 @useResult
 $Res call({
- String name, List<TiefPromptFontsVariant> variants, bool isBuiltIn
+ String name, List<MuseCueFontsVariant> variants, bool isBuiltIn
 });
 
 
@@ -338,20 +338,20 @@ $Res call({
 
 }
 /// @nodoc
-class _$TiefPromptFontsFileCopyWithImpl<$Res>
-    implements $TiefPromptFontsFileCopyWith<$Res> {
-  _$TiefPromptFontsFileCopyWithImpl(this._self, this._then);
+class _$MuseCueFontsFileCopyWithImpl<$Res>
+    implements $MuseCueFontsFileCopyWith<$Res> {
+  _$MuseCueFontsFileCopyWithImpl(this._self, this._then);
 
-  final TiefPromptFontsFile _self;
-  final $Res Function(TiefPromptFontsFile) _then;
+  final MuseCueFontsFile _self;
+  final $Res Function(MuseCueFontsFile) _then;
 
-/// Create a copy of TiefPromptFontsFile
+/// Create a copy of MuseCueFontsFile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? variants = null,Object? isBuiltIn = null,}) {
-  return _then(TiefPromptFontsFile(
+  return _then(MuseCueFontsFile(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,variants: null == variants ? _self.variants : variants // ignore: cast_nullable_to_non_nullable
-as List<TiefPromptFontsVariant>,isBuiltIn: null == isBuiltIn ? _self.isBuiltIn : isBuiltIn // ignore: cast_nullable_to_non_nullable
+as List<MuseCueFontsVariant>,isBuiltIn: null == isBuiltIn ? _self.isBuiltIn : isBuiltIn // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -359,8 +359,8 @@ as bool,
 }
 
 
-/// Adds pattern-matching-related methods to [TiefPromptFontsFile].
-extension TiefPromptFontsFilePatterns on TiefPromptFontsFile {
+/// Adds pattern-matching-related methods to [MuseCueFontsFile].
+extension MuseCueFontsFilePatterns on MuseCueFontsFile {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -373,10 +373,10 @@ extension TiefPromptFontsFilePatterns on TiefPromptFontsFile {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TiefPromptFontsFile value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MuseCueFontsFile value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _TiefPromptFontsFile() when $default != null:
+case _MuseCueFontsFile() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -395,10 +395,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TiefPromptFontsFile value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MuseCueFontsFile value)  $default,){
 final _that = this;
 switch (_that) {
-case _TiefPromptFontsFile():
+case _MuseCueFontsFile():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -416,10 +416,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TiefPromptFontsFile value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MuseCueFontsFile value)?  $default,){
 final _that = this;
 switch (_that) {
-case _TiefPromptFontsFile() when $default != null:
+case _MuseCueFontsFile() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -437,9 +437,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  List<TiefPromptFontsVariant> variants,  bool isBuiltIn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  List<MuseCueFontsVariant> variants,  bool isBuiltIn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _TiefPromptFontsFile() when $default != null:
+case _MuseCueFontsFile() when $default != null:
 return $default(_that.name,_that.variants,_that.isBuiltIn);case _:
   return orElse();
 
@@ -458,9 +458,9 @@ return $default(_that.name,_that.variants,_that.isBuiltIn);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  List<TiefPromptFontsVariant> variants,  bool isBuiltIn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  List<MuseCueFontsVariant> variants,  bool isBuiltIn)  $default,) {final _that = this;
 switch (_that) {
-case _TiefPromptFontsFile():
+case _MuseCueFontsFile():
 return $default(_that.name,_that.variants,_that.isBuiltIn);case _:
   throw StateError('Unexpected subclass');
 
@@ -478,9 +478,9 @@ return $default(_that.name,_that.variants,_that.isBuiltIn);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  List<TiefPromptFontsVariant> variants,  bool isBuiltIn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  List<MuseCueFontsVariant> variants,  bool isBuiltIn)?  $default,) {final _that = this;
 switch (_that) {
-case _TiefPromptFontsFile() when $default != null:
+case _MuseCueFontsFile() when $default != null:
 return $default(_that.name,_that.variants,_that.isBuiltIn);case _:
   return null;
 
@@ -492,13 +492,13 @@ return $default(_that.name,_that.variants,_that.isBuiltIn);case _:
 /// @nodoc
 
 
-class _TiefPromptFontsFile implements TiefPromptFontsFile {
-   _TiefPromptFontsFile({required this.name, required  List<TiefPromptFontsVariant> variants, this.isBuiltIn = false}): _variants = variants;
+class _MuseCueFontsFile implements MuseCueFontsFile {
+   _MuseCueFontsFile({required this.name, required  List<MuseCueFontsVariant> variants, this.isBuiltIn = false}): _variants = variants;
   
 
 @override final  String name;
- final  List<TiefPromptFontsVariant> _variants;
-@override List<TiefPromptFontsVariant> get variants {
+ final  List<MuseCueFontsVariant> _variants;
+@override List<MuseCueFontsVariant> get variants {
   if (_variants is EqualUnmodifiableListView) return _variants;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_variants);
@@ -506,17 +506,17 @@ class _TiefPromptFontsFile implements TiefPromptFontsFile {
 
 @override@JsonKey() final  bool isBuiltIn;
 
-/// Create a copy of TiefPromptFontsFile
+/// Create a copy of MuseCueFontsFile
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$TiefPromptFontsFileCopyWith<_TiefPromptFontsFile> get copyWith => __$TiefPromptFontsFileCopyWithImpl<_TiefPromptFontsFile>(this, _$identity);
+_$MuseCueFontsFileCopyWith<_MuseCueFontsFile> get copyWith => __$MuseCueFontsFileCopyWithImpl<_MuseCueFontsFile>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TiefPromptFontsFile&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.variants, _variants)&&(identical(other.isBuiltIn, isBuiltIn) || other.isBuiltIn == isBuiltIn));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MuseCueFontsFile&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.variants, _variants)&&(identical(other.isBuiltIn, isBuiltIn) || other.isBuiltIn == isBuiltIn));
 }
 
 
@@ -527,18 +527,18 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'TiefPromptFontsFile(name: $name, variants: $variants, isBuiltIn: $isBuiltIn)';
+    return 'MuseCueFontsFile(name: $name, variants: $variants, isBuiltIn: $isBuiltIn)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$TiefPromptFontsFileCopyWith<$Res> implements $TiefPromptFontsFileCopyWith<$Res> {
-  factory _$TiefPromptFontsFileCopyWith(_TiefPromptFontsFile value, $Res Function(_TiefPromptFontsFile) _then) = __$TiefPromptFontsFileCopyWithImpl;
+abstract mixin class _$MuseCueFontsFileCopyWith<$Res> implements $MuseCueFontsFileCopyWith<$Res> {
+  factory _$MuseCueFontsFileCopyWith(_MuseCueFontsFile value, $Res Function(_MuseCueFontsFile) _then) = __$MuseCueFontsFileCopyWithImpl;
 @override @useResult
 $Res call({
- String name, List<TiefPromptFontsVariant> variants, bool isBuiltIn
+ String name, List<MuseCueFontsVariant> variants, bool isBuiltIn
 });
 
 
@@ -546,20 +546,20 @@ $Res call({
 
 }
 /// @nodoc
-class __$TiefPromptFontsFileCopyWithImpl<$Res>
-    implements _$TiefPromptFontsFileCopyWith<$Res> {
-  __$TiefPromptFontsFileCopyWithImpl(this._self, this._then);
+class __$MuseCueFontsFileCopyWithImpl<$Res>
+    implements _$MuseCueFontsFileCopyWith<$Res> {
+  __$MuseCueFontsFileCopyWithImpl(this._self, this._then);
 
-  final _TiefPromptFontsFile _self;
-  final $Res Function(_TiefPromptFontsFile) _then;
+  final _MuseCueFontsFile _self;
+  final $Res Function(_MuseCueFontsFile) _then;
 
-/// Create a copy of TiefPromptFontsFile
+/// Create a copy of MuseCueFontsFile
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? variants = null,Object? isBuiltIn = null,}) {
-  return _then(_TiefPromptFontsFile(
+  return _then(_MuseCueFontsFile(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,variants: null == variants ? _self._variants : variants // ignore: cast_nullable_to_non_nullable
-as List<TiefPromptFontsVariant>,isBuiltIn: null == isBuiltIn ? _self.isBuiltIn : isBuiltIn // ignore: cast_nullable_to_non_nullable
+as List<MuseCueFontsVariant>,isBuiltIn: null == isBuiltIn ? _self.isBuiltIn : isBuiltIn // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

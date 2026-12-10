@@ -13,7 +13,7 @@ part of 'fonts_provider.dart';
 final fontsProvider = FontsProvider._();
 
 final class FontsProvider
-    extends $AsyncNotifierProvider<Fonts, List<TiefPromptFontsFile>> {
+    extends $AsyncNotifierProvider<Fonts, List<MuseCueFontsFile>> {
   FontsProvider._()
     : super(
         from: null,
@@ -44,25 +44,25 @@ final class FontsProvider
 
 String _$fontsHash() => r'e41abba0e894938767b2c2fe45112a6d411c1449';
 
-abstract class _$Fonts extends $AsyncNotifier<List<TiefPromptFontsFile>> {
-  FutureOr<List<TiefPromptFontsFile>> build();
+abstract class _$Fonts extends $AsyncNotifier<List<MuseCueFontsFile>> {
+  FutureOr<List<MuseCueFontsFile>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
-              AsyncValue<List<TiefPromptFontsFile>>,
-              List<TiefPromptFontsFile>
+              AsyncValue<List<MuseCueFontsFile>>,
+              List<MuseCueFontsFile>
             >;
     final element =
         ref.element
             as $ClassProviderElement<
               AnyNotifier<
-                AsyncValue<List<TiefPromptFontsFile>>,
-                List<TiefPromptFontsFile>
+                AsyncValue<List<MuseCueFontsFile>>,
+                List<MuseCueFontsFile>
               >,
-              AsyncValue<List<TiefPromptFontsFile>>,
+              AsyncValue<List<MuseCueFontsFile>>,
               Object?,
               Object?
             >;

@@ -7,10 +7,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/features/voice_follow/matching/script_segmenter.dart';
-import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/ui/widgets/scrollable_text.dart';
+import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
+import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/ui/widgets/scrollable_text.dart';
 
 /// Dedicated script renderer for [PrompterScrollMode.voiceFollow].
 ///

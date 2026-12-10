@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tief_screen/tief_screen.dart';
 import 'package:tief_test_harness/tief_test_harness.dart';
-import 'package:tiefprompt/providers/voice_activation_provider.dart';
-import 'package:tiefprompt/ui/screens/settings/scroll_settings_screen.dart';
+import 'package:musecue/providers/voice_activation_provider.dart';
+import 'package:musecue/ui/screens/settings/scroll_settings_screen.dart';
 
 import '../../constants.dart';
 import '../../fake_providers/voice_activation_fake.dart';

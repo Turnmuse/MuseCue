@@ -1,11 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/disabled_feature_screen_state.dart';
-import 'package:tiefprompt/core/utilities.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/disabled_feature_screen_state.dart';
+import 'package:musecue/core/utilities.dart';
 
 class FeatureVersionPopupContent extends ConsumerWidget {
   final String featureName;

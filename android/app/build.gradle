@@ -12,7 +12,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "io.github.tiefseetauchner.tiefprompt"
+    namespace = "com.turnmuse.musecue"
 
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"

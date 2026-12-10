@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tiefprompt/models/keybinding.dart';
+import 'package:musecue/models/keybinding.dart';
 
 part 'commands_provider.g.dart';
 

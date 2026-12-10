@@ -1,5 +1,5 @@
 {
-    "title": "TiefPrompt",
+    "title": "MuseCue",
     "empty_title": "Guion sin título",
     "copyright": "Derechos de autor © 2025 Lena Tauchner\nTodos los derechos reservados.\n\nEste proyecto está bajo la licencia MIT. Consulta el archivo LICENSE para obtener más información.\n",
     "credits": "Gracias a los siguientes colaboradores por proporcionar traducciones para el software.\n•Chino: @TaoEngine\n•Ruso: @Xapitonov\n•Árabe: @shadigaafar",
@@ -46,8 +46,8 @@
         "FreeVersion": "Versión gratuita",
         "FreeVersion_Explanation": "Somos un proyecto de código abierto y gratuito. Lamentablemente, mantener Tiefprompt requiere mucho tiempo y, francamente, dinero. Entre el desarrollo, el diseño y los costes de distribución (como las tasas de desarrollador de Apple), el proyecto se ha convertido en una inversión considerable de tiempo y recursos para mí. Para garantizar la sostenibilidad, he optado por un modelo *freemium*: la aplicación es gratuita, pero algunas funciones solo están disponibles en la versión Pro.\n\nSi no puedes o no quieres pagar, eres totalmente bienvenido a usar la aplicación o a compilarla tú mismo a partir del código fuente; no hay ningún problema.\n\nOjalá no fuera necesario, pero espero que lo entiendas y sigas encontrando un valor real en esta aplicación.",
         "FreeVersion_BuyPro": "Comprar Pro",
-        "PaidVersion": "TiefPrompt Pro",
-        "PaidVersion_Explanation": "¡Gracias por comprar TiefPrompt Pro! Tu apoyo significa muchísimo para mí. No solo estás desbloqueando funciones adicionales, sino que también estás ayudando a que este proyecto siga vivo, reciba mantenimiento y, ojalá, mejore con el tiempo. Esta aplicación es fruto de la pasión, y tu contribución ayuda a cubrir los gastos de alojamiento, desarrollo, dispositivos de prueba y... muchísimo café.\n\nDe verdad, gracias por hacerlo posible.",
+        "PaidVersion": "MuseCue Pro",
+        "PaidVersion_Explanation": "¡Gracias por comprar MuseCue Pro! Tu apoyo significa muchísimo para mí. No solo estás desbloqueando funciones adicionales, sino que también estás ayudando a que este proyecto siga vivo, reciba mantenimiento y, ojalá, mejore con el tiempo. Esta aplicación es fruto de la pasión, y tu contribución ayuda a cubrir los gastos de alojamiento, desarrollo, dispositivos de prueba y... muchísimo café.\n\nDe verdad, gracias por hacerlo posible.",
         "Understood": "Comprendido"
     },
     "SettingsScreen": {
@@ -140,7 +140,7 @@
         "RestorePurchases": "Restaurar Compras",
         "BuyPro": "Comprar Pro",
         "BuyRequest": {
-            "Generic": "¿Estás pensando en actualizarte?\n\nEsta es la versión gratuita de TiefPrompt, y todas las funciones Pro están a un toque de distancia.",
+            "Generic": "¿Estás pensando en actualizarte?\n\nEsta es la versión gratuita de MuseCue, y todas las funciones Pro están a un toque de distancia.",
             "appLanguage": "Idioma de la aplicación\n\nCambia la configuración regional de la aplicación.",
             "appTheme": "Tema de la aplicación\n\nAlterna entre temas claros, oscuros y personalizados para adaptarlos a tu estudio.",
             "primaryAppColor": "Color de Acento\n\nPersonaliza la aplicación con tu propio color principal.",
@@ -164,10 +164,10 @@
             "markdown": "Formato Markdown\n\nEscribe encabezados, negritas, cursivas y subrayados, y visualízalos renderizados en tiempo real en tu script.",
             "settingsRestore": "Guardar y restaurar configuraciones\n\nGuarda tus configuraciones de teleprónter como perfiles y recupéralas en cualquier dispositivo.",
             "controlButtons": "Botones de control\n\nControles en pantalla para un manejo más sencillo.",
-            "showHelpRequest": "Apoya a TiefPrompt\n\nDescubre cómo puedes ayudar a mantener vivo y en crecimiento a TiefPrompt.",
+            "showHelpRequest": "Apoya a MuseCue\n\nDescubre cómo puedes ayudar a mantener vivo y en crecimiento a MuseCue.",
             "ephemeralScript": "Guion rápido\n\nEmpieza a usar el teleprónter al instante, sin necesidad de guardar un guion previamente.",
             "currentChapter": "Capítulo actual\n\nNo pierdas de vista dónde te encuentras: visualiza el capítulo actual en la parte superior de la pantalla.",
-            "MainBlock": "Desbloquea esta y todas las demás funciones Pro con un único pago. Sin suscripciones: será tuyo para siempre.\n\nPara ser sincera, TiefPrompt es actualmente un proyecto de una sola persona (salvo por las traducciones). Tu compra financia el desarrollo, permite que la aplicación esté libre de anuncios, rastreo y tonterías, cubre las comisiones de Apple *y* me permite adquirir *una cantidad excesiva de equipo fotográfico*. ¡Gracias por leer esto y por considerarlo!\n\n  ~ Lena"
+            "MainBlock": "Desbloquea esta y todas las demás funciones Pro con un único pago. Sin suscripciones: será tuyo para siempre.\n\nPara ser sincera, MuseCue es actualmente un proyecto de una sola persona (salvo por las traducciones). Tu compra financia el desarrollo, permite que la aplicación esté libre de anuncios, rastreo y tonterías, cubre las comisiones de Apple *y* me permite adquirir *una cantidad excesiva de equipo fotográfico*. ¡Gracias por leer esto y por considerarlo!\n\n  ~ Lena"
         }
     },
     "NoPurchaseAvailable": {

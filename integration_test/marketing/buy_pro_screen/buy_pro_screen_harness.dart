@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tief_test_harness/tief_test_harness.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/ui/screens/buy_pro_screen.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/ui/screens/buy_pro_screen.dart';
 
 import '../../fake_providers/features_fake_free.dart';
 import '../harness_preparation.dart';

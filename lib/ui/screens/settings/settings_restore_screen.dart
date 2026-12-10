@@ -4,19 +4,19 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/models/keybinding.dart';
-import 'package:tiefprompt/providers/banner_provider.dart';
-import 'package:tiefprompt/providers/talker_provider.dart';
-import 'package:tiefprompt/providers/keybinding_provider.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
-import 'package:tiefprompt/services/settings_storage_service.dart';
-import 'package:tiefprompt/ui/widgets/app_settings.dart';
-import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/models/keybinding.dart';
+import 'package:musecue/providers/banner_provider.dart';
+import 'package:musecue/providers/talker_provider.dart';
+import 'package:musecue/providers/keybinding_provider.dart';
+import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/services/settings_storage_service.dart';
+import 'package:musecue/ui/widgets/app_settings.dart';
+import 'package:musecue/ui/widgets/async_settings_builder.dart';
 
 class _ImportedSettingsJson extends Notifier<dynamic> {
   @override

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/core/prompter_orientation.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/core/prompter_orientation.dart';
 
 class EnumByNameConverter<T extends Enum> implements JsonConverter<T, String> {
   final List<T> values;

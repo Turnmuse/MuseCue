@@ -4,7 +4,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
-import 'package:tiefprompt/features/voice_follow/engine/speech_recognizer_engine.dart';
+import 'package:musecue/features/voice_follow/engine/speech_recognizer_engine.dart';
 
 /// Resolved local file paths for a sherpa-onnx transducer model directory.
 class SherpaModelFiles {

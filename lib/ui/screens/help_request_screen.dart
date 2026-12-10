@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart' hide Column;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/core/utilities.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/core/utilities.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/providers/database_provider.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/providers/database_provider.dart';
 
 class HelpRequestScreen extends ConsumerWidget {
   const HelpRequestScreen({super.key});

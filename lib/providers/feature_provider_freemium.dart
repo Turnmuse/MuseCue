@@ -4,15 +4,15 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/disabled_feature_screen_state.dart';
-import 'package:tiefprompt/providers/app_features.dart';
-import 'package:tiefprompt/providers/banner_provider.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/in_app_purchase_provider.dart';
-import 'package:tiefprompt/providers/talker_provider.dart';
-import 'package:tiefprompt/ui/screens/buy_pro_screen.dart';
-import 'package:tiefprompt/ui/widgets/feature_version_popup_content.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/disabled_feature_screen_state.dart';
+import 'package:musecue/providers/app_features.dart';
+import 'package:musecue/providers/banner_provider.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/in_app_purchase_provider.dart';
+import 'package:musecue/providers/talker_provider.dart';
+import 'package:musecue/ui/screens/buy_pro_screen.dart';
+import 'package:musecue/ui/widgets/feature_version_popup_content.dart';
 
 class FeaturesFreemium extends Features {
   late final InAppPurchase _iap = InAppPurchase.instance;

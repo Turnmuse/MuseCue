@@ -1,7 +1,7 @@
 // dart format width=80
 import 'package:drift/internal/versioned_schema.dart' as i0;
 import 'package:drift/drift.dart' as i1;
-import 'package:tiefprompt/models/keybinding.dart' as i2;
+import 'package:musecue/models/keybinding.dart' as i2;
 
 import 'dart:typed_data' as i3;
 

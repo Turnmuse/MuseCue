@@ -9,22 +9,22 @@ part of 'router_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(TiefPromptRouter)
-final tiefPromptRouterProvider = TiefPromptRouterProvider._();
+@ProviderFor(MuseCueRouter)
+final museCueRouterProvider = MuseCueRouterProvider._();
 
-final class TiefPromptRouterProvider
-    extends $NotifierProvider<TiefPromptRouter, GoRouter> {
-  TiefPromptRouterProvider._()
+final class MuseCueRouterProvider
+    extends $NotifierProvider<MuseCueRouter, GoRouter> {
+  MuseCueRouterProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'tiefPromptRouterProvider',
+        name: r'museCueRouterProvider',
         isAutoDispose: false,
         dependencies: <ProviderOrFamily>[themesProvider],
         $allTransitiveDependencies: <ProviderOrFamily>[
-          TiefPromptRouterProvider.$allTransitiveDependencies0,
-          TiefPromptRouterProvider.$allTransitiveDependencies1,
+          MuseCueRouterProvider.$allTransitiveDependencies0,
+          MuseCueRouterProvider.$allTransitiveDependencies1,
         ],
       );
 
@@ -33,11 +33,11 @@ final class TiefPromptRouterProvider
       ThemesProvider.$allTransitiveDependencies0;
 
   @override
-  String debugGetCreateSourceHash() => _$tiefPromptRouterHash();
+  String debugGetCreateSourceHash() => _$museCueRouterHash();
 
   @$internal
   @override
-  TiefPromptRouter create() => TiefPromptRouter();
+  MuseCueRouter create() => MuseCueRouter();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(GoRouter value) {
@@ -48,9 +48,9 @@ final class TiefPromptRouterProvider
   }
 }
 
-String _$tiefPromptRouterHash() => r'11e859188cac5e59684de3d5238a65431d22ce89';
+String _$museCueRouterHash() => r'11e859188cac5e59684de3d5238a65431d22ce89';
 
-abstract class _$TiefPromptRouter extends $Notifier<GoRouter> {
+abstract class _$MuseCueRouter extends $Notifier<GoRouter> {
   GoRouter build();
   @$mustCallSuper
   @override

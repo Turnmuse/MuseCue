@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tiefprompt/providers/banner_provider.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
-import 'package:tiefprompt/providers/talker_provider.dart';
+import 'package:musecue/providers/banner_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/providers/talker_provider.dart';
 
 part 'voice_activation_provider.g.dart';
 

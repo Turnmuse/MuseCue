@@ -1,15 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/providers/combining_provider.dart';
-import 'package:tiefprompt/providers/fonts_provider.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/providers/combining_provider.dart';
+import 'package:musecue/providers/fonts_provider.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/widgets/async_settings_builder.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
-import 'package:tiefprompt/ui/widgets/app_settings.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/ui/widgets/app_settings.dart';
 
 class TextSettingsScreen extends ConsumerWidget {
   final bool embedded;
@@ -29,7 +29,7 @@ class TextSettingsScreen extends ConsumerWidget {
       screenTitle: context.tr("SettingsScreen.TextSettings"),
       builder: (ref, value) {
         final settingsState = value.states[0] as SettingsState;
-        final fontsList = value.states[1] as List<TiefPromptFontsFile>;
+        final fontsList = value.states[1] as List<MuseCueFontsFile>;
 
         final prompterConfig = settingsState.config;
 

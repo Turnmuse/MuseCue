@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:tief_weave/markdown.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/core/json_converters.dart';
-import 'package:tiefprompt/core/prompter_orientation.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/core/json_converters.dart';
+import 'package:musecue/core/prompter_orientation.dart';
 
 part 'prompter_config.freezed.dart';
 part 'prompter_config.g.dart';

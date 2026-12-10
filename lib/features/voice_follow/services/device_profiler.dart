@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:tiefprompt/features/voice_follow/models/asr_model_info.dart';
+import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
 
 class DevicePerformanceProfile {
   final int cpuCores;

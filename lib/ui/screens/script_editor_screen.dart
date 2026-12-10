@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/models/script_model.drift.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/providers/script_provider.dart';
-import 'package:tiefprompt/services/script_service.dart';
-import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
+import 'package:musecue/models/script_model.drift.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/providers/script_provider.dart';
+import 'package:musecue/services/script_service.dart';
+import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
 
 class ScriptEditorScreen extends ConsumerStatefulWidget {
   final ScriptModelData? initialScript;

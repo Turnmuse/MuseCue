@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiefprompt/providers/script_provider.dart';
+import 'package:musecue/providers/script_provider.dart';
 
 class PrompterTopBar extends ConsumerWidget {
   const PrompterTopBar({super.key});

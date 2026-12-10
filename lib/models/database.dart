@@ -1,19 +1,20 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/json_converters.dart';
-import 'package:tiefprompt/models/custom_font_model.dart';
-import 'package:tiefprompt/models/keybinding.dart';
-import 'package:tiefprompt/models/app_state.dart';
-import 'package:tiefprompt/models/keybinding.drift.dart';
-import 'package:tiefprompt/models/script_model.dart';
-import 'package:tiefprompt/models/settings_preset_model.dart';
-import 'package:tiefprompt/providers/prompter_config.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/json_converters.dart';
+import 'package:musecue/models/custom_font_model.dart';
+import 'package:musecue/models/keybinding.dart';
+import 'package:musecue/models/app_state.dart';
+import 'package:musecue/models/keybinding.drift.dart';
+import 'package:musecue/models/script_model.dart';
+import 'package:musecue/models/settings_preset_model.dart';
+import 'package:musecue/providers/prompter_config.dart';
+import 'package:musecue/providers/settings_provider.dart';
 
 import "database.steps.dart";
 import 'database.drift.dart';
@@ -38,9 +39,17 @@ class AppDatabase extends $AppDatabase {
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
-      name: 'tiefprompt',
-      native: const DriftNativeOptions(
-        databaseDirectory: getApplicationSupportDirectory,
+      name: 'musecue',
+      native: DriftNativeOptions(
+        databaseDirectory: () async {
+          final dir = await getApplicationSupportDirectory();
+          final legacyDb = File('${dir.path}/tiefprompt.sqlite');
+          final currentDb = File('${dir.path}/musecue.sqlite');
+          if (await legacyDb.exists() && !await currentDb.exists()) {
+            await legacyDb.rename(currentDb.path);
+          }
+          return dir;
+        },
       ),
     );
   }

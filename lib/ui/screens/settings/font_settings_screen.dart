@@ -7,10 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tief_fonts/tief_fonts.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/providers/fonts_provider.dart';
-import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/providers/fonts_provider.dart';
+import 'package:musecue/ui/widgets/async_settings_builder.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
 
 class FontSettingsScreen extends ConsumerWidget {
   const FontSettingsScreen({super.key});
@@ -195,18 +195,18 @@ class FontSettingsScreen extends ConsumerWidget {
     return result.nonNulls.map((file) => File(file.path!)).toList();
   }
 
-  Future<TiefPromptFontsFile> _createFontFile(File fontFile) async {
+  Future<MuseCueFontsFile> _createFontFile(File fontFile) async {
     final fileContent = await fontFile.readAsBytes();
     final fontInfo = extractFontInfo(fileContent);
 
-    final fontVariant = TiefPromptFontsVariant(
+    final fontVariant = MuseCueFontsVariant(
       weight: fontInfo.weight,
       fontStyle: fontInfo.isItalic ? FontStyle.italic : FontStyle.normal,
       load: () async => ByteData.view(fileContent.buffer),
       originalFileName: fontFile.path.split('/').last,
     );
 
-    return TiefPromptFontsFile(
+    return MuseCueFontsFile(
       name:
           fontInfo.familyName ??
           fontFile.path
@@ -219,7 +219,7 @@ class FontSettingsScreen extends ConsumerWidget {
 
   Future<void> _editFontFamilyButtonPressed(
     BuildContext context,
-    TiefPromptFontsFile font,
+    MuseCueFontsFile font,
   ) async {
     showDialog(
       context: context,
@@ -231,9 +231,9 @@ class FontSettingsScreen extends ConsumerWidget {
 
   Future<void> _editFontVariantButtonPressed(
     BuildContext context,
-    List<TiefPromptFontsFile> fonts,
-    TiefPromptFontsFile font,
-    TiefPromptFontsVariant variant,
+    List<MuseCueFontsFile> fonts,
+    MuseCueFontsFile font,
+    MuseCueFontsVariant variant,
   ) async {
     showDialog(
       context: context,
@@ -250,8 +250,8 @@ class FontSettingsScreen extends ConsumerWidget {
   Future<void> _deleteFontVariantButtonPressed(
     BuildContext context,
     WidgetRef ref,
-    TiefPromptFontsFile font,
-    TiefPromptFontsVariant variant,
+    MuseCueFontsFile font,
+    MuseCueFontsVariant variant,
   ) async {
     await ref.read(fontsProvider.notifier).removeFontVariant(font, variant);
   }
@@ -259,9 +259,9 @@ class FontSettingsScreen extends ConsumerWidget {
   Future<void> _moveFontVariantButtonPressed(
     BuildContext context,
     WidgetRef ref,
-    List<TiefPromptFontsFile> fonts,
-    TiefPromptFontsFile font,
-    TiefPromptFontsVariant variant,
+    List<MuseCueFontsFile> fonts,
+    MuseCueFontsFile font,
+    MuseCueFontsVariant variant,
   ) async {
     final fontNames = fonts
         .where((f) => !f.isBuiltIn)
@@ -299,7 +299,7 @@ class FontSettingsScreen extends ConsumerWidget {
 }
 
 class _EditFontFamilyDialog extends ConsumerStatefulWidget {
-  final TiefPromptFontsFile font;
+  final MuseCueFontsFile font;
 
   const _EditFontFamilyDialog({required this.font});
 
@@ -363,8 +363,8 @@ class _EditFontFamilyDialogState extends ConsumerState<_EditFontFamilyDialog> {
 }
 
 class _EditFontDialog extends ConsumerStatefulWidget {
-  final List<TiefPromptFontsFile> fonts;
-  final TiefPromptFontsVariant variant;
+  final List<MuseCueFontsFile> fonts;
+  final MuseCueFontsVariant variant;
   final String fontName;
 
   const _EditFontDialog({

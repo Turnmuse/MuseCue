@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:tiefprompt/features/voice_follow/matching/script_segmenter.dart';
+import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
 
 class _FlatToken {
   final int segmentIndex;

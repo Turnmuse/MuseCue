@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
-import 'package:tiefprompt/features/voice_follow/ui/model_manager_screen.dart';
+import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
 
 /// Compact dark-glass HUD pill shown on the opposite side of the live settings panel
 /// when PrompterScrollMode.voiceFollow is active.

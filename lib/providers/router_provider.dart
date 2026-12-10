@@ -1,26 +1,26 @@
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tiefprompt/core/disabled_feature_screen_state.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/theme_provider.dart';
-import 'package:tiefprompt/ui/screens/help_request_screen.dart';
-import 'package:tiefprompt/ui/screens/home_screen.dart';
-import 'package:tiefprompt/ui/screens/open_file_screen.dart';
-import 'package:tiefprompt/ui/screens/prompter_screen.dart';
-import 'package:tiefprompt/ui/screens/log_viewer_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/display_settings_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/font_settings_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/keybindings_settings_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/scroll_settings_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/settings_restore_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/settings_screen.dart';
-import 'package:tiefprompt/ui/screens/settings/text_settings_screen.dart';
-import 'package:tiefprompt/ui/widgets/prompter_theme_scope.dart';
+import 'package:musecue/core/disabled_feature_screen_state.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/theme_provider.dart';
+import 'package:musecue/ui/screens/help_request_screen.dart';
+import 'package:musecue/ui/screens/home_screen.dart';
+import 'package:musecue/ui/screens/open_file_screen.dart';
+import 'package:musecue/ui/screens/prompter_screen.dart';
+import 'package:musecue/ui/screens/log_viewer_screen.dart';
+import 'package:musecue/ui/screens/settings/display_settings_screen.dart';
+import 'package:musecue/ui/screens/settings/font_settings_screen.dart';
+import 'package:musecue/ui/screens/settings/keybindings_settings_screen.dart';
+import 'package:musecue/ui/screens/settings/scroll_settings_screen.dart';
+import 'package:musecue/ui/screens/settings/settings_restore_screen.dart';
+import 'package:musecue/ui/screens/settings/settings_screen.dart';
+import 'package:musecue/ui/screens/settings/text_settings_screen.dart';
+import 'package:musecue/ui/widgets/prompter_theme_scope.dart';
 
 part 'router_provider.g.dart';
 
 @Riverpod(keepAlive: true, dependencies: [Themes])
-class TiefPromptRouter extends _$TiefPromptRouter {
+class MuseCueRouter extends _$MuseCueRouter {
   @override
   GoRouter build() {
     return GoRouter(

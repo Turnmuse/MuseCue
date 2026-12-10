@@ -2,9 +2,9 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
-import 'package:tiefprompt/services/system_colors_service.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/services/system_colors_service.dart';
 
 part 'theme_provider.freezed.dart';
 part 'theme_provider.g.dart';

@@ -12,7 +12,7 @@ final talkerProvider = Provider<Talker>((ref) {
 
 Future<Talker> createTalker() async {
   final dir = await getApplicationDocumentsDirectory();
-  final logFile = File('${dir.path}/tiefprompt_logs.txt');
+  final logFile = File('${dir.path}/musecue_logs.txt');
 
   final talker = TalkerFlutter.init(
     settings: TalkerSettings(useHistory: true, maxHistoryItems: 1000),

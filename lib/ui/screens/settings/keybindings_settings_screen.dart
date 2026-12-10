@@ -1,12 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/ui/widgets/safe_scaffold.dart';
-import 'package:tiefprompt/ui/widgets/async_settings_builder.dart';
+import 'package:musecue/ui/widgets/safe_scaffold.dart';
+import 'package:musecue/ui/widgets/async_settings_builder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/models/keybinding.dart';
-import 'package:tiefprompt/providers/keybinding_provider.dart';
-import 'package:tiefprompt/ui/widgets/app_settings.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/models/keybinding.dart';
+import 'package:musecue/providers/keybinding_provider.dart';
+import 'package:musecue/ui/widgets/app_settings.dart';
 
 class KeybindingsSettingsScreen extends ConsumerWidget {
   const KeybindingsSettingsScreen({super.key});

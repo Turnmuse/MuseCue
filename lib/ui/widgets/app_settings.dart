@@ -6,11 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/core/disabled_feature_screen_state.dart';
-import 'package:tiefprompt/models/keybinding.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/keybinding_provider.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/core/disabled_feature_screen_state.dart';
+import 'package:musecue/models/keybinding.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/keybinding_provider.dart';
 
 abstract class AppSetting extends ConsumerWidget {
   final Feature feature;

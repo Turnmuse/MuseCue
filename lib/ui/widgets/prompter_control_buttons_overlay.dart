@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/models/keybinding.dart';
-import 'package:tiefprompt/providers/commands_provider.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/models/keybinding.dart';
+import 'package:musecue/providers/commands_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
 
 const double kPrompterControlButtonsOverlayIconSize = 45;
 

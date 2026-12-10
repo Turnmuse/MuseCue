@@ -6,8 +6,8 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tiefprompt/features/voice_follow/engine/sherpa_onnx_engine.dart';
-import 'package:tiefprompt/features/voice_follow/models/asr_model_info.dart';
+import 'package:musecue/features/voice_follow/engine/sherpa_onnx_engine.dart';
+import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
 
 const _kSelectedModelIdKey = 'voice_follow_selected_model_id';
 const _kCustomModelsKey = 'voice_follow_custom_models_json';

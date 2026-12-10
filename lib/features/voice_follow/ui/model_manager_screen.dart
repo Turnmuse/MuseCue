@@ -1,8 +1,8 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/features/voice_follow/models/asr_model_info.dart';
-import 'package:tiefprompt/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
+import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 
 class ModelManagerScreen extends ConsumerStatefulWidget {
   const ModelManagerScreen({super.key});

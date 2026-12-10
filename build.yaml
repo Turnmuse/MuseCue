@@ -8,7 +8,7 @@ targets:
           store_date_time_values_as_text: true
           named_parameters: true
           databases:
-            tiefprompt: lib/models/database.dart
+            musecue: lib/models/database.dart
           sql:
             dialect: sqlite
             options:

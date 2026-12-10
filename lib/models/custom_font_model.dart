@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:flutter/material.dart' hide Table;
+import 'package:material_ui/material_ui.dart' hide Table;
 import 'package:flutter/services.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/models/custom_font_model.drift.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/models/custom_font_model.drift.dart';
 
 class CustomFontModel extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -23,19 +23,19 @@ class CustomFontModel extends Table {
 }
 
 class CustomFontModelHelpers {
-  static Future<TiefPromptFontsFile> variantsToFontsFile(
+  static Future<MuseCueFontsFile> variantsToFontsFile(
     String familyName,
     List<CustomFontModelData> variants,
-  ) async => TiefPromptFontsFile(
+  ) async => MuseCueFontsFile(
     name: familyName,
     variants: getSortedVariants(
       variants.map(_customFontModelToFontVariant).toList(),
     ),
   );
 
-  static TiefPromptFontsVariant _customFontModelToFontVariant(
+  static MuseCueFontsVariant _customFontModelToFontVariant(
     CustomFontModelData font,
-  ) => TiefPromptFontsVariant(
+  ) => MuseCueFontsVariant(
     weight: font.weight,
     fontStyle: font.isItalic ? FontStyle.italic : FontStyle.normal,
     originalFileName: font.originalFileName,

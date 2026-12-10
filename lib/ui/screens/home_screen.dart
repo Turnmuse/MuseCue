@@ -7,11 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
-import 'package:tiefprompt/providers/script_provider.dart';
-import 'package:tiefprompt/services/script_service.dart';
-import 'package:tiefprompt/ui/screens/script_editor_screen.dart';
-import 'package:tiefprompt/ui/widgets/prompter_live_settings_overlay.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/providers/script_provider.dart';
+import 'package:musecue/services/script_service.dart';
+import 'package:musecue/ui/screens/script_editor_screen.dart';
+import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -52,7 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       yield LicenseEntryWithLineBreaks(['roboto slab'], robotoSlabLicense);
     });
 
-    // Legacy TiefPrompt startup popups removed for MuseCue.
+    // Startup popups disabled for MuseCue.
   }
 
   @override

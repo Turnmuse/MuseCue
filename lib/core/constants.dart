@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:talker_riverpod_logger/talker_riverpod_logger.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/models/keybinding.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/models/keybinding.dart';
 
 const double kPrompterMinSpeed = 0.1;
 const double kPrompterMaxSpeed = 20.0;
@@ -52,29 +52,29 @@ const TalkerRiverpodLoggerSettings kTalkerRiverpodObserverSettings =
 
 const int kSettingsSchemaVersion = 1;
 
-final List<TiefPromptFontsFile> kAvailableFonts = [
-  TiefPromptFontsFile(
+final List<MuseCueFontsFile> kAvailableFonts = [
+  MuseCueFontsFile(
     name: "Roboto",
     isBuiltIn: true,
     variants: [
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.normal,
         load: () async =>
             await rootBundle.load("assets/fonts/Roboto-Regular.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.normal,
         load: () async => await rootBundle.load("assets/fonts/Roboto-Bold.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.italic,
         load: () async =>
             await rootBundle.load("assets/fonts/Roboto-Italic.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.italic,
         load: () async =>
@@ -82,29 +82,29 @@ final List<TiefPromptFontsFile> kAvailableFonts = [
       ),
     ],
   ),
-  TiefPromptFontsFile(
+  MuseCueFontsFile(
     name: "RobotoMono",
     isBuiltIn: true,
     variants: [
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.normal,
         load: () async =>
             await rootBundle.load("assets/fonts/RobotoMono-Regular.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.normal,
         load: () async =>
             await rootBundle.load("assets/fonts/RobotoMono-Bold.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.italic,
         load: () async =>
             await rootBundle.load("assets/fonts/RobotoMono-Italic.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.italic,
         load: () async =>
@@ -112,17 +112,17 @@ final List<TiefPromptFontsFile> kAvailableFonts = [
       ),
     ],
   ),
-  TiefPromptFontsFile(
+  MuseCueFontsFile(
     name: "RobotoSlab",
     isBuiltIn: true,
     variants: [
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.normal,
         load: () async =>
             await rootBundle.load("assets/fonts/RobotoSlab-Regular.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.normal,
         load: () async =>
@@ -130,29 +130,29 @@ final List<TiefPromptFontsFile> kAvailableFonts = [
       ),
     ],
   ),
-  TiefPromptFontsFile(
+  MuseCueFontsFile(
     name: "OpenDyslexic",
     isBuiltIn: true,
     variants: [
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.normal,
         load: () async =>
             await rootBundle.load("assets/fonts/OpenDyslexic-Regular.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.normal,
         load: () async =>
             await rootBundle.load("assets/fonts/OpenDyslexic-Bold.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 400,
         fontStyle: FontStyle.italic,
         load: () async =>
             await rootBundle.load("assets/fonts/OpenDyslexic-Italic.ttf"),
       ),
-      TiefPromptFontsVariant(
+      MuseCueFontsVariant(
         weight: 700,
         fontStyle: FontStyle.italic,
         load: () async =>
@@ -284,7 +284,7 @@ const kFreeFeatures = [
   Feature.elapsedTime,
 ];
 
-const kProId = "io.github.tiefseetauchner.tiefprompt.pro";
+const kProId = "com.turnmuse.musecue.pro";
 
 final KeybindingMap kDefaultKeybindings = KeybindingMap(
   keybindings: List.from([

@@ -1,4 +1,4 @@
-package io.github.tiefseetauchner.tiefprompt
+package com.turnmuse.musecue
 
 import io.flutter.embedding.android.FlutterActivity
 

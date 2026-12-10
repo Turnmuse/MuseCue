@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tiefprompt/core/fonts.dart';
-import 'package:tiefprompt/providers/fonts_provider.dart';
-import 'package:tiefprompt/ui/screens/settings/font_settings_screen.dart';
+import 'package:musecue/core/fonts.dart';
+import 'package:musecue/providers/fonts_provider.dart';
+import 'package:musecue/ui/screens/settings/font_settings_screen.dart';
 import 'package:tief_screen/tief_screen.dart';
 import 'package:tief_test_harness/tief_test_harness.dart';
 
@@ -45,7 +45,7 @@ class SeededVariant {
 
 class SeededFont {
   final String familyName;
-  final Map<FontVariantKind, TiefPromptFontsVariant> _variants;
+  final Map<FontVariantKind, MuseCueFontsVariant> _variants;
 
   const SeededFont(this.familyName, this._variants);
 
@@ -90,7 +90,7 @@ class FontSeeder {
     final variants = {for (final kind in _kinds) kind: _buildVariant(kind)};
 
     await notifier.addFont(
-      TiefPromptFontsFile(name: familyName, variants: variants.values.toList()),
+      MuseCueFontsFile(name: familyName, variants: variants.values.toList()),
     );
 
     await tester.pumpAndSettle();
@@ -98,10 +98,10 @@ class FontSeeder {
     return SeededFont(familyName, variants);
   }
 
-  TiefPromptFontsVariant _buildVariant(FontVariantKind kind) {
+  MuseCueFontsVariant _buildVariant(FontVariantKind kind) {
     final spec = _kVariantSpecs[kind]!;
 
-    return TiefPromptFontsVariant(
+    return MuseCueFontsVariant(
       weight: spec.weight,
       fontStyle: spec.style,
       load: () async => await rootBundle.load(

@@ -4,14 +4,14 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:tiefprompt/core/constants.dart';
-import 'package:tiefprompt/models/app_state.drift.dart';
-import 'package:tiefprompt/models/database.dart';
-import 'package:tiefprompt/models/keybinding.drift.dart';
-import 'package:tiefprompt/models/script_model.drift.dart';
-import 'package:tiefprompt/models/settings_preset_model.drift.dart';
-import 'package:tiefprompt/providers/database_provider.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
+import 'package:musecue/core/constants.dart';
+import 'package:musecue/models/app_state.drift.dart';
+import 'package:musecue/models/database.dart';
+import 'package:musecue/models/keybinding.drift.dart';
+import 'package:musecue/models/script_model.drift.dart';
+import 'package:musecue/models/settings_preset_model.drift.dart';
+import 'package:musecue/providers/database_provider.dart';
+import 'package:musecue/providers/settings_provider.dart';
 
 import 'constants.dart';
 

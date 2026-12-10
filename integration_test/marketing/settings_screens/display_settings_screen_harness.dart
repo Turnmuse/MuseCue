@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/core/prompter_orientation.dart';
-import 'package:tiefprompt/providers/feature_provider.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
-import 'package:tiefprompt/ui/screens/settings/display_settings_screen.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/core/prompter_orientation.dart';
+import 'package:musecue/providers/feature_provider.dart';
+import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/ui/screens/settings/display_settings_screen.dart';
 import 'package:tief_screen/tief_screen.dart';
 import 'package:tief_test_harness/tief_test_harness.dart';
 

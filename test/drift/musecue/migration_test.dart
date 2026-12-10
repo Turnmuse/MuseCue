@@ -6,10 +6,10 @@ import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:tiefprompt/core/control_buttons.dart';
-import 'package:tiefprompt/models/database.dart';
-import 'package:tiefprompt/providers/prompter_config.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
+import 'package:musecue/core/control_buttons.dart';
+import 'package:musecue/models/database.dart';
+import 'package:musecue/providers/prompter_config.dart';
+import 'package:musecue/providers/settings_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'generated/schema.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tiefprompt/features/voice_follow/matching/script_matcher.dart';
-import 'package:tiefprompt/features/voice_follow/matching/script_segmenter.dart';
+import 'package:musecue/features/voice_follow/matching/script_matcher.dart';
+import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
 
 void main() {
   const sampleScript = '''

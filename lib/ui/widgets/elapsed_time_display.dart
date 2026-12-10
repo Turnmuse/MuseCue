@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiefprompt/providers/prompter_provider.dart';
+import 'package:musecue/providers/prompter_provider.dart';
 
 class ElapsedTimeDisplay extends ConsumerStatefulWidget {
   const ElapsedTimeDisplay({super.key});

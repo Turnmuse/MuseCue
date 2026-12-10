@@ -4,15 +4,15 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tiefprompt/features/voice_follow/engine/sherpa_onnx_engine.dart';
-import 'package:tiefprompt/features/voice_follow/engine/speech_recognizer_engine.dart';
-import 'package:tiefprompt/features/voice_follow/matching/script_matcher.dart';
-import 'package:tiefprompt/features/voice_follow/matching/script_segmenter.dart';
-import 'package:tiefprompt/features/voice_follow/models/asr_model_info.dart';
-import 'package:tiefprompt/features/voice_follow/models/scroll_mode.dart';
-import 'package:tiefprompt/features/voice_follow/services/device_profiler.dart';
-import 'package:tiefprompt/features/voice_follow/services/model_manager_service.dart';
-import 'package:tiefprompt/providers/settings_provider.dart';
+import 'package:musecue/features/voice_follow/engine/sherpa_onnx_engine.dart';
+import 'package:musecue/features/voice_follow/engine/speech_recognizer_engine.dart';
+import 'package:musecue/features/voice_follow/matching/script_matcher.dart';
+import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
+import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
+import 'package:musecue/features/voice_follow/models/scroll_mode.dart';
+import 'package:musecue/features/voice_follow/services/device_profiler.dart';
+import 'package:musecue/features/voice_follow/services/model_manager_service.dart';
+import 'package:musecue/providers/settings_provider.dart';
 
 const _kScrollModePrefKey = 'prompter_scroll_mode';
 
