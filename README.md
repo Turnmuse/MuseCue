@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/100%25%20Offline-Privacy%20First-10B981?style=for-the-badge" alt="100% Offline" />
   <img src="https://img.shields.io/badge/Languages-6%20Supported-0EA5E9?style=for-the-badge" alt="6 Languages" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License" />
+    <img src="https://img.shields.io/badge/License-Non--Commercial%20Only-EF4444?style=for-the-badge" alt="Non-Commercial License" />
   </a>
 </p>
 
@@ -121,4 +121,6 @@ Go to **Settings → Settings Backup & Restore**, export your settings file, tra
 
 MuseCue is built on top of the open-source project [TiefPrompt](https://github.com/Tiefseetauchner/tiefprompt) (MIT License).
 
-Licensed under the [MIT License](LICENSE).
+MuseCue's additions, redesign, and brand assets are licensed under the **[MuseCue Non-Commercial License (NC-1.0)](LICENSE)**:
+- ✅ **Permitted**: Free personal use, learning, and personal non-commercial development by individuals.
+- ❌ **Prohibited**: Any commercial or corporate use, paid/ad-monetized redistribution, or bundling with hardware devices or commercial products without prior written permission from Turnmuse.

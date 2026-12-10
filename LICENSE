@@ -1,7 +1,58 @@
+MuseCue Non-Commercial License (NC-1.0)
+
+Copyright (c) 2026 Turnmuse (MuseCue modifications, UI/UX redesign, brand assets,
+and offline voice-follow features)
+
+================================================================================
+1. PERMITTED PERSONAL & NON-COMMERCIAL USE
+================================================================================
+Permission is hereby granted, free of charge, to any INDIVIDUAL (natural person)
+obtaining a copy of MuseCue ("the Software") and its associated documentation
+files to:
+  (a) Use the Software for personal, educational, or non-commercial purposes;
+  (b) Study, modify, and build the source code for personal, non-commercial
+      learning and development.
+
+================================================================================
+2. PROHIBITED COMMERCIAL USE
+================================================================================
+Without prior written commercial authorization from Turnmuse, ANY commercial use
+of the Software (in whole or in part, in source or binary form) is STRICTLY
+PROHIBITED, including but not limited to:
+  (a) Any use, redistribution, or internal deployment by a company, corporation,
+      enterprise, studio, agency, or commercial organization;
+  (b) Selling, licensing, renting, or offering the Software as a paid product,
+      subscription, SaaS, or ad-monetized application;
+  (c) Bundling, pre-installing, white-labeling, or packaging the Software with
+      any hardware device (such as teleprompter rigs, cameras, tablets, or
+      remotes) or any commercial software/service product;
+  (d) Removing, altering, or obscuring the MuseCue copyright notices, brand
+      attributions, or this License.
+
+For commercial licensing inquiries, please contact Turnmuse via GitHub Issues:
+https://github.com/Turnmuse/MuseCue/issues
+
+================================================================================
+3. DISCLAIMER OF WARRANTY
+================================================================================
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+4. UPSTREAM THIRD-PARTY NOTICE (MIT LICENSE)
+================================================================================
+MuseCue includes portions derived from the open-source project TiefPrompt
+(https://github.com/Tiefseetauchner/tiefprompt), which is licensed under the
+MIT License:
+
 MIT License
 
 Copyright (c) 2026 Lena Tauchner
-Copyright (c) 2026 Turnmuse (Modifications and additions)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

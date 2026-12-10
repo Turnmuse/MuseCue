@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/100%25%20%E7%BA%AF%E7%A6%BB%E7%BA%BF-%E9%9B%B6%E9%9A%90%E7%A7%81%E4%B8%8A%E4%BC%A0-10B981?style=for-the-badge" alt="纯离线零上传" />
   <img src="https://img.shields.io/badge/%E6%94%AF%E6%8C%81%E8%AF%AD%E8%A8%80-6%20%E7%A7%8D-0EA5E9?style=for-the-badge" alt="支持 6 种语言" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License" />
+    <img src="https://img.shields.io/badge/License-%E4%BB%85%E9%99%90%E4%B8%AA%E4%BA%BA%E9%9D%9E%E5%95%86%E7%94%A8-EF4444?style=for-the-badge" alt="Non-Commercial License" />
   </a>
 </p>
 
@@ -117,8 +117,10 @@ MuseCue 目前已完整支持 **6 种界面语言**（词条 100% 补全）：
 
 ---
 
-## 致谢与开源协议
+## 致谢与授权协议
 
 本项目基于 MIT 开源项目 [TiefPrompt](https://github.com/Tiefseetauchner/tiefprompt) 二次开发。
 
-遵循 [MIT License](LICENSE) 开源协议发布。
+**MuseCue（妙思提词）** 的新增功能、界面设计与品牌资源采用 **[MuseCue 个人非商用协议（NC-1.0）](LICENSE)** 发布：
+- ✅ **允许**：**个人**免费下载使用、学习研究与个人非商用二次开发；
+- ❌ **严禁**：**任何公司/企业/机构**用于商业用途、收费或广告变现分发，以及**捆绑硬件设备（如提词器硬件）或其他商业产品销售**。如有商业合作需求，请联系开发者获取书面授权。

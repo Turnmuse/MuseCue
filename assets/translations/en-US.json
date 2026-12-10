@@ -1,7 +1,7 @@
 {
   "title": "MuseCue",
   "empty_title": "Unnamed Script",
-  "copyright": "Copyright © 2026 Turnmuse\nBased on TiefPrompt (Copyright © 2026 Lena Tauchner)\n\nLicensed under the MIT License. See the LICENSE file for details.\n",
+  "copyright": "Copyright © 2026 Turnmuse\nBased on TiefPrompt (Copyright © 2026 Lena Tauchner, MIT)\n\nLicensed under the MuseCue Non-Commercial License (NC-1.0). Personal non-commercial use only; commercial use and product bundling are prohibited. See LICENSE for details.\n",
   "Brand": {
     "Slogan": "Truly scrolls exactly as you speak.",
     "Tagline": "Ultra-lightweight model with zero performance impact, perfectly compatible with low-end devices."

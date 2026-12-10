@@ -479,18 +479,37 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
   void syncToSegment(int segmentIndex) => syncToPosition(segmentIndex, 0);
 
   Future<void> stop({bool updateState = true}) async {
-    await _audioSub?.cancel();
+    // Capture & clear all handles synchronously before awaiting so concurrent
+    // stop() calls (e.g. from parent + child dispose) never double-dispose.
+    final audioSub = _audioSub;
+    final eventSub = _eventSub;
+    final recorder = _recorder;
+    final engine = _engine;
     _audioSub = null;
-    await _eventSub?.cancel();
     _eventSub = null;
-    try {
-      await _recorder?.stop();
-    } catch (_) {}
-    await _recorder?.dispose();
     _recorder = null;
-    await _engine?.dispose();
     _engine = null;
     _matcher = null;
+
+    try {
+      await audioSub?.cancel();
+    } catch (_) {}
+    try {
+      await eventSub?.cancel();
+    } catch (_) {}
+    if (recorder != null) {
+      try {
+        await recorder.stop();
+      } catch (_) {}
+      try {
+        await recorder.dispose();
+      } catch (_) {}
+    }
+    if (engine != null) {
+      try {
+        await engine.dispose();
+      } catch (_) {}
+    }
     if (updateState) {
       state = const VoiceFollowSessionState(status: VoiceFollowStatus.idle);
     }

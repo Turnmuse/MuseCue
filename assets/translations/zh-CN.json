@@ -1,7 +1,7 @@
 {
   "title": "MuseCue",
   "empty_title": "未命名稿件",
-  "copyright": "Copyright © 2026 Turnmuse\n基于 TiefPrompt（Copyright © 2026 Lena Tauchner）二次开发\n\n本项目采用 MIT 协议开源，详情请参阅 LICENSE 文件。\n",
+  "copyright": "Copyright © 2026 Turnmuse\n基于 TiefPrompt（Copyright © 2026 Lena Tauchner，MIT）二次开发\n\n本软件采用 MuseCue 个人非商用协议（NC-1.0），仅限个人免费使用与学习开发，严禁任何企业商用或产品捆绑，详情请参阅 LICENSE 文件。\n",
   "Brand": {
     "Slogan": "真正的“讲到哪，滚到哪”",
     "Tagline": "极致轻量模型，性能零负担，低配机也能适配"
