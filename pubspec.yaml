@@ -134,8 +134,6 @@ flutter:
     - assets/images/musecue_logo_transparent_black.png
     - assets/licenses/
     - assets/translations/
-    - assets/changelogs/en-US/
-    - assets/changelogs/de-DE/
     - assets/fonts/
 
   #   - family: Schyler
