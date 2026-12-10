@@ -67,6 +67,19 @@ Most teleprompter apps force speakers to adapt to the screen — constantly figh
 
 ---
 
+## Supported Languages
+
+MuseCue currently supports **6 interface languages** (100% localized):
+
+- **English** (`en-US`)
+- **简体中文 / Simplified Chinese** (`zh-CN`)
+- **Deutsch / German** (`de-DE`)
+- **Русский / Russian** (`ru`)
+- **العربية / Arabic** (`ar`, with RTL support)
+- **Pirate English** (`en@pirate`)
+
+---
+
 ## Download
 
 Currently supporting **Android (`arm64-v8a`)**:
