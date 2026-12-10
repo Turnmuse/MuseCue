@@ -4,15 +4,23 @@ import 'dart:ui';
 class Debouncer {
   final Duration delay;
   Timer? _timer;
+  bool _disposed = false;
   Debouncer({required this.delay});
 
   void run(VoidCallback action) {
+    if (_disposed) return;
     _timer?.cancel();
-    _timer = Timer(delay, action);
+    _timer = Timer(delay, () {
+      if (!_disposed) {
+        action();
+      }
+    });
   }
 
   void dispose() {
+    _disposed = true;
     _timer?.cancel();
+    _timer = null;
   }
 }
 
@@ -25,7 +33,9 @@ class PeriodicRunDebouncer extends Debouncer {
 
   @override
   void run(VoidCallback action) {
+    if (_disposed) return;
     _periodicTimer ??= Timer.periodic(periodicDelay, (_) {
+      if (_disposed) return;
       if (!_actionRanSinceLastPeriodic) {
         action();
       }
@@ -33,6 +43,7 @@ class PeriodicRunDebouncer extends Debouncer {
     });
 
     super.run(() {
+      if (_disposed) return;
       _actionRanSinceLastPeriodic = true;
       action();
     });
@@ -41,6 +52,7 @@ class PeriodicRunDebouncer extends Debouncer {
   @override
   void dispose() {
     _periodicTimer?.cancel();
+    _periodicTimer = null;
     super.dispose();
   }
 }

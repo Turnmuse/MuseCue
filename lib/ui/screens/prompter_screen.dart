@@ -249,10 +249,11 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
       overlays: SystemUiOverlay.values,
     );
     WakelockPlus.disable();
-    _focusNode.dispose();
-    _scrollableTextController.dispose();
+    _scrollableTextController.scrollController.removeListener(_saveOnScroll);
     _scrollableTextControllerSaveDebouncer.dispose();
     _commandProviderStreamSubscription.cancel();
+    _focusNode.dispose();
+    _scrollableTextController.dispose();
 
     super.dispose();
   }
@@ -437,6 +438,9 @@ class _PrompterScreenState extends ConsumerState<PrompterScreen> {
   }
 
   void _saveScrollPosition() {
+    if (!mounted || !_scrollableTextController.scrollController.hasClients) {
+      return;
+    }
     final scriptId = ref.read(scriptProvider).id;
     final scrollOffset = _scrollableTextController.scrollController.offset;
 

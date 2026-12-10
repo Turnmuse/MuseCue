@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tief_weave/markdown.dart';
 import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
+import 'package:musecue/providers/current_chapter_provider.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/ui/widgets/scrollable_text.dart';
 
@@ -55,6 +56,8 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
   double _inertiaPxPerSec = 0.0;
   bool _isUserScrolling = false;
   bool _lastMarkdownEnabled = false;
+  late final VoiceFollowSessionNotifier _voiceFollowNotifier;
+  String? _lastChapterTitle;
 
   static const double _readingLineRatio = 0.34;
   static const double _inertiaWindowSec = 0.42;
@@ -64,37 +67,38 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
   @override
   void initState() {
     super.initState();
+    _voiceFollowNotifier = ref.read(voiceFollowSessionProvider.notifier);
     _lastMarkdownEnabled = ref.read(prompterProvider).config.markdownEnabled;
     _rebuildSegments();
     widget.controller.onExternalJump = _handleExternalJump;
+    _scrollController.addListener(_updateCurrentChapter);
     _glideTicker = createTicker(_onGlideTick)..start();
 
     // If switched into voiceFollow mode while prompter is already playing, start immediately.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && ref.read(prompterProvider).isPlaying) {
+      if (!mounted) return;
+      _updateCurrentChapter();
+      if (ref.read(prompterProvider).isPlaying) {
         final (:segmentIndex, :localCharOffset) =
             _findVisiblePositionAtReadingLine();
-        ref
-            .read(voiceFollowSessionProvider.notifier)
-            .start(
-              segments: _segments,
-              initialSegmentIndex: segmentIndex,
-              initialLocalCharOffset: localCharOffset,
-            );
+        _voiceFollowNotifier.start(
+          segments: _segments,
+          initialSegmentIndex: segmentIndex,
+          initialLocalCharOffset: localCharOffset,
+        );
       }
     });
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_updateCurrentChapter);
     if (widget.controller.onExternalJump == _handleExternalJump) {
       widget.controller.onExternalJump = null;
     }
     _glideTicker?.dispose();
     _glideTicker = null;
-    unawaited(
-      ref.read(voiceFollowSessionProvider.notifier).stop(updateState: false),
-    );
+    unawaited(_voiceFollowNotifier.stop(updateState: false));
     super.dispose();
   }
 
@@ -102,6 +106,10 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
   void didUpdateWidget(covariant VoiceFollowScriptView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.scrollController.removeListener(
+        _updateCurrentChapter,
+      );
+      widget.controller.scrollController.addListener(_updateCurrentChapter);
       if (oldWidget.controller.onExternalJump == _handleExternalJump) {
         oldWidget.controller.onExternalJump = null;
       }
@@ -322,12 +330,57 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
     }
   }
 
+  void _updateCurrentChapter() {
+    if (!mounted) return;
+    final (:markdownEnabled, :showCurrentChapter) = ref.read(
+      prompterProvider.select(
+        (s) => (
+          markdownEnabled: s.config.markdownEnabled,
+          showCurrentChapter: s.config.showCurrentChapter,
+        ),
+      ),
+    );
+
+    if (!markdownEnabled || !showCurrentChapter) {
+      if (_lastChapterTitle != null) {
+        _lastChapterTitle = null;
+        ref.read(currentChapterProvider.notifier).clearChapter();
+      }
+      return;
+    }
+
+    final (:segmentIndex, localCharOffset: _) =
+        _findVisiblePositionAtReadingLine();
+    String? latestHeading;
+    int? latestHeadingIdx;
+    for (var i = segmentIndex; i >= 0; i--) {
+      if (i < _segments.length && _segments[i].headingLevel > 0) {
+        latestHeading = _segments[i].displayText;
+        latestHeadingIdx = i;
+        break;
+      }
+    }
+
+    if (latestHeading == _lastChapterTitle) return;
+    _lastChapterTitle = latestHeading;
+    if (latestHeading != null && latestHeadingIdx != null) {
+      final offset = _computeTargetOffset(latestHeadingIdx, 0) ?? 0.0;
+      ref.read(currentChapterProvider.notifier).setChapter(
+        latestHeading,
+        offset,
+      );
+    } else {
+      ref.read(currentChapterProvider.notifier).clearChapter();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final (
       :mirroredX,
       :mirroredY,
       :markdownEnabled,
+      :showCurrentChapter,
       :alignment,
       :textDirectionMode,
     ) = ref.watch(
@@ -336,6 +389,7 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
           mirroredX: p.config.mirroredX,
           mirroredY: p.config.mirroredY,
           markdownEnabled: p.config.markdownEnabled,
+          showCurrentChapter: p.config.showCurrentChapter,
           alignment: p.config.alignment,
           textDirectionMode: p.config.textDirectionMode,
         ),
@@ -346,6 +400,18 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       _lastMarkdownEnabled = markdownEnabled;
       _rebuildSegments();
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!markdownEnabled || !showCurrentChapter) {
+        if (_lastChapterTitle != null) {
+          _lastChapterTitle = null;
+          ref.read(currentChapterProvider.notifier).clearChapter();
+        }
+      } else {
+        _updateCurrentChapter();
+      }
+    });
 
     final activeSegmentIndex = ref.watch(
       voiceFollowSessionProvider.select((s) => s.activeSegmentIndex),
