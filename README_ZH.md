@@ -1,15 +1,16 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/musecue_logo_dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/musecue_logo_light.svg" />
-    <img src="docs/images/musecue_logo_dark.png" alt="MuseCue Logo" width="240" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner_dark.jpg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner_light.jpg" />
+    <img src="docs/images/banner_dark.jpg" alt="妙思提词 MuseCue — 真正的“讲到哪，滚到哪”" width="100%" />
   </picture>
 </p>
 
 <h1 align="center">妙思提词 · MuseCue</h1>
 
 <p align="center">
-  <strong>自然口播，字随声动——纯离线、零干扰的现代提词器。</strong>
+  <strong>真正的“讲到哪，滚到哪”</strong><br/>
+  <sub>极致轻量模型，性能零负担，低配机也能适配</sub>
 </p>
 
 <p align="center">

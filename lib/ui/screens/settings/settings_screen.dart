@@ -190,17 +190,35 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => showAboutDialog(
                   context: context,
                   applicationName: context.tr("title"),
+                  applicationIcon: Image.asset(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'assets/images/musecue_logo_transparent_white.png'
+                        : 'assets/images/musecue_logo_transparent_black.png',
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.contain,
+                  ),
                   applicationLegalese:
                       "${context.tr("copyright")}\n${context.tr("credits")}",
                   applicationVersion:
                       "${packageInfo.data?.version} (Build ${packageInfo.data?.buildNumber})",
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 8,
                         children: [
+                          Text(
+                            context.tr("Brand.Slogan"),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            context.tr("Brand.Tagline"),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const Divider(height: 20),
                           Text(context.tr("AboutDialog.Text_PrivacyText")),
                           ElevatedButton(
                             onPressed: () =>

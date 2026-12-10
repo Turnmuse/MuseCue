@@ -1,15 +1,16 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/musecue_logo_dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/musecue_logo_light.svg" />
-    <img src="docs/images/musecue_logo_dark.png" alt="MuseCue Logo" width="240" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner_dark.jpg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner_light.jpg" />
+    <img src="docs/images/banner_dark.jpg" alt="MuseCue — Truly scrolls exactly as you speak." width="100%" />
   </picture>
 </p>
 
 <h1 align="center">MuseCue</h1>
 
 <p align="center">
-  <strong>Speak naturally. Your script follows effortlessly — completely offline.</strong>
+  <strong>Truly scrolls exactly as you speak.</strong><br/>
+  <sub>Ultra-lightweight model with zero performance impact, perfectly compatible with low-end devices.</sub>
 </p>
 
 <p align="center">
