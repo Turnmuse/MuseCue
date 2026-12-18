@@ -9,6 +9,8 @@ import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/utilities.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
+import 'package:musecue/features/web_remote/providers/web_remote_provider.dart';
+import 'package:musecue/features/web_remote/ui/web_remote_screen.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/settings_provider.dart';
 import 'package:musecue/ui/theme/musecue_design.dart';
@@ -27,6 +29,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final featureKind = ref.watch(featuresProvider).featureKind;
     final selectedModelName = ref.watch(modelManagerProvider).selectedModel?.name;
+    final webRemote = ref.watch(webRemoteProvider);
 
     final supportsDynamicColors =
         Platform.isAndroid ||
@@ -203,6 +206,38 @@ class SettingsScreen extends ConsumerWidget {
             MuseCueCard(
               child: Column(
                 children: [
+                  ListTile(
+                    key: const Key("SettingsScreen.WebRemote"),
+                    leading: MuseCueIconBadge(
+                      icon: Icons.devices_rounded,
+                      color: webRemote.isRunning
+                          ? MuseCueColors.success
+                          : MuseCueColors.accentSky,
+                    ),
+                    title: const Text(
+                      "局域网网页遥控",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      webRemote.isRunning
+                          ? "${webRemote.primaryUrl ?? ''} · ${webRemote.connectedClients} 台已连接"
+                          : "任意电脑浏览器键盘控制与传稿",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: Colors.white.withAlpha(110),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const WebRemoteScreen(),
+                      ),
+                    ),
+                  ),
+                  const MuseCueCardDivider(),
                   LinkAppSetting(
                     key: const Key("SettingsScreen.KeybindingsSettings"),
                     displayText: context.tr(

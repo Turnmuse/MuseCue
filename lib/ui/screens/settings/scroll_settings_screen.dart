@@ -7,6 +7,8 @@ import 'package:musecue/features/voice_follow/models/scroll_mode.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
 import 'package:musecue/features/voice_follow/ui/voice_command_settings_screen.dart';
+import 'package:musecue/features/web_remote/providers/web_remote_provider.dart';
+import 'package:musecue/features/web_remote/ui/web_remote_screen.dart';
 import 'package:musecue/providers/settings_provider.dart';
 import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/app_settings.dart';
@@ -84,6 +86,7 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
             final modelManagerState = ref.watch(modelManagerProvider);
             final activeModel = modelManagerState.selectedModel;
             final voiceCmdConfig = ref.watch(voiceCommandConfigProvider);
+            final webRemote = ref.watch(webRemoteProvider);
             final appLang = context.locale.languageCode;
             if (voiceCmdConfig.languageCode != appLang) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -318,6 +321,45 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                             : null,
                       ),
                     ],
+                  ),
+                ),
+
+                // Group 3: LAN Web Remote quick access
+                const MuseCueSectionHeader('电脑遥控'),
+                MuseCueCard(
+                  borderColor: webRemote.isRunning
+                      ? MuseCueColors.success.withAlpha(90)
+                      : MuseCueColors.borderSubtle,
+                  child: ListTile(
+                    leading: MuseCueIconBadge(
+                      icon: Icons.devices_rounded,
+                      color: webRemote.isRunning
+                          ? MuseCueColors.success
+                          : MuseCueColors.accentSky,
+                    ),
+                    title: const Text(
+                      '局域网网页遥控',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      webRemote.isRunning
+                          ? '${webRemote.primaryUrl ?? ''} · ${webRemote.connectedClients} 台已连接'
+                          : '开启后用任意电脑键盘操控提词器',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Switch(
+                      value: webRemote.isRunning,
+                      onChanged: webRemote.isBusy
+                          ? null
+                          : (_) => ref.read(webRemoteProvider.notifier).toggle(),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const WebRemoteScreen(),
+                      ),
+                    ),
                   ),
                 ),
               ],
