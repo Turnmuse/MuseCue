@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musecue/features/web_remote/server/web_remote_server.dart';
@@ -30,18 +31,24 @@ void main() {
       'scriptText': 'Hello MuseCue',
     };
 
+    server.logoPngBytes = Uint8List.fromList([137, 80, 78, 71]);
     final info = await server.start(preferredPort: 18765);
     expect(server.isRunning, isTrue);
     expect(info.port, greaterThan(0));
 
-    // 1. Fetch HTML control panel over HTTP
+    // 1. Fetch HTML control panel & /logo.png over HTTP
     final httpClient = HttpClient();
     try {
       final req = await httpClient.get('127.0.0.1', info.port, '/');
       final res = await req.close();
       expect(res.statusCode, HttpStatus.ok);
       final body = await utf8.decoder.bind(res).join();
-      expect(body, contains('MuseCue 电脑遥控器'));
+      expect(body, contains('MuseCue 局域网网页遥控'));
+
+      final logoReq = await httpClient.get('127.0.0.1', info.port, '/logo.png');
+      final logoRes = await logoReq.close();
+      expect(logoRes.statusCode, HttpStatus.ok);
+      await logoRes.drain<void>();
     } finally {
       httpClient.close(force: true);
     }

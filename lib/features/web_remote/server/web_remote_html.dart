@@ -1,12 +1,15 @@
 /// Self-contained, zero-CDN dark-luminous web remote control UI served by
-/// [WebRemoteServer] over LAN so any PC (macOS / Windows / Linux) can control
-/// MuseCue directly with its keyboard or push scripts from a browser.
+/// [WebRemoteServer] over LAN:
+/// - Desktop (> 640px): Full keyboard remote + clickable controls + PC script editor.
+/// - Mobile (<= 640px): Streamlined one-hand touch remote (Play/Pause + large
+///   hold-to-scroll Up/Down pads + Speed & Jump-to-Top).
 const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MuseCue · 局域网电脑遥控器</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" type="image/png" href="/logo.png" />
+<title>MuseCue · 局域网网页遥控</title>
 <style>
   :root {
     --bg: #090b10;
@@ -21,7 +24,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
     --amber: #f59e0b;
     --red: #ef4444;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     background: radial-gradient(circle at 85% 0%, rgba(99,102,241,0.18), transparent 45%),
@@ -31,16 +34,14 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
     min-height: 100vh;
     padding: 24px 18px 40px;
   }
-  .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
-  .logo-dot {
-    width: 38px; height: 38px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--indigo), var(--sky));
-    display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
-    box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+  .brand-logo {
+    width: 44px; height: 44px; object-fit: contain; display: block;
+    filter: drop-shadow(0 4px 12px rgba(99,102,241,0.35));
   }
   .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
   .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
@@ -54,7 +55,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
   .pill.err .dot { background: var(--red); }
 
   .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
-  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  .mobile-remote { display: none; }
 
   .card {
     background: var(--card);
@@ -81,7 +82,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
     font-size: 14px; font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-    user-select: none; white-space: nowrap;
+    user-select: none; white-space: nowrap; touch-action: manipulation;
   }
   .btn:hover { background: #1e253b; border-color: rgba(255,255,255,0.18); }
   .btn:active, .btn.flash { transform: scale(0.97); border-color: var(--indigo); background: rgba(99,102,241,0.28); }
@@ -99,9 +100,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 
-  .stat-bar {
-    display: flex; gap: 10px; flex-wrap: wrap;
-  }
+  .stat-bar { display: flex; gap: 10px; flex-wrap: wrap; }
   .stat {
     flex: 1; min-width: 105px; background: var(--card-2);
     border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
@@ -129,33 +128,64 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
     transition: border-color 0.15s ease;
   }
   input[type="text"]:focus, textarea:focus { border-color: var(--indigo); }
-  textarea { min-height: 220px; resize: vertical; line-height: 1.6; }
+  textarea { min-height: 245px; resize: vertical; line-height: 1.6; }
 
   .toast {
     position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
     background: rgba(18,22,34,0.95); border: 1px solid rgba(99,102,241,0.55);
     color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
     opacity: 0; pointer-events: none; transition: all 0.2s ease;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.5); z-index: 99;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Mobile-focused streamlined scroll remote (<= 640px) */
+  @media (max-width: 640px) {
+    body { padding: 14px 14px 24px; }
+    .brand-logo { width: 36px; height: 36px; }
+    .brand h1 { font-size: 16.5px; }
+    .brand p { display: none; }
+    .pill { padding: 5px 11px; font-size: 12px; }
+    .grid { display: none; }
+    .mobile-remote {
+      display: flex; flex-direction: column; gap: 14px;
+      min-height: calc(100vh - 96px);
+    }
+    .m-play {
+      padding: 20px; font-size: 18px; border-radius: 18px; width: 100%;
+    }
+    .m-scroll-stack {
+      flex: 1; display: grid; grid-template-rows: 1fr 1fr; gap: 14px; min-height: 290px;
+    }
+    .m-pad {
+      border-radius: 22px; font-size: 20px; font-weight: 700;
+      flex-direction: column; gap: 6px; padding: 24px;
+      background: linear-gradient(180deg, #171c2e, #121622);
+      border: 1px solid rgba(255,255,255,0.11);
+    }
+    .m-pad small { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .m-bar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+    }
+    .m-bar .btn { padding: 14px 10px; font-size: 13.5px; border-radius: 14px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <div class="logo-dot">M</div>
+      <img class="brand-logo" src="/logo.png" alt="MuseCue Logo" />
       <div>
-        <h1>MuseCue 电脑遥控器</h1>
-        <p>局域网免安装直连 · 任意电脑键盘实时控制手机提词器</p>
+        <h1>MuseCue 局域网网页遥控</h1>
+        <p>免安装直连 · 电脑键盘实时控制与传稿 · 手机端自动切换极简遥控</p>
       </div>
     </div>
     <div id="statusPill" class="pill"><span class="dot"></span><span id="statusText">正在连接...</span></div>
   </div>
 
+  <!-- Desktop / Tablet Full Dual-Pane View -->
   <div class="grid">
-    <!-- Left: Remote Control -->
     <div class="card">
       <div class="card-title">
         <span>键盘 & 快捷遥控</span>
@@ -171,13 +201,13 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
       <button id="btnPlay" class="btn btn-primary btn-play" data-act="playPause">▶ 播放 / 暂停（空格）</button>
 
       <div class="row-2">
-        <button class="btn" data-act="scrollUp">⬆ 上滚一段（↑）</button>
-        <button class="btn" data-act="scrollDown">⬇ 下滚一段（↓）</button>
+        <button class="btn" data-act="scrollUp" data-hold="1">⬆ 上滚一段（↑）</button>
+        <button class="btn" data-act="scrollDown" data-hold="1">⬇ 下滚一段（↓）</button>
       </div>
 
       <div class="row-2">
-        <button class="btn" data-act="scrollUpSmall">↑ 微调上滚（W）</button>
-        <button class="btn" data-act="scrollDownSmall">↓ 微调下滚（S）</button>
+        <button class="btn" data-act="scrollUpSmall" data-hold="1">↑ 微调上滚（W）</button>
+        <button class="btn" data-act="scrollDownSmall" data-hold="1">↓ 微调下滚（S）</button>
       </div>
 
       <div class="row-2">
@@ -207,11 +237,10 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- Right: PC Script Sync -->
     <div class="card">
       <div class="card-title">
         <span>电脑写稿 · 一键同步到手机</span>
-        <span style="font-size:12px;color:var(--muted)">编辑时自动暂停键盘快捷键</span>
+        <span style="font-size:12px;color:var(--muted)">编辑时自动暂停快捷键</span>
       </div>
 
       <div>
@@ -228,6 +257,28 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
         <button id="btnSyncCurrent" class="btn btn-primary">⚡ 更新当前稿件</button>
         <button id="btnSyncNew" class="btn">＋ 新建并同步到手机</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Mobile Streamlined One-Hand Remote View (<= 640px) -->
+  <div class="mobile-remote">
+    <button id="btnPlayMobile" class="btn btn-primary m-play" data-act="playPause">▶ 开始提词</button>
+
+    <div class="m-scroll-stack">
+      <button class="btn m-pad" data-act="scrollUp" data-hold="1">
+        <span>⬆ 向上滚动</span>
+        <small>轻点回滚 · 长按连续上滚</small>
+      </button>
+      <button class="btn m-pad" data-act="scrollDown" data-hold="1">
+        <span>⬇ 向下滚动</span>
+        <small>轻点下滚 · 长按连续下滚</small>
+      </button>
+    </div>
+
+    <div class="m-bar">
+      <button class="btn" data-act="speedDown">速度 −</button>
+      <button class="btn" data-act="jumpStart">⏮ 回顶</button>
+      <button class="btn" data-act="speedUp">速度 +</button>
     </div>
   </div>
 </div>
@@ -248,6 +299,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
   const speedStat = document.getElementById('speedStat');
   const fontStat = document.getElementById('fontStat');
   const btnPlay = document.getElementById('btnPlay');
+  const btnPlayMobile = document.getElementById('btnPlayMobile');
   const kbdMode = document.getElementById('kbdMode');
   const titleInput = document.getElementById('scriptTitle');
   const textInput = document.getElementById('scriptText');
@@ -262,11 +314,14 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
 
   function setEditing(editing) {
     userEditing = editing;
-    kbdMode.textContent = editing ? '✎ 输入模式（按 Esc 恢复遥控）' : '⌨ 键盘监听中';
-    kbdMode.classList.toggle('paused', editing);
+    if (kbdMode) {
+      kbdMode.textContent = editing ? '✎ 输入模式（按 Esc 恢复遥控）' : '⌨ 键盘监听中';
+      kbdMode.classList.toggle('paused', editing);
+    }
   }
 
   [titleInput, textInput].forEach(el => {
+    if (!el) return;
     el.addEventListener('focus', () => setEditing(true));
     el.addEventListener('blur', () => setEditing(false));
   });
@@ -282,18 +337,12 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
     ws = new WebSocket(`${proto}://${location.host}/ws`);
     setStatus('', '正在连接...');
 
-    ws.onopen = () => {
-      setStatus('ok', '已连接手机');
-    };
-
+    ws.onopen = () => setStatus('ok', '已连接手机');
     ws.onclose = () => {
-      setStatus('err', '连接断开，正在重连...');
+      setStatus('err', '重连中...');
       reconnectTimer = setTimeout(connect, 1800);
     };
-
-    ws.onerror = () => {
-      try { ws.close(); } catch (_) {}
-    };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
 
     ws.onmessage = (ev) => {
       try {
@@ -303,6 +352,8 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
           playStat.textContent = playing ? '提词中' : '已暂停';
           btnPlay.textContent = playing ? '⏸ 暂停提词（空格）' : '▶ 开始提词（空格）';
           btnPlay.classList.toggle('playing', playing);
+          btnPlayMobile.textContent = playing ? '⏸ 暂停提词' : '▶ 开始提词';
+          btnPlayMobile.classList.toggle('playing', playing);
           if (typeof msg.scrollSpeed === 'number') {
             speedStat.textContent = msg.scrollSpeed.toFixed(1) + 'x';
           }
@@ -327,18 +378,39 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
       return;
     }
     ws.send(JSON.stringify({ type: 'cmd', action }));
-    const btn = document.querySelector(`[data-act="${action}"]`);
-    if (btn) {
+    document.querySelectorAll(`[data-act="${action}"]`).forEach(btn => {
       btn.classList.add('flash');
-      setTimeout(() => btn.classList.remove('flash'), 140);
-    }
+      setTimeout(() => btn.classList.remove('flash'), 120);
+    });
     if (label) showToast(label);
   }
 
+  // Click + press-and-hold continuous scroll for data-hold="1" buttons
   document.querySelectorAll('[data-act]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sendCommand(btn.getAttribute('data-act'));
-    });
+    const act = btn.getAttribute('data-act');
+    if (btn.getAttribute('data-hold') === '1') {
+      let holdTimeout = null;
+      let holdInterval = null;
+      const startHold = (e) => {
+        e.preventDefault();
+        sendCommand(act);
+        holdTimeout = setTimeout(() => {
+          holdInterval = setInterval(() => sendCommand(act), 140);
+        }, 280);
+      };
+      const stopHold = () => {
+        clearTimeout(holdTimeout);
+        clearInterval(holdInterval);
+        holdTimeout = null;
+        holdInterval = null;
+      };
+      btn.addEventListener('pointerdown', startHold);
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+    } else {
+      btn.addEventListener('click', () => sendCommand(act));
+    }
   });
 
   document.getElementById('btnSyncCurrent').addEventListener('click', () => {

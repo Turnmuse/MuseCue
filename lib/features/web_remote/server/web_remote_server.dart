@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:musecue/features/web_remote/server/web_remote_html.dart';
 
@@ -20,6 +21,7 @@ class WebRemoteServer {
   HttpServer? _server;
   final Set<WebSocket> _clients = {};
   int? _port;
+  Uint8List? logoPngBytes;
 
   WebRemoteCommandCallback? onCommand;
   WebRemoteScriptSyncCallback? onSyncScript;
@@ -74,6 +76,16 @@ class WebRemoteServer {
           ..headers.contentType = ContentType('text', 'html', charset: 'utf-8')
           ..headers.set('Cache-Control', 'no-store')
           ..write(kMuseCueWebRemoteHtml);
+        await request.response.close();
+        return;
+      }
+
+      if (path == '/logo.png' && logoPngBytes != null) {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType('image', 'png')
+          ..headers.set('Cache-Control', 'public, max-age=3600')
+          ..add(logoPngBytes!);
         await request.response.close();
         return;
       }

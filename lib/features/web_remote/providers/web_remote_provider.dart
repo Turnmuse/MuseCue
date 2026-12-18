@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:musecue/features/web_remote/server/web_remote_server.dart';
 import 'package:musecue/models/keybinding.dart';
@@ -184,6 +185,14 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
     if (state.isBusy || state.isRunning) return;
     state = state.copyWith(isBusy: true, clearError: true);
     try {
+      if (_server.logoPngBytes == null) {
+        try {
+          final data = await rootBundle.load(
+            'assets/images/musecue_logo_transparent_white.png',
+          );
+          _server.logoPngBytes = data.buffer.asUint8List();
+        } catch (_) {}
+      }
       final res = await _server.start();
       state = state.copyWith(
         isRunning: true,
