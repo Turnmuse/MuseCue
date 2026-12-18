@@ -14,6 +14,7 @@ typedef WebRemoteScriptSyncCallback =
     });
 typedef WebRemoteStateBuilder = Map<String, dynamic> Function();
 typedef WebRemoteClientsChangedCallback = void Function(int count);
+typedef WebRemoteClosedCallback = void Function(String? reason);
 
 /// Lightweight, zero-dependency LAN HTTP + WebSocket server for remote
 /// keyboard control and script pushing from any desktop/mobile browser.
@@ -22,11 +23,13 @@ class WebRemoteServer {
   final Set<WebSocket> _clients = {};
   int? _port;
   Uint8List? logoPngBytes;
+  bool _stoppingIntentionally = false;
 
   WebRemoteCommandCallback? onCommand;
   WebRemoteScriptSyncCallback? onSyncScript;
   WebRemoteStateBuilder? stateBuilder;
   WebRemoteClientsChangedCallback? onClientsChanged;
+  WebRemoteClosedCallback? onUnexpectedClose;
 
   bool get isRunning => _server != null;
   int? get port => _port;
@@ -40,18 +43,37 @@ class WebRemoteServer {
     HttpServer? bound;
     for (var p = preferredPort; p < preferredPort + 10; p++) {
       try {
-        bound = await HttpServer.bind(InternetAddress.anyIPv4, p);
+        bound = await HttpServer.bind(
+          InternetAddress.anyIPv4,
+          p,
+          shared: true,
+        );
         break;
       } on SocketException {
         continue;
       }
     }
-    final server = bound ?? await HttpServer.bind(InternetAddress.anyIPv4, 0);
+    final server =
+        bound ??
+        await HttpServer.bind(InternetAddress.anyIPv4, 0, shared: true);
     final serverPort = server.port;
 
+    _stoppingIntentionally = false;
     _server = server;
     _port = serverPort;
-    server.listen(_handleRequest, onError: (_) {});
+    server.listen(
+      _handleRequest,
+      onError: (Object err) {
+        if (!_stoppingIntentionally) {
+          unawaited(_handleUnexpectedFailure(err.toString()));
+        }
+      },
+      onDone: () {
+        if (!_stoppingIntentionally && _server == server) {
+          unawaited(_handleUnexpectedFailure(null));
+        }
+      },
+    );
 
     final ips = await _discoverLanIps();
     final urls = ips.isEmpty
@@ -100,6 +122,8 @@ class WebRemoteServer {
   }
 
   void _registerClient(WebSocket socket) {
+    // Heartbeat cleans up half-open / sleeping PC sockets automatically.
+    socket.pingInterval = const Duration(seconds: 15);
     _clients.add(socket);
     onClientsChanged?.call(_clients.length);
 
@@ -169,13 +193,20 @@ class WebRemoteServer {
     } catch (_) {}
   }
 
+  Future<void> _handleUnexpectedFailure(String? reason) async {
+    await stop();
+    onUnexpectedClose?.call(reason);
+  }
+
   Future<void> stop() async {
-    for (final client in List<WebSocket>.from(_clients)) {
+    _stoppingIntentionally = true;
+    final clientsSnapshot = List<WebSocket>.from(_clients);
+    _clients.clear();
+    for (final client in clientsSnapshot) {
       try {
         await client.close();
       } catch (_) {}
     }
-    _clients.clear();
     onClientsChanged?.call(0);
 
     final srv = _server;

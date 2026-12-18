@@ -94,5 +94,11 @@ void main() {
     await server.stop();
     expect(server.isRunning, isFalse);
     expect(server.clientCount, 0);
+
+    // 3. Immediately restart on the exact same port (verifies shared/reuse + clean teardown)
+    final restarted = await server.start(preferredPort: info.port);
+    expect(restarted.port, info.port);
+    await server.stop();
+    expect(server.isRunning, isFalse);
   });
 }

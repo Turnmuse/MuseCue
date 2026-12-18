@@ -84,6 +84,12 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
     _server.onClientsChanged = (count) {
       state = state.copyWith(connectedClients: count);
     };
+    _server.onUnexpectedClose = (reason) {
+      state = WebRemoteState(
+        isRunning: false,
+        errorMessage: reason != null ? '局域网服务意外中断，可重新开启（$reason）' : null,
+      );
+    };
 
     // Push live prompter state changes to connected PC browsers.
     ref.listen(
