@@ -435,6 +435,20 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       _rebuildSegments();
     }
 
+    final appLang = context.locale.languageCode;
+    final cmdLang = ref.watch(
+      voiceCommandConfigProvider.select((c) => c.languageCode),
+    );
+    if (cmdLang != appLang) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref
+              .read(voiceCommandConfigProvider.notifier)
+              .setLanguageCode(appLang);
+        }
+      });
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (!markdownEnabled || !showCurrentChapter) {

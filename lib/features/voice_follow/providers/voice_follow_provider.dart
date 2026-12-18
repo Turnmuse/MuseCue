@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
@@ -17,33 +18,35 @@ import 'package:musecue/providers/settings_provider.dart';
 
 const _kScrollModePrefKey = 'prompter_scroll_mode';
 const _kVoiceCmdEnabledKey = 'voice_cmd_enabled';
-const _kVoiceCmdUpKey = 'voice_cmd_up_keywords';
-const _kVoiceCmdDownKey = 'voice_cmd_down_keywords';
+const _kVoiceCmdCustomUpKey = 'voice_cmd_custom_up_keywords';
+const _kVoiceCmdCustomDownKey = 'voice_cmd_custom_down_keywords';
+const _kVoiceCmdHiddenDefaultsKey = 'voice_cmd_hidden_defaults';
 
-/// Persisted voice-scroll command configuration (enabled flag + custom
-/// pinyin-matched up/down keywords, with locked built-in '上上' and '下下').
+/// Persisted voice-scroll command configuration:
+/// - Built-in defaults automatically adapt to the active app language, each
+///   with a locked core up/down keyword that cannot be deleted.
+/// - Custom user keywords are language-independent and always kept & active.
 class VoiceCommandConfigNotifier extends Notifier<VoiceCommandConfig> {
   @override
   VoiceCommandConfig build() {
     _loadInitial();
-    return const VoiceCommandConfig();
+    return VoiceCommandConfig(
+      languageCode: PlatformDispatcher.instance.locale.languageCode,
+    );
   }
 
   Future<void> _loadInitial() async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_kVoiceCmdEnabledKey) ?? true;
-    final rawUp = prefs.getStringList(_kVoiceCmdUpKey);
-    final rawDown = prefs.getStringList(_kVoiceCmdDownKey);
-    state = VoiceCommandConfig(
+    final customUp = prefs.getStringList(_kVoiceCmdCustomUpKey) ?? const [];
+    final customDown = prefs.getStringList(_kVoiceCmdCustomDownKey) ?? const [];
+    final hidden =
+        prefs.getStringList(_kVoiceCmdHiddenDefaultsKey) ?? const [];
+    state = state.copyWith(
       enabled: enabled,
-      upKeywords: VoiceCommandConfig.ensureRequired(
-        rawUp ?? VoiceCommandConfig.defaultUpKeywords,
-        VoiceCommandConfig.lockedUpKeyword,
-      ),
-      downKeywords: VoiceCommandConfig.ensureRequired(
-        rawDown ?? VoiceCommandConfig.defaultDownKeywords,
-        VoiceCommandConfig.lockedDownKeyword,
-      ),
+      customUpKeywords: customUp,
+      customDownKeywords: customDown,
+      hiddenOptionalDefaults: hidden,
     );
   }
 
@@ -51,8 +54,18 @@ class VoiceCommandConfigNotifier extends Notifier<VoiceCommandConfig> {
     state = next;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kVoiceCmdEnabledKey, next.enabled);
-    await prefs.setStringList(_kVoiceCmdUpKey, next.upKeywords);
-    await prefs.setStringList(_kVoiceCmdDownKey, next.downKeywords);
+    await prefs.setStringList(_kVoiceCmdCustomUpKey, next.customUpKeywords);
+    await prefs.setStringList(_kVoiceCmdCustomDownKey, next.customDownKeywords);
+    await prefs.setStringList(
+      _kVoiceCmdHiddenDefaultsKey,
+      next.hiddenOptionalDefaults,
+    );
+  }
+
+  void setLanguageCode(String languageCode) {
+    final norm = languageCode.toLowerCase().split(RegExp(r'[-_@]')).first;
+    if (norm.isEmpty || norm == state.languageCode) return;
+    state = state.copyWith(languageCode: norm);
   }
 
   Future<void> setEnabled(bool enabled) async {
@@ -62,43 +75,124 @@ class VoiceCommandConfigNotifier extends Notifier<VoiceCommandConfig> {
   Future<void> addUpKeyword(String raw) async {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return;
-    final updated = VoiceCommandConfig.ensureRequired(
-      [...state.upKeywords, trimmed],
-      VoiceCommandConfig.lockedUpKeyword,
+    // If re-adding a previously hidden optional default, unhide it.
+    final hiddenKey = VoiceCommandConfig.hiddenKeyFor(
+      state.languageCode,
+      true,
+      trimmed,
     );
-    await _persist(state.copyWith(upKeywords: updated));
+    if (state.hiddenOptionalDefaults.contains(hiddenKey)) {
+      await _persist(
+        state.copyWith(
+          hiddenOptionalDefaults: state.hiddenOptionalDefaults
+              .where((k) => k != hiddenKey)
+              .toList(),
+        ),
+      );
+      return;
+    }
+    if (state.effectiveUpKeywords.any(
+      (k) => k.toLowerCase() == trimmed.toLowerCase(),
+    )) {
+      return;
+    }
+    await _persist(
+      state.copyWith(customUpKeywords: [...state.customUpKeywords, trimmed]),
+    );
   }
 
   Future<void> removeUpKeyword(String keyword) async {
-    if (VoiceCommandConfig.isLockedKeyword(keyword)) return;
-    final updated = VoiceCommandConfig.ensureRequired(
-      state.upKeywords.where((k) => k != keyword).toList(),
-      VoiceCommandConfig.lockedUpKeyword,
+    if (state.isLockedUp(keyword)) return;
+    if (state.isCustomUp(keyword)) {
+      await _persist(
+        state.copyWith(
+          customUpKeywords: state.customUpKeywords
+              .where((k) => k.toLowerCase() != keyword.toLowerCase())
+              .toList(),
+        ),
+      );
+      return;
+    }
+    final hiddenKey = VoiceCommandConfig.hiddenKeyFor(
+      state.languageCode,
+      true,
+      keyword,
     );
-    await _persist(state.copyWith(upKeywords: updated));
+    if (!state.hiddenOptionalDefaults.contains(hiddenKey)) {
+      await _persist(
+        state.copyWith(
+          hiddenOptionalDefaults: [...state.hiddenOptionalDefaults, hiddenKey],
+        ),
+      );
+    }
   }
 
   Future<void> addDownKeyword(String raw) async {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return;
-    final updated = VoiceCommandConfig.ensureRequired(
-      [...state.downKeywords, trimmed],
-      VoiceCommandConfig.lockedDownKeyword,
+    final hiddenKey = VoiceCommandConfig.hiddenKeyFor(
+      state.languageCode,
+      false,
+      trimmed,
     );
-    await _persist(state.copyWith(downKeywords: updated));
+    if (state.hiddenOptionalDefaults.contains(hiddenKey)) {
+      await _persist(
+        state.copyWith(
+          hiddenOptionalDefaults: state.hiddenOptionalDefaults
+              .where((k) => k != hiddenKey)
+              .toList(),
+        ),
+      );
+      return;
+    }
+    if (state.effectiveDownKeywords.any(
+      (k) => k.toLowerCase() == trimmed.toLowerCase(),
+    )) {
+      return;
+    }
+    await _persist(
+      state.copyWith(
+        customDownKeywords: [...state.customDownKeywords, trimmed],
+      ),
+    );
   }
 
   Future<void> removeDownKeyword(String keyword) async {
-    if (VoiceCommandConfig.isLockedKeyword(keyword)) return;
-    final updated = VoiceCommandConfig.ensureRequired(
-      state.downKeywords.where((k) => k != keyword).toList(),
-      VoiceCommandConfig.lockedDownKeyword,
+    if (state.isLockedDown(keyword)) return;
+    if (state.isCustomDown(keyword)) {
+      await _persist(
+        state.copyWith(
+          customDownKeywords: state.customDownKeywords
+              .where((k) => k.toLowerCase() != keyword.toLowerCase())
+              .toList(),
+        ),
+      );
+      return;
+    }
+    final hiddenKey = VoiceCommandConfig.hiddenKeyFor(
+      state.languageCode,
+      false,
+      keyword,
     );
-    await _persist(state.copyWith(downKeywords: updated));
+    if (!state.hiddenOptionalDefaults.contains(hiddenKey)) {
+      await _persist(
+        state.copyWith(
+          hiddenOptionalDefaults: [...state.hiddenOptionalDefaults, hiddenKey],
+        ),
+      );
+    }
   }
 
   Future<void> resetDefaults() async {
-    await _persist(const VoiceCommandConfig());
+    await _persist(
+      VoiceCommandConfig(
+        enabled: true,
+        languageCode: state.languageCode,
+        customUpKeywords: const [],
+        customDownKeywords: const [],
+        hiddenOptionalDefaults: const [],
+      ),
+    );
   }
 }
 

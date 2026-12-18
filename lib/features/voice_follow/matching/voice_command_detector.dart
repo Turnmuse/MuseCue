@@ -2,8 +2,10 @@ import 'package:lpinyin/lpinyin.dart';
 
 enum VoiceScrollCommand {
   none,
+
   /// Scroll backward toward earlier lines (看前面 / 重念).
   scrollUp,
+
   /// Scroll forward toward later lines (看后面 / 跳过).
   scrollDown,
 }
@@ -18,71 +20,152 @@ class VoiceCommandMatch {
   });
 }
 
+class LocaleCommandDefaults {
+  final String lockedUp;
+  final List<String> optionalUp;
+  final String lockedDown;
+  final List<String> optionalDown;
+
+  const LocaleCommandDefaults({
+    required this.lockedUp,
+    required this.optionalUp,
+    required this.lockedDown,
+    required this.optionalDown,
+  });
+}
+
 class VoiceCommandConfig {
-  static const String lockedUpKeyword = '上上';
-  static const String lockedDownKeyword = '下下';
+  static const Map<String, LocaleCommandDefaults> defaultsByLanguage = {
+    'zh': LocaleCommandDefaults(
+      lockedUp: '上上',
+      optionalUp: ['回回'],
+      lockedDown: '下下',
+      optionalDown: ['走走'],
+    ),
+    'en': LocaleCommandDefaults(
+      lockedUp: 'up up',
+      optionalUp: ['back back'],
+      lockedDown: 'down down',
+      optionalDown: ['next next'],
+    ),
+    'de': LocaleCommandDefaults(
+      lockedUp: 'hoch hoch',
+      optionalUp: ['zurück zurück'],
+      lockedDown: 'runter runter',
+      optionalDown: ['weiter weiter'],
+    ),
+    'ru': LocaleCommandDefaults(
+      lockedUp: 'вверх вверх',
+      optionalUp: ['назад назад'],
+      lockedDown: 'вниз вниз',
+      optionalDown: ['дальше дальше'],
+    ),
+    'ar': LocaleCommandDefaults(
+      lockedUp: 'فوق فوق',
+      optionalUp: ['ارجع ارجع'],
+      lockedDown: 'تحت تحت',
+      optionalDown: ['كمل كمل'],
+    ),
+  };
 
-  static const List<String> defaultUpKeywords = [
-    lockedUpKeyword,
-    '回回',
-    'up up',
-    'back back',
-  ];
-
-  static const List<String> defaultDownKeywords = [
-    lockedDownKeyword,
-    '走走',
-    'down down',
-    'next next',
-  ];
+  static LocaleCommandDefaults defaultsForLanguage(String languageCode) {
+    final norm = languageCode.toLowerCase().split(RegExp(r'[-_@]')).first;
+    return defaultsByLanguage[norm] ?? defaultsByLanguage['en']!;
+  }
 
   final bool enabled;
-  final List<String> upKeywords;
-  final List<String> downKeywords;
+
+  /// Active app language code (e.g. 'zh', 'en', 'de', 'ru', 'ar').
+  final String languageCode;
+
+  /// User-defined custom keywords — language-independent, always preserved & active.
+  final List<String> customUpKeywords;
+  final List<String> customDownKeywords;
+
+  /// Optional built-in defaults explicitly removed by the user (per language).
+  final List<String> hiddenOptionalDefaults;
 
   const VoiceCommandConfig({
     this.enabled = true,
-    this.upKeywords = defaultUpKeywords,
-    this.downKeywords = defaultDownKeywords,
+    this.languageCode = 'zh',
+    this.customUpKeywords = const [],
+    this.customDownKeywords = const [],
+    this.hiddenOptionalDefaults = const [],
   });
+
+  LocaleCommandDefaults get currentDefaults =>
+      defaultsForLanguage(languageCode);
+
+  /// Built-in defaults for the current language (excluding user-hidden optionals).
+  List<String> get builtInUpKeywords => [
+    currentDefaults.lockedUp,
+    ...currentDefaults.optionalUp.where(
+      (k) => !hiddenOptionalDefaults.contains(_hiddenKey(languageCode, true, k)),
+    ),
+  ];
+
+  List<String> get builtInDownKeywords => [
+    currentDefaults.lockedDown,
+    ...currentDefaults.optionalDown.where(
+      (k) => !hiddenOptionalDefaults.contains(_hiddenKey(languageCode, false, k)),
+    ),
+  ];
+
+  /// Effective combined keywords = current language built-ins + global custom keywords.
+  List<String> get effectiveUpKeywords =>
+      _dedupe([...builtInUpKeywords, ...customUpKeywords]);
+
+  List<String> get effectiveDownKeywords =>
+      _dedupe([...builtInDownKeywords, ...customDownKeywords]);
+
+  bool isLockedUp(String keyword) =>
+      keyword.trim().toLowerCase() == currentDefaults.lockedUp.toLowerCase();
+
+  bool isLockedDown(String keyword) =>
+      keyword.trim().toLowerCase() == currentDefaults.lockedDown.toLowerCase();
+
+  bool isCustomUp(String keyword) =>
+      customUpKeywords.any((k) => k.toLowerCase() == keyword.toLowerCase());
+
+  bool isCustomDown(String keyword) =>
+      customDownKeywords.any((k) => k.toLowerCase() == keyword.toLowerCase());
+
+  static String hiddenKeyFor(String languageCode, bool isUp, String keyword) =>
+      _hiddenKey(languageCode, isUp, keyword);
+
+  static String _hiddenKey(String languageCode, bool isUp, String keyword) {
+    final norm = languageCode.toLowerCase().split(RegExp(r'[-_@]')).first;
+    return '$norm:${isUp ? 'u' : 'd'}:${keyword.trim().toLowerCase()}';
+  }
+
+  static List<String> _dedupe(List<String> items) {
+    final out = <String>[];
+    final seen = <String>{};
+    for (final raw in items) {
+      final t = raw.trim();
+      if (t.isEmpty) continue;
+      if (seen.add(t.toLowerCase())) {
+        out.add(t);
+      }
+    }
+    return out;
+  }
 
   VoiceCommandConfig copyWith({
     bool? enabled,
-    List<String>? upKeywords,
-    List<String>? downKeywords,
+    String? languageCode,
+    List<String>? customUpKeywords,
+    List<String>? customDownKeywords,
+    List<String>? hiddenOptionalDefaults,
   }) {
     return VoiceCommandConfig(
       enabled: enabled ?? this.enabled,
-      upKeywords: upKeywords ?? this.upKeywords,
-      downKeywords: downKeywords ?? this.downKeywords,
+      languageCode: languageCode ?? this.languageCode,
+      customUpKeywords: customUpKeywords ?? this.customUpKeywords,
+      customDownKeywords: customDownKeywords ?? this.customDownKeywords,
+      hiddenOptionalDefaults:
+          hiddenOptionalDefaults ?? this.hiddenOptionalDefaults,
     );
-  }
-
-  static bool isLockedKeyword(String keyword) {
-    final trimmed = keyword.trim();
-    return trimmed == lockedUpKeyword || trimmed == lockedDownKeyword;
-  }
-
-  static List<String> ensureRequired(
-    List<String> list,
-    String requiredKeyword,
-  ) {
-    final cleaned = <String>[];
-    final seen = <String>{};
-    void addIfValid(String raw) {
-      final t = raw.trim();
-      if (t.isEmpty) return;
-      final lower = t.toLowerCase();
-      if (seen.add(lower)) {
-        cleaned.add(t);
-      }
-    }
-
-    addIfValid(requiredKeyword);
-    for (final item in list) {
-      addIfValid(item);
-    }
-    return cleaned;
   }
 }
 
@@ -99,11 +182,15 @@ class _CompiledCommand {
 }
 
 /// Detects repeated scroll commands in live streaming ASR text using toneless
-/// Chinese pinyin & normalized English word tokens so homophone typos
-/// (e.g. "尚尚" for "上上", "夏夏" for "下下") still trigger reliably.
+/// Chinese pinyin & Unicode normalized word tokens so homophone typos
+/// (e.g. "尚尚" for "上上", "夏夏" for "下下") and multilingual commands
+/// (EN / DE / RU / AR) trigger reliably.
 class VoiceCommandDetector {
   static final RegExp _isCjk = RegExp(r'[\u4e00-\u9fff]');
-  static final RegExp _wordToken = RegExp(r'[\u4e00-\u9fff]|[a-zA-Z0-9]+');
+  static final RegExp _wordToken = RegExp(
+    r'[\u4e00-\u9fff]|[\p{L}\p{N}]+',
+    unicode: true,
+  );
 
   final Duration cooldown;
   List<_CompiledCommand> _compiled = const [];
@@ -123,7 +210,7 @@ class VoiceCommandDetector {
   void updateConfig(VoiceCommandConfig config) {
     _enabled = config.enabled;
     final list = <_CompiledCommand>[];
-    for (final kw in config.upKeywords) {
+    for (final kw in config.effectiveUpKeywords) {
       final tokens = toPhoneticTokens(kw);
       if (tokens.isNotEmpty) {
         list.add(
@@ -135,7 +222,7 @@ class VoiceCommandDetector {
         );
       }
     }
-    for (final kw in config.downKeywords) {
+    for (final kw in config.effectiveDownKeywords) {
       final tokens = toPhoneticTokens(kw);
       if (tokens.isNotEmpty) {
         list.add(
@@ -147,7 +234,6 @@ class VoiceCommandDetector {
         );
       }
     }
-    // Prefer longer commands first if prefixes overlap.
     list.sort(
       (a, b) => b.phoneticTokens.length.compareTo(a.phoneticTokens.length),
     );
@@ -159,8 +245,6 @@ class VoiceCommandDetector {
     _consumedUntilToken = 0;
   }
 
-  /// Inspects the current streaming ASR utterance. Returns a [VoiceCommandMatch]
-  /// when a configured keyword is detected in newly spoken tokens.
   VoiceCommandMatch? detect(
     String recognizedText, {
     bool isEndpoint = false,
@@ -173,7 +257,6 @@ class VoiceCommandDetector {
 
     final tokens = toPhoneticTokens(recognizedText);
     if (tokens.length < _lastUtteranceTokenCount) {
-      // Utterance restarted cleanly.
       _consumedUntilToken = 0;
     }
     _lastUtteranceTokenCount = tokens.length;
@@ -191,7 +274,6 @@ class VoiceCommandDetector {
       final pat = cmd.phoneticTokens;
       if (freshTokens.length < pat.length) continue;
 
-      // Check if freshTokens ends with pat (or contains pat right before tail noise).
       final startIdx = freshTokens.length - pat.length;
       if (_matchesAt(freshTokens, startIdx, pat)) {
         if (currentTime.difference(_lastTriggerTime) >= cooldown) {
@@ -206,9 +288,7 @@ class VoiceCommandDetector {
       }
     }
 
-    // Support rapid continuous repeat like "上上上" after "上上" already triggered:
-    // if the very last token repeats the 2-token identical command (e.g. shang),
-    // trigger again once cooldown elapses!
+    // Continuous repeat support: e.g. "上上上" after "上上" already triggered.
     if (hit == null &&
         _consumedUntilToken > 0 &&
         freshTokens.length == 1 &&
@@ -244,8 +324,7 @@ class VoiceCommandDetector {
     return true;
   }
 
-  /// Converts mixed Chinese/English text into toneless pinyin + lowercase English tokens.
-  /// Example: "尚尚" -> ["shang", "shang"], "Up Up!" -> ["up", "up"].
+  /// Converts CJK characters into toneless pinyin and non-CJK words into lowercase.
   static List<String> toPhoneticTokens(String text) {
     final result = <String>[];
     for (final m in _wordToken.allMatches(text)) {

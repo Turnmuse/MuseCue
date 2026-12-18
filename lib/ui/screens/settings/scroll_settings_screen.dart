@@ -84,6 +84,16 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
             final modelManagerState = ref.watch(modelManagerProvider);
             final activeModel = modelManagerState.selectedModel;
             final voiceCmdConfig = ref.watch(voiceCommandConfigProvider);
+            final appLang = context.locale.languageCode;
+            if (voiceCmdConfig.languageCode != appLang) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  ref
+                      .read(voiceCommandConfigProvider.notifier)
+                      .setLanguageCode(appLang);
+                }
+              });
+            }
 
             final listView = ListView(
               padding: widget.embedded
@@ -157,7 +167,7 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                           ),
                           subtitle: Text(
                             voiceCmdConfig.enabled
-                                ? "已开启 · ${voiceCmdConfig.upKeywords.take(2).join('/')} · ${voiceCmdConfig.downKeywords.take(2).join('/')}"
+                                ? "已开启 · ${voiceCmdConfig.effectiveUpKeywords.take(2).join('/')} · ${voiceCmdConfig.effectiveDownKeywords.take(2).join('/')}"
                                 : "已关闭（点此开启或自定义指令词）",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

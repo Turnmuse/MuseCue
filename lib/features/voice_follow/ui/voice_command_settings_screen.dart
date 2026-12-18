@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musecue/features/voice_follow/matching/voice_command_detector.dart';
@@ -40,14 +41,26 @@ class _VoiceCommandSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final appLang = context.locale.languageCode;
     final config = ref.watch(voiceCommandConfigProvider);
+    if (config.languageCode != appLang) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref
+              .read(voiceCommandConfigProvider.notifier)
+              .setLanguageCode(appLang);
+        }
+      });
+    }
+
+    final lockedUp = config.currentDefaults.lockedUp;
+    final lockedDown = config.currentDefaults.lockedDown;
 
     return MuseCuePageScaffold(
       title: '语音指令上/下滚设置',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // Toggle & explanation card
           MuseCueCard(
             borderColor: config.enabled
                 ? MuseCueColors.accentIndigo.withAlpha(90)
@@ -90,7 +103,7 @@ class _VoiceCommandSettingsScreenState
                       border: Border.all(color: Colors.white.withAlpha(18)),
                     ),
                     child: Text(
-                      '支持无声调拼音与英文词容错识别（例如说“上上”即使误识别成“尚尚”也能准确触发）。“上上”与“下下”为内置保留词不可删除；连续重复说可连续滚动。',
+                      '内置默认词会随当前软件语言自动匹配（当前语言核心保留词：“$lockedUp” / “$lockedDown”不可删除）；你自行添加的自定义词不限语言、全局永久生效。中文支持无声调拼音容错匹配。',
                       style: TextStyle(
                         color: Colors.white.withAlpha(170),
                         fontSize: 12,
@@ -103,14 +116,15 @@ class _VoiceCommandSettingsScreenState
             ),
           ),
 
-          // Scroll Up (back) keywords
           const MuseCueSectionHeader('往回滚指令（看前面 / 重念）'),
           _KeywordEditorCard(
             enabled: config.enabled,
             accentColor: MuseCueColors.accentSky,
             icon: Icons.arrow_upward_rounded,
-            hintText: '输入中文或英文词，如 退退 / rewind',
-            keywords: config.upKeywords,
+            hintText: '添加全局自定义词，如 退退 / back back',
+            keywords: config.effectiveUpKeywords,
+            isLocked: config.isLockedUp,
+            isCustom: config.isCustomUp,
             controller: _upController,
             onAdd: _addUp,
             onRemove: (kw) => ref
@@ -118,14 +132,15 @@ class _VoiceCommandSettingsScreenState
                 .removeUpKeyword(kw),
           ),
 
-          // Scroll Down (forward) keywords
           const MuseCueSectionHeader('往下滚指令（看后面 / 跳过）'),
           _KeywordEditorCard(
             enabled: config.enabled,
             accentColor: MuseCueColors.accentIndigo,
             icon: Icons.arrow_downward_rounded,
-            hintText: '输入中文或英文词，如 跳跳 / skip',
-            keywords: config.downKeywords,
+            hintText: '添加全局自定义词，如 跳跳 / down down',
+            keywords: config.effectiveDownKeywords,
+            isLocked: config.isLockedDown,
+            isCustom: config.isCustomDown,
             controller: _downController,
             onAdd: _addDown,
             onRemove: (kw) => ref
@@ -163,6 +178,8 @@ class _KeywordEditorCard extends StatelessWidget {
   final IconData icon;
   final String hintText;
   final List<String> keywords;
+  final bool Function(String) isLocked;
+  final bool Function(String) isCustom;
   final TextEditingController controller;
   final VoidCallback onAdd;
   final ValueChanged<String> onRemove;
@@ -173,6 +190,8 @@ class _KeywordEditorCard extends StatelessWidget {
     required this.icon,
     required this.hintText,
     required this.keywords,
+    required this.isLocked,
+    required this.isCustom,
     required this.controller,
     required this.onAdd,
     required this.onRemove,
@@ -191,7 +210,8 @@ class _KeywordEditorCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: keywords.map((kw) {
-                final locked = VoiceCommandConfig.isLockedKeyword(kw);
+                final locked = isLocked(kw);
+                final custom = isCustom(kw);
                 final pinyinPreview = VoiceCommandDetector.toPhoneticTokens(
                   kw,
                 ).join(' ');
@@ -203,18 +223,26 @@ class _KeywordEditorCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: locked
                         ? accentColor.withAlpha(38)
-                        : MuseCueColors.cardElevated,
+                        : (custom
+                              ? MuseCueColors.success.withAlpha(28)
+                              : MuseCueColors.cardElevated),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: locked
                           ? accentColor.withAlpha(110)
-                          : Colors.white.withAlpha(24),
+                          : (custom
+                                ? MuseCueColors.success.withAlpha(90)
+                                : Colors.white.withAlpha(24)),
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(icon, size: 13, color: accentColor),
+                      Icon(
+                        icon,
+                        size: 13,
+                        color: custom ? MuseCueColors.success : accentColor,
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         kw,
