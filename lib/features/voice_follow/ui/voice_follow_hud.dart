@@ -26,12 +26,20 @@ class VoiceFollowHud extends ConsumerWidget {
         session.message ?? '加载模型中...',
       ),
       VoiceFollowStatus.listening => (
-        session.matchedRecently
-            ? const Color(0xFF34D399)
-            : const Color(0xFF818CF8),
-        session.lastRecognizedText.isNotEmpty
-            ? '$progressPrefix${_tail(session.lastRecognizedText, 10)}'
-            : '$progressPrefix正在聆听...',
+        session.message != null &&
+                (session.message!.startsWith('⬆') ||
+                    session.message!.startsWith('⬇'))
+            ? const Color(0xFF38BDF8)
+            : (session.matchedRecently
+                  ? const Color(0xFF34D399)
+                  : const Color(0xFF818CF8)),
+        session.message != null &&
+                (session.message!.startsWith('⬆') ||
+                    session.message!.startsWith('⬇'))
+            ? session.message!
+            : (session.lastRecognizedText.isNotEmpty
+                  ? '$progressPrefix${_tail(session.lastRecognizedText, 10)}'
+                  : '$progressPrefix正在聆听...'),
       ),
       VoiceFollowStatus.noModelInstalled => (
         const Color(0xFFF59E0B),

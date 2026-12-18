@@ -6,6 +6,7 @@ import 'package:musecue/core/constants.dart';
 import 'package:musecue/features/voice_follow/models/scroll_mode.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
+import 'package:musecue/features/voice_follow/ui/voice_command_settings_screen.dart';
 import 'package:musecue/providers/settings_provider.dart';
 import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/app_settings.dart';
@@ -82,6 +83,7 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
 
             final modelManagerState = ref.watch(modelManagerProvider);
             final activeModel = modelManagerState.selectedModel;
+            final voiceCmdConfig = ref.watch(voiceCommandConfigProvider);
 
             final listView = ListView(
               padding: widget.embedded
@@ -139,6 +141,37 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const ModelManagerScreen(),
+                            ),
+                          ),
+                        ),
+                        const MuseCueCardDivider(),
+                        ListTile(
+                          leading: const MuseCueIconBadge(
+                            icon: Icons.spatial_audio_off_rounded,
+                            color: MuseCueColors.accentSky,
+                          ),
+                          title: const Text(
+                            "语音指令上/下滚",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            voiceCmdConfig.enabled
+                                ? "已开启 · ${voiceCmdConfig.upKeywords.take(2).join('/')} · ${voiceCmdConfig.downKeywords.take(2).join('/')}"
+                                : "已关闭（点此开启或自定义指令词）",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: Switch(
+                            value: voiceCmdConfig.enabled,
+                            onChanged: (v) => ref
+                                .read(voiceCommandConfigProvider.notifier)
+                                .setEnabled(v),
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const VoiceCommandSettingsScreen(),
                             ),
                           ),
                         ),

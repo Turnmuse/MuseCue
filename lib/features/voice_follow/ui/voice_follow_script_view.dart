@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tief_weave/markdown.dart';
 import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
+import 'package:musecue/features/voice_follow/matching/voice_command_detector.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/providers/current_chapter_provider.dart';
 import 'package:musecue/providers/prompter_provider.dart';
@@ -374,6 +375,39 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
     }
   }
 
+  void _handleVoiceScrollCommand(VoiceScrollCommand command) {
+    if (!mounted || !_scrollController.hasClients) return;
+    if (command == VoiceScrollCommand.none) return;
+
+    final lineHeightPx =
+        (widget.style?.fontSize ?? 36.0) * (widget.style?.height ?? 1.3);
+    final stepPx = (lineHeightPx * 2.2).clamp(110.0, 260.0);
+    final pos = _scrollController.position;
+    final targetPx =
+        (command == VoiceScrollCommand.scrollUp
+                ? pos.pixels - stepPx
+                : pos.pixels + stepPx)
+            .clamp(0.0, pos.maxScrollExtent);
+
+    // Stop any previous forward glide and smoothly animate to the commanded spot.
+    _targetScrollOffset = null;
+    _currentVelocityPxPerSec = 0.0;
+    _inertiaPxPerSec = 0.0;
+
+    _scrollController
+        .animateTo(
+          targetPx,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        )
+        .then((_) {
+          if (!mounted || !_scrollController.hasClients) return;
+          final (:segmentIndex, :localCharOffset) =
+              _findVisiblePositionAtReadingLine();
+          _voiceFollowNotifier.syncToPosition(segmentIndex, localCharOffset);
+        });
+  }
+
   @override
   Widget build(BuildContext context) {
     final (
@@ -453,6 +487,15 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       (previous, next) {
         if (previous?.$1 != next.$1) {
           _updateTargetFromPosition(next.$2, next.$3);
+        }
+      },
+    );
+
+    ref.listen(
+      voiceFollowSessionProvider.select((s) => (s.commandTick, s.lastCommand)),
+      (previous, next) {
+        if (previous?.$1 != next.$1) {
+          _handleVoiceScrollCommand(next.$2);
         }
       },
     );

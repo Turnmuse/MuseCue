@@ -8,6 +8,7 @@ import 'package:musecue/features/voice_follow/engine/sherpa_onnx_engine.dart';
 import 'package:musecue/features/voice_follow/engine/speech_recognizer_engine.dart';
 import 'package:musecue/features/voice_follow/matching/script_matcher.dart';
 import 'package:musecue/features/voice_follow/matching/script_segmenter.dart';
+import 'package:musecue/features/voice_follow/matching/voice_command_detector.dart';
 import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
 import 'package:musecue/features/voice_follow/models/scroll_mode.dart';
 import 'package:musecue/features/voice_follow/services/device_profiler.dart';
@@ -15,6 +16,96 @@ import 'package:musecue/features/voice_follow/services/model_manager_service.dar
 import 'package:musecue/providers/settings_provider.dart';
 
 const _kScrollModePrefKey = 'prompter_scroll_mode';
+const _kVoiceCmdEnabledKey = 'voice_cmd_enabled';
+const _kVoiceCmdUpKey = 'voice_cmd_up_keywords';
+const _kVoiceCmdDownKey = 'voice_cmd_down_keywords';
+
+/// Persisted voice-scroll command configuration (enabled flag + custom
+/// pinyin-matched up/down keywords, with locked built-in '上上' and '下下').
+class VoiceCommandConfigNotifier extends Notifier<VoiceCommandConfig> {
+  @override
+  VoiceCommandConfig build() {
+    _loadInitial();
+    return const VoiceCommandConfig();
+  }
+
+  Future<void> _loadInitial() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(_kVoiceCmdEnabledKey) ?? true;
+    final rawUp = prefs.getStringList(_kVoiceCmdUpKey);
+    final rawDown = prefs.getStringList(_kVoiceCmdDownKey);
+    state = VoiceCommandConfig(
+      enabled: enabled,
+      upKeywords: VoiceCommandConfig.ensureRequired(
+        rawUp ?? VoiceCommandConfig.defaultUpKeywords,
+        VoiceCommandConfig.lockedUpKeyword,
+      ),
+      downKeywords: VoiceCommandConfig.ensureRequired(
+        rawDown ?? VoiceCommandConfig.defaultDownKeywords,
+        VoiceCommandConfig.lockedDownKeyword,
+      ),
+    );
+  }
+
+  Future<void> _persist(VoiceCommandConfig next) async {
+    state = next;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kVoiceCmdEnabledKey, next.enabled);
+    await prefs.setStringList(_kVoiceCmdUpKey, next.upKeywords);
+    await prefs.setStringList(_kVoiceCmdDownKey, next.downKeywords);
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    await _persist(state.copyWith(enabled: enabled));
+  }
+
+  Future<void> addUpKeyword(String raw) async {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return;
+    final updated = VoiceCommandConfig.ensureRequired(
+      [...state.upKeywords, trimmed],
+      VoiceCommandConfig.lockedUpKeyword,
+    );
+    await _persist(state.copyWith(upKeywords: updated));
+  }
+
+  Future<void> removeUpKeyword(String keyword) async {
+    if (VoiceCommandConfig.isLockedKeyword(keyword)) return;
+    final updated = VoiceCommandConfig.ensureRequired(
+      state.upKeywords.where((k) => k != keyword).toList(),
+      VoiceCommandConfig.lockedUpKeyword,
+    );
+    await _persist(state.copyWith(upKeywords: updated));
+  }
+
+  Future<void> addDownKeyword(String raw) async {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return;
+    final updated = VoiceCommandConfig.ensureRequired(
+      [...state.downKeywords, trimmed],
+      VoiceCommandConfig.lockedDownKeyword,
+    );
+    await _persist(state.copyWith(downKeywords: updated));
+  }
+
+  Future<void> removeDownKeyword(String keyword) async {
+    if (VoiceCommandConfig.isLockedKeyword(keyword)) return;
+    final updated = VoiceCommandConfig.ensureRequired(
+      state.downKeywords.where((k) => k != keyword).toList(),
+      VoiceCommandConfig.lockedDownKeyword,
+    );
+    await _persist(state.copyWith(downKeywords: updated));
+  }
+
+  Future<void> resetDefaults() async {
+    await _persist(const VoiceCommandConfig());
+  }
+}
+
+final voiceCommandConfigProvider =
+    NotifierProvider<VoiceCommandConfigNotifier, VoiceCommandConfig>(
+      VoiceCommandConfigNotifier.new,
+    );
 
 /// Persisted scroll mode across the 3 coexisting modes:
 /// 1. autoScroll (classic constant speed)
@@ -284,6 +375,9 @@ class VoiceFollowSessionState {
   final int scrollTargetLocalCharOffset;
   final int totalSegments;
   final int matchTick;
+  final int commandTick;
+  final VoiceScrollCommand lastCommand;
+  final String? lastCommandKeyword;
   final bool matchedRecently;
   final PacingAction pacingAction;
   final String? message;
@@ -297,6 +391,9 @@ class VoiceFollowSessionState {
     this.scrollTargetLocalCharOffset = 0,
     this.totalSegments = 0,
     this.matchTick = 0,
+    this.commandTick = 0,
+    this.lastCommand = VoiceScrollCommand.none,
+    this.lastCommandKeyword,
     this.matchedRecently = false,
     this.pacingAction = PacingAction.idle,
     this.message,
@@ -311,6 +408,9 @@ class VoiceFollowSessionState {
     int? scrollTargetLocalCharOffset,
     int? totalSegments,
     int? matchTick,
+    int? commandTick,
+    VoiceScrollCommand? lastCommand,
+    String? lastCommandKeyword,
     bool? matchedRecently,
     PacingAction? pacingAction,
     String? message,
@@ -328,6 +428,9 @@ class VoiceFollowSessionState {
           scrollTargetLocalCharOffset ?? this.scrollTargetLocalCharOffset,
       totalSegments: totalSegments ?? this.totalSegments,
       matchTick: matchTick ?? this.matchTick,
+      commandTick: commandTick ?? this.commandTick,
+      lastCommand: lastCommand ?? this.lastCommand,
+      lastCommandKeyword: lastCommandKeyword ?? this.lastCommandKeyword,
       matchedRecently: matchedRecently ?? this.matchedRecently,
       pacingAction: pacingAction ?? this.pacingAction,
       message: clearMessage ? null : (message ?? this.message),
@@ -342,9 +445,13 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
   StreamSubscription<Uint8List>? _audioSub;
   StreamSubscription<SpeechRecognitionEvent>? _eventSub;
   SegmentMatcher? _matcher;
+  VoiceCommandDetector? _commandDetector;
 
   @override
   VoiceFollowSessionState build() {
+    ref.listen(voiceCommandConfigProvider, (_, next) {
+      _commandDetector?.updateConfig(next);
+    });
     ref.onDispose(() {
       unawaited(stop(updateState: false));
     });
@@ -405,6 +512,9 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
 
       _matcher = SegmentMatcher(segments)
         ..syncToPosition(initialSegmentIndex, initialLocalCharOffset);
+      _commandDetector = VoiceCommandDetector(
+        config: ref.read(voiceCommandConfigProvider),
+      );
       _engine = engine;
       _recorder = recorder;
 
@@ -444,6 +554,26 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
   void _handleRecognitionEvent(SpeechRecognitionEvent event) {
     final matcher = _matcher;
     if (matcher == null) return;
+
+    // 1. Check voice scroll commands first (pinyin + English tolerant).
+    // When matched, consume as a command without advancing script matching.
+    final cmdHit = _commandDetector?.detect(
+      event.text,
+      isEndpoint: event.isEndpoint,
+    );
+    if (cmdHit != null) {
+      final arrow = cmdHit.command == VoiceScrollCommand.scrollUp
+          ? '⬆ 回滚'
+          : '⬇ 下滚';
+      state = state.copyWith(
+        lastRecognizedText: event.text,
+        commandTick: state.commandTick + 1,
+        lastCommand: cmdHit.command,
+        lastCommandKeyword: cmdHit.matchedKeyword,
+        message: '$arrow（${cmdHit.matchedKeyword}）',
+      );
+      return;
+    }
 
     final result = matcher.updateWithRecognizedText(
       event.text,
@@ -490,6 +620,7 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
     _recorder = null;
     _engine = null;
     _matcher = null;
+    _commandDetector = null;
 
     try {
       await audioSub?.cancel();
