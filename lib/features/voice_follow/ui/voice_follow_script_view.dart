@@ -237,9 +237,7 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       return (segmentIndex: 0, localCharOffset: 0);
     }
 
-    final viewportTop = viewportBox.localToGlobal(Offset.zero).dy;
-    final readingLineGlobalY =
-        viewportTop + viewportBox.size.height * _readingLineRatio;
+    final readingLineY = viewportBox.size.height * _readingLineRatio;
 
     int bestSeg = 0;
     int bestChar = 0;
@@ -248,11 +246,13 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
     for (var i = 0; i < _paragraphKeys.length; i++) {
       final ro = _paragraphKeys[i].currentContext?.findRenderObject();
       if (ro is! RenderParagraph || !ro.hasSize) continue;
-      final topY = ro.localToGlobal(Offset.zero).dy;
+      // Measure inside viewportBox's pre-flip local space so X/Y mirroring
+      // (Transform.flip) never inverts coordinates or scroll direction.
+      final topY = ro.localToGlobal(Offset.zero, ancestor: viewportBox).dy;
       final bottomY = topY + ro.size.height;
 
-      if (readingLineGlobalY >= topY && readingLineGlobalY <= bottomY) {
-        final localY = (readingLineGlobalY - topY).clamp(0.0, ro.size.height);
+      if (readingLineY >= topY && readingLineY <= bottomY) {
+        final localY = (readingLineY - topY).clamp(0.0, ro.size.height);
         final charIdx = ro
             .getPositionForOffset(Offset(0, localY))
             .offset
@@ -261,11 +261,11 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       }
 
       final centerY = (topY + bottomY) * 0.5;
-      final dist = (centerY - readingLineGlobalY).abs();
+      final dist = (centerY - readingLineY).abs();
       if (dist < bestDist) {
         bestDist = dist;
         bestSeg = i;
-        bestChar = readingLineGlobalY < topY
+        bestChar = readingLineY < topY
             ? 0
             : _segments[i].displayText.length;
       }
@@ -300,14 +300,14 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
         .dy;
     final lineHeightPx =
         (widget.style?.fontSize ?? 36.0) * (widget.style?.height ?? 1.3);
-    final charGlobalCenterY =
-        ro.localToGlobal(Offset(0, caretDy)).dy + lineHeightPx * 0.4;
+    // Measure in pre-flip viewportBox local space so mirroredY stays exact.
+    final charLocalCenterY =
+        ro.localToGlobal(Offset(0, caretDy), ancestor: viewportBox).dy +
+        lineHeightPx * 0.4;
 
-    final viewportTop = viewportBox.localToGlobal(Offset.zero).dy;
-    final readingLineGlobalY =
-        viewportTop + viewportBox.size.height * _readingLineRatio;
+    final readingLineY = viewportBox.size.height * _readingLineRatio;
 
-    final deltaY = charGlobalCenterY - readingLineGlobalY;
+    final deltaY = charLocalCenterY - readingLineY;
     final pos = _scrollController.position;
     return (pos.pixels + deltaY).clamp(0.0, pos.maxScrollExtent);
   }
@@ -468,40 +468,40 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
       14.0,
     );
 
-    return KeyedSubtree(
-      key: _viewportKey,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification.depth != 0) return false;
-          if (notification is ScrollStartNotification &&
-              notification.dragDetails != null) {
-            _targetScrollOffset = null;
-            _currentVelocityPxPerSec = 0.0;
-            setState(() => _isUserScrolling = true);
-          } else if (notification is ScrollEndNotification) {
-            if (_isUserScrolling) {
-              final (:segmentIndex, :localCharOffset) =
-                  _findVisiblePositionAtReadingLine();
-              ref
-                  .read(voiceFollowSessionProvider.notifier)
-                  .syncToPosition(segmentIndex, localCharOffset);
-            }
-            if (SchedulerBinding.instance.schedulerPhase ==
-                SchedulerPhase.persistentCallbacks) {
-              SchedulerBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  setState(() => _isUserScrolling = false);
-                }
-              });
-            } else {
-              setState(() => _isUserScrolling = false);
-            }
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.depth != 0) return false;
+        if (notification is ScrollStartNotification &&
+            notification.dragDetails != null) {
+          _targetScrollOffset = null;
+          _currentVelocityPxPerSec = 0.0;
+          setState(() => _isUserScrolling = true);
+        } else if (notification is ScrollEndNotification) {
+          if (_isUserScrolling) {
+            final (:segmentIndex, :localCharOffset) =
+                _findVisiblePositionAtReadingLine();
+            ref
+                .read(voiceFollowSessionProvider.notifier)
+                .syncToPosition(segmentIndex, localCharOffset);
           }
-          return false;
-        },
-        child: Transform.flip(
-          flipX: mirroredX,
-          flipY: mirroredY,
+          if (SchedulerBinding.instance.schedulerPhase ==
+              SchedulerPhase.persistentCallbacks) {
+            SchedulerBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                setState(() => _isUserScrolling = false);
+              }
+            });
+          } else {
+            setState(() => _isUserScrolling = false);
+          }
+        }
+        return false;
+      },
+      child: Transform.flip(
+        flipX: mirroredX,
+        flipY: mirroredY,
+        child: KeyedSubtree(
+          key: _viewportKey,
           child: SingleChildScrollView(
             controller: _scrollController,
             padding: EdgeInsets.fromLTRB(

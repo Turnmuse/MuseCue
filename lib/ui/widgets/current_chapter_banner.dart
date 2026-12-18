@@ -54,7 +54,8 @@ class CurrentChapterBanner extends ConsumerWidget {
             ),
           ),
           child: SafeArea(
-            bottom: false,
+            top: !mirroredY,
+            bottom: mirroredY,
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal:
