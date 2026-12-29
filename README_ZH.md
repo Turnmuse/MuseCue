@@ -19,9 +19,10 @@
 
 <p align="center">
   <a href="https://github.com/Turnmuse/MuseCue/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=%E4%B8%8B%E8%BD%BD%20Android%20APK&color=6366F1&style=for-the-badge" alt="下载 Android 安装包" />
+    <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=%E4%B8%8B%E8%BD%BD%20macOS%20%2F%20Windows%20%2F%20Android&color=6366F1&style=for-the-badge" alt="下载 MuseCue 安装包" />
   </a>
   <img src="https://img.shields.io/badge/100%25%20%E7%BA%AF%E7%A6%BB%E7%BA%BF-%E9%9B%B6%E9%9A%90%E7%A7%81%E4%B8%8A%E4%BC%A0-10B981?style=for-the-badge" alt="纯离线零上传" />
+  <img src="https://img.shields.io/badge/%E6%94%AF%E6%8C%81%E5%B9%B3%E5%8F%B0-macOS%20%7C%20Windows%20%7C%20Android-0EA5E9?style=for-the-badge" alt="支持 macOS / Windows / Android" />
   <img src="https://img.shields.io/badge/%E6%94%AF%E6%8C%81%E8%AF%AD%E8%A8%80-6%20%E7%A7%8D-0EA5E9?style=for-the-badge" alt="支持 6 种语言" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-%E4%BB%85%E9%99%90%E4%B8%AA%E4%BA%BA%E9%9D%9E%E5%95%86%E7%94%A8-EF4444?style=for-the-badge" alt="Non-Commercial License" />
@@ -55,7 +56,7 @@
 
 > **基础提词能力一应俱全**：字号 / 行高 / 字体自定义、横竖屏自适应、分光镜 X/Y 轴镜像、开拍倒计时与耗时统计、稿件库搜索与全程自动保存、`.txt` / `.md` 文稿导入，以及提词页侧边实时调参（所见即所得，支持一键左右换边）。
 
-在此之上，**妙思提词（MuseCue）** 针对真实口播痛点打造了以下 8 项核心亮点：
+在此之上，**妙思提词（MuseCue）** 针对真实口播痛点打造了以下 10 项核心亮点：
 
 | 核心亮点                          | 解决什么痛点 / 带来什么体验                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,6 +68,8 @@
 | **6. 精简 Markdown 与章节提示**   | 专为提词场景精选 4 种最实用的轻量语法，避免花哨排版干扰口播视线：<br>• `# 标题`：章节分段（开启「显示当前章节」后顶部自动悬浮提示，长稿录课不迷路）<br>• `**粗体**`：核心金句、重音词或必讲要点（自动叠加柔和同色底衬，一眼可辨不突兀）<br>• `*斜体*`：语气、情绪或动作提示（如 *微笑、停顿两秒*）<br>• `__下划线__`：易读错的专有名词、关键数据或过渡衔接句<br><sub>注：为保持提词画面纯净与流畅阅读，暂不渲染表格、图片、HTML 等复杂格式；如有其他常用格式诉求，欢迎在 Issues 中提出，开发者会评估适配。</sub> |
 | **7. 丰富的阅读辅助工具**         | 内置位置与高度可调的**阅读指示框**、上下渐隐**视线聚焦遮罩**，以及提词背景色与文字色全自定义，轻松应对分光镜反光玻璃、暗光影棚或户外强光环境。                                                                                                                                                                                                                                                                                                                                 |
 | **8. 配置预设与跨设备导入导出**   | 支持将显示、文本、滚动与配色等整套参数保存为多套场景预设或导出为文件；换手机、多机位协同或重装应用时一键导入，瞬间还原你的专属提词手感。                                                                                                                                                                                                                                                                                                                                       |
+| **9. 桌面端原生体验（macOS & Windows）** | 专为录屏口播、线上会议与桌面录课打造，同时保持与移动端核心能力完全统一：<br>• **三种桌面窗口模式**：支持**标准窗口**、**自由悬浮**（半透明背景、任意拖拽与缩放）与**顶部吸附**（紧贴电脑摄像头正下方，眼神直视镜头不飘移；macOS 支持 MacBook 刘海包裹吸附，Windows 支持屏幕顶部居中吸附），且三种模式各自独立记忆窗口位置、尺寸及字号/边距/行高/速度参数。<br>• **录屏隐身 & 点击穿透**：原生支持 OBS / 腾讯会议 / Zoom 录屏与投屏隐身（macOS `sharingType = .none` / Windows `WDA_EXCLUDEFROMCAPTURE`），支持鼠标点击穿透与全局热键（`Cmd/Ctrl+Shift+Space/P/H/M`），提词时无缝操作背后软件。<br>• **桌面效率优化**：深色一体化标题栏、悬停显示控制栏、实时调参撤销（`Cmd/Ctrl+Z`）、首页列表/宫格双视图切换、国内多镜像容灾模型下载 + 桌面旗舰 Paraformer 高精度模型，并完整支持跨平台局域网导演模式。 |
+| **10. 内置本地 MCP 服务（AI 联动）** | 内置仅限本机回环访问的 MCP Server（`http://127.0.0.1:8766/mcp`，并附带 stdio 桥接脚本 `bin/musecue_mcp_bridge.dart`），可让 AI 助手直接创建/修改口播稿、调整提词参数、精准控制滚动进度以及切换桌面窗口模式。 |
 
 ---
 
@@ -93,11 +96,16 @@ MuseCue 目前已完整支持 **6 种界面语言**（词条 100% 补全）：
 
 ## 下载安装
 
-1. 前往 [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) 页面；
-2. 下载最新的 `MuseCue-v1.0.0-android-arm64-v8a.apk`（约 43 MB，适配绝大多数现代 64 位安卓手机）安装即可使用。
+前往 [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) 页面，按你的设备下载对应安装包：
 
-> **关于其他平台与架构的说明**  
-> 由于目前处于项目前期，暂时只打包了最通用的 **Android（`arm64-v8a`）** 版本，尚未提前制作全部平台的安装包。如果你需要 **老款 32 位安卓（`armeabi-v7a`）、iOS、macOS、Windows 或 Linux** 版本，欢迎在 [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues) 中留言联系，开发者看到需求后会优先为你打包发布！
+| 平台 | 安装包 | 说明 |
+| :-- | :-- | :-- |
+| **macOS** | `MuseCue-v1.1.0-macos.zip` | 解压后将 `MuseCue.app` 拖入「应用程序」即可运行。未签名构建首次打开如遇系统提示，请右键 → 打开（或终端执行 `xattr -cr /Applications/MuseCue.app`）。 |
+| **Windows (x64)** | `MuseCue-v1.1.0-windows-x64.zip` | 解压后直接运行 `musecue.exe`，完整支持标准窗口、半透明悬浮窗、顶部吸附、录屏隐身与点击穿透。 |
+| **Android (arm64-v8a)** | `MuseCue-v1.0.0-android-arm64-v8a.apk` | 约 43 MB，适配绝大多数现代 64 位安卓手机。 |
+
+> **需要其他平台或架构？**  
+> 如果你需要 **老款 32 位安卓（`armeabi-v7a`）、iOS 或 Linux** 版本，欢迎在 [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues) 中留言反馈！
 
 ---
 

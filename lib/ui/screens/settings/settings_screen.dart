@@ -4,18 +4,25 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/utilities.dart';
+import 'package:musecue/features/mcp/mcp_provider.dart';
+import 'package:musecue/features/mcp/ui/mcp_settings_screen.dart';
 import 'package:musecue/features/voice_follow/providers/voice_follow_provider.dart';
 import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
 import 'package:musecue/features/web_remote/providers/web_remote_provider.dart';
 import 'package:musecue/features/web_remote/ui/web_remote_screen.dart';
+import 'package:musecue/platform/desktop_window_preferences.dart';
+import 'package:musecue/platform/desktop_window_service.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/settings_provider.dart';
+import 'package:musecue/ui/desktop/desktop_window_settings_screen.dart';
 import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/app_settings.dart';
 import 'package:musecue/ui/widgets/async_settings_builder.dart';
+import 'package:musecue/ui/widgets/background_download_banner.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -30,6 +37,9 @@ class SettingsScreen extends ConsumerWidget {
     final featureKind = ref.watch(featuresProvider).featureKind;
     final selectedModelName = ref.watch(modelManagerProvider).selectedModel?.name;
     final webRemote = ref.watch(webRemoteProvider);
+    final isDesktop = PlatformCapabilities.isDesktop;
+    final desktopWin = isDesktop ? ref.watch(desktopWindowProvider) : null;
+    final mcpState = isDesktop ? ref.watch(mcpServerProvider) : null;
 
     final supportsDynamicColors =
         Platform.isAndroid ||
@@ -47,10 +57,14 @@ class SettingsScreen extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
-            // 1. Prompter Core
-            MuseCueSectionHeader(
-              context.tr("SettingsScreen.ScrollSettings.Title"),
-              padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+            const BackgroundModelDownloadBanner(
+              margin: EdgeInsets.fromLTRB(0, 4, 0, 10),
+            ),
+
+            // 1. Teleprompter Core Settings
+            const MuseCueSectionHeader(
+              "提词核心设置",
+              padding: EdgeInsets.fromLTRB(6, 8, 6, 8),
             ),
             MuseCueCard(
               child: Column(
@@ -113,17 +127,135 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  const MuseCueCardDivider(),
+                  ListTile(
+                    key: const Key("SettingsScreen.WebRemote"),
+                    leading: MuseCueIconBadge(
+                      icon: Icons.devices_rounded,
+                      color: webRemote.isRunning
+                          ? MuseCueColors.success
+                          : MuseCueColors.accentSky,
+                    ),
+                    title: const Text(
+                      "局域网导演遥控",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      webRemote.isRunning
+                          ? "${webRemote.primaryUrl ?? ''} · ${webRemote.connectedClients} 台已连接"
+                          : "手机、平板或电脑浏览器遥控与传稿",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: Colors.white.withAlpha(110),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const WebRemoteScreen(),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
 
-            // 2. Language (& Theme settings hidden until light theme is polished)
-            MuseCueSectionHeader(
-              context.tr("SettingsScreen.DropdownAppSetting_DefaultLanguage"),
-            ),
+            // 2. Desktop & AI Extensions (PC only)
+            if (isDesktop && (desktopWin != null || mcpState != null)) ...[
+              const MuseCueSectionHeader("桌面与扩展能力"),
+              MuseCueCard(
+                child: Column(
+                  children: [
+                    if (desktopWin != null)
+                      ListTile(
+                        key: const Key("SettingsScreen.DesktopWindow"),
+                        leading: const MuseCueIconBadge(
+                          icon: Icons.picture_in_picture_alt_rounded,
+                          color: MuseCueColors.accentViolet,
+                        ),
+                        title: const Text(
+                          "桌面窗口与悬浮设置",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          switch (desktopWin.mode) {
+                            DesktopWindowMode.normal => "当前默认：标准窗口",
+                            DesktopWindowMode.floating => "当前默认：自由悬浮窗",
+                            DesktopWindowMode.topDocked => "当前默认：顶部吸附（贴合摄像头）",
+                          },
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                          color: Colors.white.withAlpha(110),
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DesktopWindowSettingsScreen(),
+                          ),
+                        ),
+                      ),
+                    if (desktopWin != null && mcpState != null)
+                      const MuseCueCardDivider(),
+                    if (mcpState != null)
+                      ListTile(
+                        key: const Key("SettingsScreen.McpServer"),
+                        leading: MuseCueIconBadge(
+                          icon: Icons.hub_rounded,
+                          color: mcpState.isRunning
+                              ? MuseCueColors.success
+                              : MuseCueColors.accentIndigo,
+                        ),
+                        title: const Text(
+                          "AI / MCP 本地控制",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          mcpState.isRunning
+                              ? "运行中 · ${mcpState.endpointUrl}"
+                              : "已关闭 · 点击开启本机 MCP 接口",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                          color: Colors.white.withAlpha(110),
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const McpSettingsScreen(),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+
+            // 3. Control & System Settings
+            const MuseCueSectionHeader("操控与系统设置"),
             MuseCueCard(
               child: Column(
                 children: [
+                  LinkAppSetting(
+                    key: const Key("SettingsScreen.KeybindingsSettings"),
+                    displayText: context.tr(
+                      "SettingsScreen.KeybindingsSettings.Title",
+                    ),
+                    feature: Feature.keybindings,
+                    value: "/settings/keybindings",
+                    leadingIcon: Icons.keyboard_rounded,
+                    leadingColor: MuseCueColors.accentSky,
+                  ),
+                  const MuseCueCardDivider(),
                   DropdownAppSetting<Locale>(
                     key: const Key(
                       "SettingsScreen.DropdownAppSetting_DefaultLanguage",
@@ -199,56 +331,11 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
 
-            // 3. Advanced & Data
-            MuseCueSectionHeader(
-              context.tr("SettingsScreen.SettingsRestore.Title"),
-            ),
+            // 4. Data & Diagnostics
+            const MuseCueSectionHeader("数据与维护"),
             MuseCueCard(
               child: Column(
                 children: [
-                  ListTile(
-                    key: const Key("SettingsScreen.WebRemote"),
-                    leading: MuseCueIconBadge(
-                      icon: Icons.devices_rounded,
-                      color: webRemote.isRunning
-                          ? MuseCueColors.success
-                          : MuseCueColors.accentSky,
-                    ),
-                    title: const Text(
-                      "局域网网页遥控",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      webRemote.isRunning
-                          ? "${webRemote.primaryUrl ?? ''} · ${webRemote.connectedClients} 台已连接"
-                          : "任意电脑浏览器键盘控制与传稿",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: Colors.white.withAlpha(110),
-                    ),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const WebRemoteScreen(),
-                      ),
-                    ),
-                  ),
-                  const MuseCueCardDivider(),
-                  LinkAppSetting(
-                    key: const Key("SettingsScreen.KeybindingsSettings"),
-                    displayText: context.tr(
-                      "SettingsScreen.KeybindingsSettings.Title",
-                    ),
-                    feature: Feature.keybindings,
-                    value: "/settings/keybindings",
-                    leadingIcon: Icons.keyboard_rounded,
-                    leadingColor: MuseCueColors.accentSky,
-                  ),
-                  const MuseCueCardDivider(),
                   LinkAppSetting(
                     key: const Key("SettingsScreen.SettingsRestore"),
                     displayText: context.tr(
@@ -259,8 +346,9 @@ class SettingsScreen extends ConsumerWidget {
                     leadingIcon: Icons.backup_rounded,
                     leadingColor: MuseCueColors.accentIndigo,
                   ),
-                  if (featureKind == FeatureKind.freeVersion ||
-                      featureKind == FeatureKind.paidVersion) ...[
+                  if (PlatformCapabilities.isMobile &&
+                      (featureKind == FeatureKind.freeVersion ||
+                          featureKind == FeatureKind.paidVersion)) ...[
                     const MuseCueCardDivider(),
                     ListTile(
                       key: const Key("SettingsScreen.RestorePurchases"),
@@ -315,8 +403,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
 
-            // 4. About & Maintenance
-            MuseCueSectionHeader(context.tr("HomeScreen.IconButton_About")),
+            // 5. About
+            const MuseCueSectionHeader("关于应用"),
             MuseCueCard(
               child: Column(
                 children: [

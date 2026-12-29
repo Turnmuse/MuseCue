@@ -7,12 +7,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/providers/script_provider.dart';
 import 'package:musecue/services/script_service.dart';
 import 'package:musecue/ui/screens/script_editor_screen.dart';
 import 'package:musecue/ui/theme/musecue_design.dart';
+import 'package:musecue/ui/widgets/background_download_banner.dart';
 import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _kHomeDesktopViewModeKey = 'home_desktop_view_mode';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -24,11 +29,20 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
+  bool _isGridView = false;
 
   @override
   void initState() {
     super.initState();
     applyHomeOrientation();
+    if (PlatformCapabilities.isDesktop) {
+      SharedPreferences.getInstance().then((prefs) {
+        final mode = prefs.getString(_kHomeDesktopViewModeKey);
+        if (mounted && mode != null) {
+          setState(() => _isGridView = mode == 'grid');
+        }
+      });
+    }
 
     LicenseRegistry.addLicense(() async* {
       final openDyslexicLicense = await rootBundle.loadString(
@@ -62,6 +76,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
+  Future<void> _setDesktopViewMode(bool isGrid) async {
+    setState(() => _isGridView = isGrid);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kHomeDesktopViewModeKey, isGrid ? 'grid' : 'list');
+  }
+
   Future<void> _openEditorForNewScript() async {
     if (!mounted) return;
     await Navigator.of(
@@ -91,11 +111,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (!mounted) return;
     await context.push("/teleprompter");
-    await applyHomeOrientation();
-    await SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
+    if (PlatformCapabilities.isMobile) {
+      await applyHomeOrientation();
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: SystemUiOverlay.values,
+      );
+    }
   }
 
   Future<void> _importScriptFromFile() async {
@@ -239,9 +261,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const DesktopTitlebarStrip(),
                     // Header (Attachment 2 clean top bar: title left, circular action buttons right)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        PlatformCapabilities.isMacOS ? 6 : 16,
+                        20,
+                        12,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
@@ -306,61 +334,107 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                     ),
-                    // Search Pill (Attachment 2 search bar)
+                    // Search Pill + Desktop List/Grid View Toggle
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          color: const Color(0xFF141824),
-                          border: Border.all(
-                            color: Colors.white.withAlpha(20),
-                          ),
-                        ),
-                        child: TextField(
-                          controller: _searchController,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                          onChanged: (v) => setState(() => _searchQuery = v),
-                          decoration: InputDecoration(
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              color: Colors.white.withAlpha(120),
-                              size: 20,
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  MuseCueMetrics.inputRadius,
+                                ),
+                                color: const Color(0xFF141824),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(20),
+                                ),
+                              ),
+                              child: TextField(
+                                controller: _searchController,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                                onChanged: (v) =>
+                                    setState(() => _searchQuery = v),
+                                decoration: InputDecoration(
+                                  prefixIcon: Icon(
+                                    Icons.search_rounded,
+                                    color: Colors.white.withAlpha(120),
+                                    size: 20,
+                                  ),
+                                  suffixIcon: _searchQuery.isNotEmpty
+                                      ? IconButton(
+                                          icon: Icon(
+                                            Icons.close_rounded,
+                                            color: Colors.white.withAlpha(120),
+                                            size: 18,
+                                          ),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() => _searchQuery = "");
+                                          },
+                                        )
+                                      : null,
+                                  hintText: context.tr("HomeScreen.SearchHint"),
+                                  hintStyle: TextStyle(
+                                    color: Colors.white.withAlpha(95),
+                                    fontSize: 14,
+                                  ),
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 14,
+                                  ),
+                                ),
+                              ),
                             ),
-                            suffixIcon: _searchQuery.isNotEmpty
-                                ? IconButton(
-                                    icon: Icon(
-                                      Icons.close_rounded,
-                                      color: Colors.white.withAlpha(120),
-                                      size: 18,
-                                    ),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _searchQuery = "");
-                                    },
-                                  )
-                                : null,
-                            hintText: context.tr("HomeScreen.SearchHint"),
-                            hintStyle: TextStyle(
-                              color: Colors.white.withAlpha(95),
-                              fontSize: 14,
-                            ),
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 14,
-                            ),
                           ),
-                        ),
+                          if (PlatformCapabilities.isDesktop) ...[
+                            const SizedBox(width: 10),
+                            Container(
+                              height: 44,
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF141824),
+                                borderRadius: BorderRadius.circular(
+                                  MuseCueMetrics.inputRadius,
+                                ),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(20),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _ViewToggleButton(
+                                    icon: Icons.view_list_rounded,
+                                    tooltip: '列表视图',
+                                    selected: !_isGridView,
+                                    onTap: () => _setDesktopViewMode(false),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  _ViewToggleButton(
+                                    icon: Icons.grid_view_rounded,
+                                    tooltip: '宫格视图',
+                                    selected: _isGridView,
+                                    onTap: () => _setDesktopViewMode(true),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    // Script Cards List
+                    const BackgroundModelDownloadBanner(
+                      margin: EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    ),
+                    // Script Cards List (desktop supports toggle between single-row list & grid)
                     Expanded(
                       child: filtered.isEmpty
                           ? _EmptyScriptsView(
@@ -368,25 +442,92 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               onCreateNew: _openEditorForNewScript,
                               onImport: _importScriptFromFile,
                             )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                0,
-                                20,
-                                28,
-                              ),
-                              itemCount: filtered.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 14),
-                              itemBuilder: (context, index) {
-                                final item = filtered[index];
-                                return _ScriptGlowCard(
-                                  item: item,
-                                  accentIndex: index,
-                                  onTap: () => _openEditorForScript(item),
-                                  onStartPrompter: () =>
-                                      _startPrompterForScript(item),
-                                  onDelete: () => _confirmDeleteScript(item),
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                final isDesktop =
+                                    PlatformCapabilities.isDesktop;
+                                if (isDesktop && !_isGridView) {
+                                  return ListView.separated(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      0,
+                                      20,
+                                      24,
+                                    ),
+                                    itemCount: filtered.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: 8),
+                                    itemBuilder: (context, index) {
+                                      final item = filtered[index];
+                                      return _DesktopScriptListRow(
+                                        item: item,
+                                        onTap: () => _openEditorForScript(item),
+                                        onStartPrompter: () =>
+                                            _startPrompterForScript(item),
+                                        onDelete: () =>
+                                            _confirmDeleteScript(item),
+                                      );
+                                    },
+                                  );
+                                }
+                                final useGrid =
+                                    isDesktop &&
+                                    _isGridView &&
+                                    constraints.maxWidth >= 720;
+                                if (useGrid) {
+                                  final cols =
+                                      constraints.maxWidth >= 1120 ? 3 : 2;
+                                  return GridView.builder(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      0,
+                                      20,
+                                      24,
+                                    ),
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: cols,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 12,
+                                      mainAxisExtent: 162,
+                                    ),
+                                    itemCount: filtered.length,
+                                    itemBuilder: (context, index) {
+                                      final item = filtered[index];
+                                      return _ScriptGlowCard(
+                                        item: item,
+                                        accentIndex: index,
+                                        onTap: () => _openEditorForScript(item),
+                                        onStartPrompter: () =>
+                                            _startPrompterForScript(item),
+                                        onDelete: () =>
+                                            _confirmDeleteScript(item),
+                                      );
+                                    },
+                                  );
+                                }
+                                return ListView.separated(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    0,
+                                    20,
+                                    28,
+                                  ),
+                                  itemCount: filtered.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 14),
+                                  itemBuilder: (context, index) {
+                                    final item = filtered[index];
+                                    return _ScriptGlowCard(
+                                      item: item,
+                                      accentIndex: index,
+                                      onTap: () => _openEditorForScript(item),
+                                      onStartPrompter: () =>
+                                          _startPrompterForScript(item),
+                                      onDelete: () =>
+                                          _confirmDeleteScript(item),
+                                    );
+                                  },
                                 );
                               },
                             ),
@@ -397,6 +538,172 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ViewToggleButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ViewToggleButton({
+    required this.icon,
+    required this.tooltip,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: selected
+            ? MuseCueColors.accentIndigo.withAlpha(190)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 34,
+            height: 36,
+            child: Icon(
+              icon,
+              size: 18,
+              color: selected ? Colors.white : Colors.white.withAlpha(140),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopScriptListRow extends StatelessWidget {
+  final ScriptDisplayData item;
+  final VoidCallback onTap;
+  final VoidCallback onStartPrompter;
+  final VoidCallback onDelete;
+
+  const _DesktopScriptListRow({
+    required this.item,
+    required this.onTap,
+    required this.onStartPrompter,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final formattedDate = DateFormat(
+      'MM-dd HH:mm',
+    ).format(item.createdAt.toLocal());
+    final previewText = item.preview.isEmpty
+        ? context.tr("HomeScreen.EmptyPreview")
+        : item.preview.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+    return Material(
+      color: const Color(0xFF131622),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MuseCueMetrics.cardRadius),
+        side: BorderSide(color: Colors.white.withAlpha(20)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: Colors.white.withAlpha(10),
+        child: SizedBox(
+          height: 52,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Tooltip(
+                  message: context.tr("HomeScreen.ElevatedButton_Start"),
+                  child: Material(
+                    color: MuseCueColors.accentIndigo.withAlpha(210),
+                    borderRadius: BorderRadius.circular(8),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onStartPrompter,
+                      child: const SizedBox(
+                        width: 30,
+                        height: 30,
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  flex: 2,
+                  fit: FlexFit.tight,
+                  child: Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    previewText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withAlpha(
+                        item.preview.isEmpty ? 75 : 130,
+                      ),
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  formattedDate,
+                  style: TextStyle(
+                    color: Colors.white.withAlpha(110),
+                    fontSize: 11.5,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: '编辑',
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 16,
+                    color: Colors.white.withAlpha(155),
+                  ),
+                  onPressed: onTap,
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: context.tr("OpenFileScreen.ListTile_Delete"),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 17,
+                    color: Color(0xFFF87171),
+                  ),
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -496,20 +803,21 @@ class _ScriptGlowCard extends StatelessWidget {
         ? context.tr("HomeScreen.EmptyPreview")
         : item.preview;
 
+    final cardRadius = MuseCueMetrics.homeCardRadius;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(cardRadius),
         border: Border.all(color: Colors.white.withAlpha(24), width: 1),
         boxShadow: [
           BoxShadow(
-            color: glowA.withAlpha(32),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: glowA.withAlpha(PlatformCapabilities.isDesktop ? 18 : 32),
+            blurRadius: PlatformCapabilities.isDesktop ? 14 : 24,
+            offset: Offset(0, PlatformCapabilities.isDesktop ? 4 : 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(23),
+        borderRadius: BorderRadius.circular(cardRadius - 1),
         child: Material(
           color: const Color(0xFF131622),
           child: InkWell(

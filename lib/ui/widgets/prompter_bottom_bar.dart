@@ -8,10 +8,14 @@ import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/control_buttons.dart';
 import 'package:musecue/core/disabled_feature_screen_state.dart';
 import 'package:musecue/core/fonts.dart';
+import 'package:musecue/platform/desktop_window_preferences.dart';
+import 'package:musecue/platform/desktop_window_service.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/combining_provider.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/fonts_provider.dart';
 import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/providers/prompter_settings_history_provider.dart';
 import 'package:musecue/providers/theme_provider.dart';
 import 'package:musecue/ui/screens/reset_settings_screen.dart';
 import 'package:musecue/ui/widgets/prompter_live_settings_overlay.dart';
@@ -34,19 +38,33 @@ final displaySettingsVisibleProvider = NotifierProvider<_BoolToggle, bool>(
 class PrompterBottomBar extends ConsumerWidget {
   const PrompterBottomBar({super.key});
 
-  List<Widget> _getWidgetButtons(BuildContext context, WidgetRef ref) {
-    final liveSettingsVisible = ref.watch(liveSettingsVisibleProvider);
+  List<Widget> _getWidgetButtons(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isCompact,
+  }) {
+    final iconSize = isCompact ? 19.0 : 24.0;
     return [
       _ButtonGroup(
-        leadingWidth: 16,
+        leadingWidth: isCompact ? 6 : 16,
+        trailingWidth: isCompact ? 6 : 15,
         children: [
           _FeatureGatedIconButton(
             feature: Feature.scrollSpeed,
             displayText: context.tr("PrompterScreen.IconButton_DecreaseSpeed"),
-            icon: Icon(Icons.remove),
+            icon: Icon(Icons.remove, size: iconSize),
             tooltip: context.tr("PrompterScreen.IconButton_DecreaseSpeed"),
-            onPressed: () =>
-                ref.read(prompterProvider.notifier).decreaseSpeed(.1),
+            onPressed: () {
+              ref
+                  .read(prompterSettingsHistoryProvider.notifier)
+                  .recordBeforeChange('滚动速度');
+              ref.read(prompterProvider.notifier).decreaseSpeed(.1);
+              if (PlatformCapabilities.supportsDesktopWindowControls) {
+                ref.read(desktopWindowProvider.notifier).saveModeReadingOverride(
+                  scrollSpeed: ref.read(prompterProvider).config.scrollSpeed,
+                );
+              }
+            },
           ),
           _FeatureGatedIconButton(
             feature: Feature.playPause,
@@ -57,6 +75,7 @@ class PrompterBottomBar extends ConsumerWidget {
               ref.watch(prompterProvider).isPlaying
                   ? Icons.pause
                   : Icons.play_arrow,
+              size: iconSize,
             ),
             tooltip: context.tr("PrompterScreen.IconButton_TogglePlayPause"),
             onPressed: () =>
@@ -65,26 +84,19 @@ class PrompterBottomBar extends ConsumerWidget {
           _FeatureGatedIconButton(
             feature: Feature.scrollSpeed,
             displayText: context.tr("PrompterScreen.IconButton_IncreaseSpeed"),
-            icon: Icon(Icons.add),
+            icon: Icon(Icons.add, size: iconSize),
             tooltip: context.tr("PrompterScreen.IconButton_IncreaseSpeed"),
-            onPressed: () =>
-                ref.read(prompterProvider.notifier).increaseSpeed(.1),
-          ),
-        ],
-      ),
-      _ButtonGroup(
-        trailingWidth: 16,
-        children: [
-          IconButton(
-            icon: Icon(
-              Icons.tune,
-              color: liveSettingsVisible
-                  ? Theme.of(context).colorScheme.primary
-                  : null,
-            ),
-            tooltip: context.tr("PrompterScreen.IconButton_LiveSettings"),
-            onPressed: () =>
-                ref.read(liveSettingsVisibleProvider.notifier).toggle(),
+            onPressed: () {
+              ref
+                  .read(prompterSettingsHistoryProvider.notifier)
+                  .recordBeforeChange('滚动速度');
+              ref.read(prompterProvider.notifier).increaseSpeed(.1);
+              if (PlatformCapabilities.supportsDesktopWindowControls) {
+                ref.read(desktopWindowProvider.notifier).saveModeReadingOverride(
+                  scrollSpeed: ref.read(prompterProvider).config.scrollSpeed,
+                );
+              }
+            },
           ),
         ],
       ),
@@ -98,6 +110,14 @@ class PrompterBottomBar extends ConsumerWidget {
         (p) => (speed: p.config.scrollSpeed, fontSize: p.config.fontSize),
       ),
     );
+    final isDesktop = PlatformCapabilities.supportsDesktopWindowControls;
+    final isOverlay = isDesktop &&
+        ref.watch(
+          desktopWindowProvider.select(
+            (w) => w.isInPrompterView && w.mode != DesktopWindowMode.normal,
+          ),
+        );
+    final isCompact = isOverlay || MediaQuery.of(context).size.height < 420;
     final fontSettingsVisible = ref.watch(fontSettingsVisibleProvider);
     final displaySettingsVisible = ref.watch(displaySettingsVisibleProvider);
 
@@ -112,22 +132,23 @@ class PrompterBottomBar extends ConsumerWidget {
               color:
                   Theme.of(context).colorScheme.onSurface.computeLuminance() >
                       0.5
-                  ? Colors.black.withAlpha(210)
-                  : Colors.white.withAlpha(220),
+                  ? Colors.black.withAlpha(isOverlay ? 195 : 210)
+                  : Colors.white.withAlpha(isOverlay ? 205 : 220),
               border: Border(
                 top: BorderSide(
-                  color: Theme.of(context).colorScheme.onSurface.withAlpha(45),
+                  color: Theme.of(context).colorScheme.onSurface.withAlpha(38),
                   width: 1,
                 ),
               ),
             ),
-            padding: const EdgeInsets.symmetric(
-              vertical: 12.0,
-              horizontal: 16.0,
+            padding: EdgeInsets.symmetric(
+              vertical: isCompact ? 5.0 : 12.0,
+              horizontal: isCompact ? 10.0 : 16.0,
             ),
             child: SafeArea(
               top: false,
               child: Stack(
+                alignment: Alignment.centerLeft,
                 children: [
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -140,13 +161,19 @@ class PrompterBottomBar extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.max,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: _getWidgetButtons(context, ref),
+                        children: _getWidgetButtons(
+                          context,
+                          ref,
+                          isCompact: isCompact,
+                        ),
                       ),
                     ),
                   ),
                   Positioned(
                     right: 0,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           context.tr(
@@ -154,6 +181,7 @@ class PrompterBottomBar extends ConsumerWidget {
                             args: [speed.toStringAsFixed(1)],
                           ),
                           style: TextStyle(
+                            fontSize: isCompact ? 11.5 : 13.5,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
@@ -163,6 +191,7 @@ class PrompterBottomBar extends ConsumerWidget {
                             args: [fontSize.toStringAsFixed(1)],
                           ),
                           style: TextStyle(
+                            fontSize: isCompact ? 11.5 : 13.5,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),

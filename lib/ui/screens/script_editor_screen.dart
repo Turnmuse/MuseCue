@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musecue/models/script_model.drift.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/providers/script_provider.dart';
 import 'package:musecue/services/script_service.dart';
@@ -154,11 +155,13 @@ class _ScriptEditorScreenState extends ConsumerState<ScriptEditorScreen> {
     ref.invalidate(prompterProvider);
     ref.invalidate(liveSettingsVisibleProvider);
     await context.push("/teleprompter");
-    await applyHomeOrientation();
-    await SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
+    if (PlatformCapabilities.isMobile) {
+      await applyHomeOrientation();
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: SystemUiOverlay.values,
+      );
+    }
   }
 
   @override
@@ -176,10 +179,17 @@ class _ScriptEditorScreenState extends ConsumerState<ScriptEditorScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xFF090B10),
         body: SafeArea(
+          top: !PlatformCapabilities.isMacOS,
           child: Column(
             children: [
+              const DesktopTitlebarStrip(),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  PlatformCapabilities.isMacOS ? 4 : 10,
+                  16,
+                  10,
+                ),
                 child: Row(
                   children: [
                     _GlowCircleButton(

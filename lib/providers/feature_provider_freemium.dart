@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/disabled_feature_screen_state.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/app_features.dart';
 import 'package:musecue/providers/banner_provider.dart';
 import 'package:musecue/providers/feature_provider.dart';
@@ -22,6 +23,9 @@ class FeaturesFreemium extends Features {
 
   @override
   Future<bool> bootstrap() async {
+    if (!PlatformCapabilities.isMobile) {
+      return true;
+    }
     _sub ??= _iap.purchaseStream.listen(
       (details) => unawaited(_onPurchaseUpdate(details)),
       onError: (error) {

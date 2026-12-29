@@ -9,6 +9,11 @@ import 'package:musecue/features/voice_follow/ui/model_manager_screen.dart';
 import 'package:musecue/features/voice_follow/ui/voice_command_settings_screen.dart';
 import 'package:musecue/features/web_remote/providers/web_remote_provider.dart';
 import 'package:musecue/features/web_remote/ui/web_remote_screen.dart';
+import 'package:musecue/platform/desktop_window_preferences.dart';
+import 'package:musecue/platform/desktop_window_service.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
+import 'package:musecue/providers/prompter_provider.dart';
+import 'package:musecue/providers/prompter_settings_history_provider.dart';
 import 'package:musecue/providers/settings_provider.dart';
 import 'package:musecue/ui/theme/musecue_design.dart';
 import 'package:musecue/ui/widgets/app_settings.dart';
@@ -118,9 +123,16 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                         feature: Feature.scrollSpeed,
                         value: scrollMode,
                         displayText: "滚动模式",
-                        onValueChanged: (updatedMode) => ref
-                            .read(scrollModeProvider.notifier)
-                            .setMode(updatedMode),
+                        onValueChanged: (updatedMode) {
+                          if (widget.embedded) {
+                            ref
+                                .read(prompterSettingsHistoryProvider.notifier)
+                                .recordBeforeChange('滚动模式');
+                          }
+                          ref
+                              .read(scrollModeProvider.notifier)
+                              .setMode(updatedMode);
+                        },
                         values: const [
                           ("自动匀速滚动", PrompterScrollMode.autoScroll),
                           ("声音分贝触发滚动", PrompterScrollMode.voiceVolume),
@@ -196,13 +208,45 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                         ),
                         feature: Feature.scrollSpeed,
                         enabled: !isVoiceFollow,
-                        value: prompterConfig.scrollSpeed,
+                        value: () {
+                          if (PlatformCapabilities.supportsDesktopWindowControls) {
+                            final dw = ref.watch(desktopWindowProvider);
+                            if (dw.isInPrompterView &&
+                                dw.mode != DesktopWindowMode.normal) {
+                              return dw.activeProfile.scrollSpeed ??
+                                  prompterConfig.scrollSpeed;
+                            }
+                          }
+                          return prompterConfig.scrollSpeed;
+                        }(),
                         displayText: context.tr(
                           "SettingsScreen.ScrollSettings.DefaultScrollSpeed",
                         ),
-                        onValueChanged: (updatedValue) => ref
-                            .read(settingsProvider.notifier)
-                            .setScrollSpeed(updatedValue),
+                        onValueChanged: (updatedValue) {
+                          if (widget.embedded) {
+                            ref
+                                .read(prompterSettingsHistoryProvider.notifier)
+                                .recordBeforeChange('滚动速度');
+                          }
+                          if (PlatformCapabilities.supportsDesktopWindowControls) {
+                            final dw = ref.read(desktopWindowProvider);
+                            if (dw.isInPrompterView &&
+                                dw.mode != DesktopWindowMode.normal) {
+                              ref
+                                  .read(prompterProvider.notifier)
+                                  .setSpeed(updatedValue);
+                              ref
+                                  .read(desktopWindowProvider.notifier)
+                                  .saveModeReadingOverride(
+                                    scrollSpeed: updatedValue,
+                                  );
+                              return;
+                            }
+                          }
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setScrollSpeed(updatedValue);
+                        },
                         min: kPrompterMinSpeed,
                         max: kPrompterMaxSpeed,
                         stepSize: .1,
@@ -220,9 +264,16 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                         displayText: context.tr(
                           "SettingsScreen.ScrollSettings.CountdownTimer",
                         ),
-                        onValueChanged: (updatedValue) => ref
-                            .read(settingsProvider.notifier)
-                            .setCountdownDuration(updatedValue),
+                        onValueChanged: (updatedValue) {
+                          if (widget.embedded) {
+                            ref
+                                .read(prompterSettingsHistoryProvider.notifier)
+                                .recordBeforeChange('开拍倒计时');
+                          }
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setCountdownDuration(updatedValue);
+                        },
                         min: 0,
                         max: 60,
                         stepSize: 1,
@@ -254,9 +305,16 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                         displayText: context.tr(
                           "SettingsScreen.ScrollSettings.VoiceActivationThreshold",
                         ),
-                        onValueChanged: (updatedValue) => ref
-                            .read(settingsProvider.notifier)
-                            .setVoiceActivationThreshold(updatedValue),
+                        onValueChanged: (updatedValue) {
+                          if (widget.embedded) {
+                            ref
+                                .read(prompterSettingsHistoryProvider.notifier)
+                                .recordBeforeChange('分贝阈值');
+                          }
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setVoiceActivationThreshold(updatedValue);
+                        },
                         min: -60,
                         max: 0,
                         stepSize: 1,
@@ -270,7 +328,7 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                           "SettingsScreen.ScrollSettings.VoiceActivationDevices",
                         ),
                         feature: Feature.voiceActivation,
-                        enabled: isVoiceVolume,
+                        enabled: isVoiceVolume || isVoiceFollow,
                         value: prompterConfig.voiceActivationDevice,
                         displayText: context.tr(
                           "SettingsScreen.ScrollSettings.VoiceActivationDevices",
@@ -324,44 +382,47 @@ class _ScrollSettingsScreenState extends ConsumerState<ScrollSettingsScreen> {
                   ),
                 ),
 
-                // Group 3: LAN Web Remote quick access
-                const MuseCueSectionHeader('电脑遥控'),
-                MuseCueCard(
-                  borderColor: webRemote.isRunning
-                      ? MuseCueColors.success.withAlpha(90)
-                      : MuseCueColors.borderSubtle,
-                  child: ListTile(
-                    leading: MuseCueIconBadge(
-                      icon: Icons.devices_rounded,
-                      color: webRemote.isRunning
-                          ? MuseCueColors.success
-                          : MuseCueColors.accentSky,
-                    ),
-                    title: const Text(
-                      '局域网网页遥控',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      webRemote.isRunning
-                          ? '${webRemote.primaryUrl ?? ''} · ${webRemote.connectedClients} 台已连接'
-                          : '开启后用任意电脑键盘操控提词器',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Switch(
-                      value: webRemote.isRunning,
-                      onChanged: webRemote.isBusy
-                          ? null
-                          : (_) => ref.read(webRemoteProvider.notifier).toggle(),
-                    ),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const WebRemoteScreen(),
+                // Group 3: LAN Web Remote (Director Mode) quick access inside live sidebar only
+                if (widget.embedded) ...[
+                  const MuseCueSectionHeader('导演模式遥控'),
+                  MuseCueCard(
+                    borderColor: webRemote.isRunning
+                        ? MuseCueColors.success.withAlpha(90)
+                        : MuseCueColors.borderSubtle,
+                    child: ListTile(
+                      leading: MuseCueIconBadge(
+                        icon: Icons.devices_rounded,
+                        color: webRemote.isRunning
+                            ? MuseCueColors.success
+                            : MuseCueColors.accentSky,
+                      ),
+                      title: const Text(
+                        '局域网导演遥控',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        webRemote.isRunning
+                            ? '${webRemote.primaryUrl ?? ''} · ${webRemote.connectedClients} 台已连接'
+                            : '任意手机、平板或电脑浏览器遥控与传稿',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Switch(
+                        value: webRemote.isRunning,
+                        onChanged: webRemote.isBusy
+                            ? null
+                            : (_) =>
+                                  ref.read(webRemoteProvider.notifier).toggle(),
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const WebRemoteScreen(),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             );
 

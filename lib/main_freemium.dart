@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:talker_riverpod_logger/talker_riverpod_logger.dart';
 import 'package:musecue/core/app_bootstrap.dart';
 import 'package:musecue/core/constants.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/feature_provider_freemium.dart';
 import 'package:musecue/providers/talker_provider.dart';
@@ -12,13 +13,15 @@ import 'package:musecue/teleprompter_app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      systemNavigationBarColor: Colors.transparent,
-      statusBarColor: Colors.transparent,
-    ),
-  );
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  if (PlatformCapabilities.isMobile) {
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        systemNavigationBarColor: Colors.transparent,
+        statusBarColor: Colors.transparent,
+      ),
+    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
   await el.EasyLocalization.ensureInitialized();
 
   final talker = await createTalker();

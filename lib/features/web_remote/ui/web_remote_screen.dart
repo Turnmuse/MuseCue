@@ -42,7 +42,7 @@ class WebRemoteScreen extends ConsumerWidget {
                         : MuseCueColors.accentSky,
                   ),
                   title: const Text(
-                    '开启局域网电脑遥控',
+                    '开启局域网导演遥控',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
@@ -51,8 +51,8 @@ class WebRemoteScreen extends ConsumerWidget {
                   ),
                   subtitle: Text(
                     state.isRunning
-                        ? '服务运行中 · 已连接 ${state.connectedClients} 台电脑'
-                        : '任意 Windows / Mac / Linux 浏览器免安装直连',
+                        ? '服务运行中 · 已连接 ${state.connectedClients} 台遥控设备'
+                        : '手机、平板或电脑浏览器免安装直连提词机',
                     style: TextStyle(
                       color: state.isRunning
                           ? const Color(0xFF34D399)
@@ -73,7 +73,7 @@ class WebRemoteScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '在电脑浏览器输入以下地址（需与手机在同一 Wi-Fi 或热点）：',
+                          '在任意手机 / 平板 / 电脑浏览器输入以下地址（需与当前提词机在同一 Wi-Fi 或热点）：',
                           style: TextStyle(
                             color: MuseCueColors.textSecondary,
                             fontSize: 12,
@@ -181,7 +181,7 @@ class WebRemoteScreen extends ConsumerWidget {
           ),
 
           // 2. Keyboard Shortcut Reference
-          const MuseCueSectionHeader('电脑键盘快捷键一览'),
+          const MuseCueSectionHeader('导演端键盘快捷键一览'),
           MuseCueCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -208,9 +208,9 @@ class WebRemoteScreen extends ConsumerWidget {
           MuseCueCard(
             padding: const EdgeInsets.all(14),
             child: Text(
-              '1. 确保手机与电脑连在同一个 Wi-Fi，或用手机开热点给电脑连接。\n'
-              '2. 开启开关后保持后台运行，直接回到首页或进入提词页即可生效。\n'
-              '3. 电脑网页端同时支持直接粘贴/编辑文稿并一键同步到手机，编辑文字时会自动暂停键盘快捷键防误触，按 Esc 键即可恢复遥控。',
+              '1. 确保当前提词机（手机/电脑）与遥控设备连在同一个 Wi-Fi，或使用热点直连。\n'
+              '2. 开启开关后保持运行，回到首页或进入提词页即可生效。\n'
+              '3. 网页端同时支持直接粘贴/编辑文稿并一键同步到提词器，编辑文字时会自动暂停键盘快捷键防误触，按 Esc 键即可恢复遥控。',
               style: TextStyle(
                 color: Colors.white.withAlpha(175),
                 fontSize: 12.5,

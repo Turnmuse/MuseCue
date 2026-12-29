@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tief_weave/markdown.dart';
+import 'package:musecue/core/constants.dart';
 import 'package:musecue/core/control_buttons.dart';
 import 'package:musecue/providers/prompter_config.dart';
 import 'package:musecue/providers/settings_provider.dart';
@@ -93,6 +94,12 @@ class Prompter extends _$Prompter {
 
   void setSideMargin(double sideMargin) =>
       _mutateConfig((config) => config.copyWith(sideMargin: sideMargin));
+
+  void setFontSize(double fontSize) => _mutateConfig(
+    (config) => config.copyWith(
+      fontSize: fontSize.clamp(kPrompterMinFontSize, kPrompterMaxFontSize),
+    ),
+  );
 
   void increaseFontSize(double amount) =>
       _mutateConfig((config) => config.adjustFontSize(amount));

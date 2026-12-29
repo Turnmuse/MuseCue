@@ -1,0 +1,15 @@
+name: musecue_core
+description: Pure-Dart headless core for MuseCue (ASR model catalog, mirror fallback downloader, device profiler, facade DTOs, and MCP JSON-RPC handler).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  archive: ^4.7.1
+  meta: ^1.16.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

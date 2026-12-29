@@ -19,9 +19,10 @@
 
 <p align="center">
   <a href="https://github.com/Turnmuse/MuseCue/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=Download%20Android%20APK&color=6366F1&style=for-the-badge" alt="Download Android APK" />
+    <img src="https://img.shields.io/github/v/release/Turnmuse/MuseCue?label=Download%20macOS%20%2F%20Windows%20%2F%20Android&color=6366F1&style=for-the-badge" alt="Download MuseCue" />
   </a>
   <img src="https://img.shields.io/badge/100%25%20Offline-Privacy%20First-10B981?style=for-the-badge" alt="100% Offline" />
+  <img src="https://img.shields.io/badge/Platforms-macOS%20%7C%20Windows%20%7C%20Android-0EA5E9?style=for-the-badge" alt="macOS | Windows | Android" />
   <img src="https://img.shields.io/badge/Languages-6%20Supported-0EA5E9?style=for-the-badge" alt="6 Languages" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-Non--Commercial%20Only-EF4444?style=for-the-badge" alt="Non-Commercial License" />
@@ -55,7 +56,7 @@
 
 > **All teleprompter essentials included**: custom font size/family/line height, automatic orientation handling, beam-splitter X/Y mirroring, countdown & elapsed timer, auto-saving script library with search & `.txt`/`.md` import, and a live side-panel overlay for real-time tuning without leaving the prompter.
 
-On top of the essentials, **MuseCue** delivers 8 standout capabilities built for real-world speaking:
+On top of the essentials, **MuseCue** delivers 10 standout capabilities built for real-world speaking:
 
 | Highlight                                  | What It Solves & Why It Stands Out                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | :----------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,6 +68,8 @@ On top of the essentials, **MuseCue** delivers 8 standout capabilities built for
 | **6. Focused Markdown & Chapter Banner**   | Intentionally focused on the 4 most useful cues for speaking — keeping the prompter clean and distraction-free:<br>• `# Headings`: Section dividers (pairs with the floating **Current Chapter Banner** for long-form talks)<br>• `**Bold**`: Key takeaways, punchlines, and emphasis words (with a subtle matching tint so they stand out cleanly)<br>• `*Italic*`: Delivery cues, tone reminders, or pauses (e.g. *smile, pause 2s*)<br>• `__Underline__`: Proper nouns, numbers, or tricky transitions<br><sub>Note: Complex elements like tables, images, or raw HTML are intentionally omitted so the screen stays calm and readable. Have another syntax you need? Open an Issue and we'll gladly consider adding it!</sub> |
 | **7. Rich Reading Aids**                   | Fine-tune a resizable **reading guide box**, top/bottom **fade focus masks**, and fully customizable background and text colors for studios, outdoors, or beam-splitter rigs.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **8. Config Presets & Export / Import**    | Save multiple setting presets or export your entire configuration to a portable file. Switching phones or syncing a second device takes one tap — no re-tuning from scratch.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **9. Native PC Desktop Experience (macOS & Windows)** | Built for screen recording, livestreams, and video calls without sacrificing mobile support:<br>• **Three Desktop Window Modes**: **Standard**, **Free Floating** (translucent, resizable anywhere), and **Top-Docked** (locks directly beneath your webcam so your gaze stays on-camera; supports MacBook notch-wrapping on macOS and top-center docking on Windows), with independent saved window bounds and per-mode reading/scrolling overrides.<br>• **Screen-Capture Invisible & Click-Through**: Hide the prompter from OBS, Zoom, Teams, or Tencent Meeting screen shares (`sharingType = .none` on macOS / `WDA_EXCLUDEFROMCAPTURE` on Windows), and toggle mouse click-through with global hotkeys (`Cmd/Ctrl+Shift+Space/P/H/M`) so you can operate apps right behind the script.<br>• **Desktop Ergonomics**: Integrated dark titlebar, hover-to-reveal controls, live parameter Undo (`Cmd/Ctrl+Z`), List/Grid script library view, resilient multi-mirror model downloads + desktop Paraformer flagship model, and full cross-platform Director Mode. |
+| **10. Built-in Local MCP Server (AI Control)** | Enable the loopback-only MCP server (`http://127.0.0.1:8766/mcp`, plus optional stdio bridge `bin/musecue_mcp_bridge.dart`) so AI assistants can create/edit scripts, tune prompter settings, control playback & exact scroll position, and switch desktop window modes. |
 
 ---
 
@@ -93,11 +96,16 @@ MuseCue currently supports **6 interface languages** (100% localized):
 
 ## Download
 
-1. Open the [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) page.
-2. Download `MuseCue-v1.0.0-android-arm64-v8a.apk` (~43 MB, compatible with almost all modern 64-bit Android devices) and install it.
+Open the [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/latest) page and download the package for your platform:
+
+| Platform | Package | Notes |
+| :------- | :------ | :---- |
+| **macOS** | `MuseCue-v1.1.0-macos.zip` | Unzip and drag `MuseCue.app` to Applications. For first launch on unsigned builds, right-click → Open (or run `xattr -cr /Applications/MuseCue.app`). |
+| **Windows (x64)** | `MuseCue-v1.1.0-windows-x64.zip` | Unzip and run `musecue.exe`. Supports Standard, Translucent Floating, Top-Docked, Capture-Exclusion, and Click-Through window modes. |
+| **Android (arm64-v8a)** | `MuseCue-v1.0.0-android-arm64-v8a.apk` | Compatible with almost all modern 64-bit Android devices (~43 MB). |
 
 > **Looking for another platform or architecture?**  
-> In this early release stage, we are prioritizing the most common **Android (`arm64-v8a`)** build rather than pre-packaging every platform. If you need **32-bit Android (`armeabi-v7a`), iOS, macOS, Windows, or Linux** builds, please open a request in [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues) — the developer will happily package it for you!
+> If you need **32-bit Android (`armeabi-v7a`), iOS, or Linux** builds, please open a request in [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues)!
 
 ---
 

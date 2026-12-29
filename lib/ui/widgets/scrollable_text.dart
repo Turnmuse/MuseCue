@@ -306,7 +306,8 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
     final mediaHeight = MediaQuery.of(context).size.height;
     final mediaWidth = MediaQuery.of(context).size.width;
     final renderWidth = mediaWidth - widget.sideMargin * 2;
-    _topPadding = mediaHeight;
+    final topPadding = mediaHeight * 0.28;
+    _topPadding = topPadding;
 
     if (!markdownEnabled || !showCurrentChapter) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -344,7 +345,7 @@ class _ScrollableTextState extends ConsumerState<ScrollableText>
           controller: widget.controller.scrollController,
           padding: EdgeInsets.fromLTRB(
             widget.sideMargin,
-            mediaHeight,
+            topPadding,
             widget.sideMargin,
             0,
           ),

@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:musecue/core/constants.dart';
+import 'package:musecue/features/mcp/mcp_provider.dart';
+import 'package:musecue/platform/desktop_window_service.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 import 'package:musecue/providers/banner_provider.dart';
 import 'package:musecue/providers/database_provider.dart';
 import 'package:musecue/providers/feature_provider.dart';
@@ -25,6 +28,12 @@ class _TeleprompterAppState extends ConsumerState<TeleprompterApp> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (PlatformCapabilities.isDesktop) {
+        // Initialize desktop window preferences & local MCP server once without
+        // triggering full MaterialApp rebuilds on window resize or tool calls.
+        ref.read(desktopWindowProvider);
+        ref.read(mcpServerProvider);
+      }
       final talker = ref.read(talkerProvider);
 
       final res = await ref.read(featuresProvider.notifier).bootstrap();

@@ -78,7 +78,7 @@ class _VerticalMarginBox extends StatelessWidget {
                       : Alignment.topCenter,
                   colors: [
                     color.withValues(alpha: 0),
-                    color.withValues(alpha: 1),
+                    color,
                   ],
                   stops: [0.0, fade.clamp(0.0, 1.0)],
                 ),

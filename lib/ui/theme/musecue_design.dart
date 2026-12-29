@@ -2,7 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musecue/platform/desktop_window_service.dart';
+import 'package:musecue/platform/platform_capabilities.dart';
 
 /// Returns true on phone-sized Android/iOS handsets (shortest logical side < 600dp).
 /// Tablets and desktop platforms return false so they retain free rotation.
@@ -45,8 +48,51 @@ abstract final class MuseCueColors {
   static Color textMuted = Colors.white.withAlpha(105);
 }
 
+/// Adaptive border radii & spacing tokens: crisp desktop geometry on
+/// macOS/Windows while preserving rounded mobile aesthetics on Android/iOS.
+abstract final class MuseCueMetrics {
+  static double get cardRadius => PlatformCapabilities.isDesktop ? 10.0 : 18.0;
+  static double get homeCardRadius =>
+      PlatformCapabilities.isDesktop ? 12.0 : 24.0;
+  static double get inputRadius => PlatformCapabilities.isDesktop ? 8.0 : 18.0;
+  static double get buttonRadius => PlatformCapabilities.isDesktop ? 8.0 : 12.0;
+  static double get dialogRadius =>
+      PlatformCapabilities.isDesktop ? 12.0 : 20.0;
+  static double get iconBadgeRadius =>
+      PlatformCapabilities.isDesktop ? 7.0 : 10.0;
+}
+
+/// Slim draggable dark titlebar strip rendered on macOS normal windows so the
+/// native traffic lights blend seamlessly into MuseCue's dark UI without
+/// overlapping back buttons or page titles.
+class DesktopTitlebarStrip extends ConsumerWidget {
+  final Color? backgroundColor;
+
+  const DesktopTitlebarStrip({super.key, this.backgroundColor});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!PlatformCapabilities.isMacOS) return const SizedBox.shrink();
+    final win = ref.watch(desktopWindowProvider);
+    if (win.isInPrompterView && win.mode.name != 'normal') {
+      return const SizedBox.shrink();
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onPanStart: (_) =>
+          ref.read(desktopWindowProvider.notifier).startWindowDrag(),
+      child: Container(
+        height: 28,
+        width: double.infinity,
+        color: backgroundColor ?? Colors.transparent,
+      ),
+    );
+  }
+}
+
 /// Unified dark theme scoped to Settings, Model Manager, and Live Settings Panel.
 ThemeData buildMuseCueDarkTheme(BuildContext context) {
+  final isDesktop = PlatformCapabilities.isDesktop;
   final base = ThemeData.dark(useMaterial3: true);
   final scheme = ColorScheme.dark(
     primary: MuseCueColors.accentIndigo,
@@ -63,6 +109,8 @@ ThemeData buildMuseCueDarkTheme(BuildContext context) {
 
   return base.copyWith(
     colorScheme: scheme,
+    visualDensity:
+        isDesktop ? VisualDensity.compact : VisualDensity.standard,
     scaffoldBackgroundColor: MuseCueColors.canvas,
     canvasColor: MuseCueColors.card,
     cardColor: MuseCueColors.card,
@@ -74,30 +122,35 @@ ThemeData buildMuseCueDarkTheme(BuildContext context) {
       scrolledUnderElevation: 0,
       foregroundColor: Colors.white,
       centerTitle: false,
-      titleTextStyle: const TextStyle(
+      toolbarHeight: isDesktop ? 44 : 56,
+      titleTextStyle: TextStyle(
         color: Colors.white,
-        fontSize: 18,
+        fontSize: isDesktop ? 15.5 : 18,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
       ),
-      iconTheme: const IconThemeData(color: Colors.white, size: 22),
+      iconTheme: IconThemeData(color: Colors.white, size: isDesktop ? 19 : 22),
     ),
     listTileTheme: ListTileThemeData(
       iconColor: Colors.white.withAlpha(200),
       textColor: MuseCueColors.textPrimary,
       titleTextStyle: TextStyle(
         color: MuseCueColors.textPrimary,
-        fontSize: 14.5,
+        fontSize: isDesktop ? 13.5 : 14.5,
         fontWeight: FontWeight.w500,
       ),
       subtitleTextStyle: TextStyle(
         color: MuseCueColors.textSecondary,
-        fontSize: 12,
+        fontSize: isDesktop ? 11.5 : 12,
         height: 1.35,
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      minVerticalPadding: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      contentPadding: isDesktop
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 1)
+          : const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      minVerticalPadding: isDesktop ? 4 : 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MuseCueMetrics.cardRadius),
+      ),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -119,25 +172,25 @@ ThemeData buildMuseCueDarkTheme(BuildContext context) {
       inactiveTrackColor: Colors.white.withAlpha(28),
       thumbColor: Colors.white,
       overlayColor: MuseCueColors.accentIndigo.withAlpha(45),
-      trackHeight: 3.5,
-      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7.5),
-      overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
+      trackHeight: isDesktop ? 3.0 : 3.5,
+      thumbShape: RoundSliderThumbShape(enabledThumbRadius: isDesktop ? 6.5 : 7.5),
+      overlayShape: RoundSliderOverlayShape(overlayRadius: isDesktop ? 13 : 15),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: const Color(0xFF141826),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(MuseCueMetrics.dialogRadius),
         side: BorderSide(color: Colors.white.withAlpha(24)),
       ),
-      titleTextStyle: const TextStyle(
+      titleTextStyle: TextStyle(
         color: Colors.white,
-        fontSize: 17,
+        fontSize: isDesktop ? 15.5 : 17,
         fontWeight: FontWeight.w700,
       ),
       contentTextStyle: TextStyle(
         color: Colors.white.withAlpha(190),
-        fontSize: 14,
+        fontSize: isDesktop ? 13 : 14,
         height: 1.45,
       ),
     ),
@@ -146,37 +199,50 @@ ThemeData buildMuseCueDarkTheme(BuildContext context) {
         backgroundColor: MuseCueColors.accentIndigo,
         foregroundColor: Colors.white,
         elevation: 0,
-        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: TextStyle(
+          fontSize: isDesktop ? 13 : 13.5,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MuseCueMetrics.buttonRadius),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: Colors.white,
         side: BorderSide(color: Colors.white.withAlpha(36)),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: TextStyle(
+          fontSize: isDesktop ? 12.5 : 13,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MuseCueMetrics.buttonRadius),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: Colors.white.withAlpha(200),
-        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+        textStyle: TextStyle(
+          fontSize: isDesktop ? 13 : 13.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: MuseCueColors.cardElevated,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MuseCueMetrics.inputRadius),
         borderSide: BorderSide(color: Colors.white.withAlpha(26)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MuseCueMetrics.inputRadius),
         borderSide: BorderSide(color: Colors.white.withAlpha(24)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MuseCueMetrics.inputRadius),
         borderSide: const BorderSide(
           color: MuseCueColors.accentIndigo,
           width: 1.4,
@@ -203,25 +269,22 @@ class MuseCuePageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = PlatformCapabilities.isDesktop;
+    final contentBody = isDesktop
+        ? Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: body,
+            ),
+          )
+        : body;
+
     return Theme(
       data: buildMuseCueDarkTheme(context),
       child: Scaffold(
         backgroundColor: MuseCueColors.canvas,
         extendBodyBehindAppBar: false,
-        appBar: AppBar(
-          leading: Navigator.of(context).canPop()
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                )
-              : null,
-          title: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          actions: actions,
-        ),
         floatingActionButton: floatingActionButton,
         body: Stack(
           children: [
@@ -244,7 +307,51 @@ class MuseCuePageScaffold extends StatelessWidget {
                 ),
               ),
             ),
-            SafeArea(top: false, child: body),
+            Column(
+              children: [
+                const DesktopTitlebarStrip(),
+                SafeArea(
+                  bottom: false,
+                  top: !PlatformCapabilities.isMacOS,
+                  child: SizedBox(
+                    height: isDesktop ? 44 : 56,
+                    child: Row(
+                      children: [
+                        if (Navigator.of(context).canPop())
+                          IconButton(
+                            icon: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: isDesktop ? 16 : 19,
+                              color: Colors.white,
+                            ),
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          )
+                        else
+                          const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: isDesktop ? 15.5 : 18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                        ...?actions,
+                        const SizedBox(width: 6),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: SafeArea(top: false, child: contentBody),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -267,11 +374,11 @@ class MuseCueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: MuseCueColors.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
+    return Material(
+      color: MuseCueColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MuseCueMetrics.cardRadius),
+        side: BorderSide(
           color: borderColor ?? MuseCueColors.borderSubtle,
           width: 1,
         ),
@@ -350,7 +457,7 @@ class MuseCueIconBadge extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: color.withAlpha(34),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MuseCueMetrics.iconBadgeRadius),
         border: Border.all(color: color.withAlpha(65), width: 0.8),
       ),
       child: Icon(icon, color: color, size: iconSize),

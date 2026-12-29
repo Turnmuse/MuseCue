@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:musecue/core/app_diagnostics.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:musecue/features/voice_follow/engine/sherpa_onnx_engine.dart';
@@ -244,6 +245,7 @@ class ScrollModeNotifier extends Notifier<PrompterScrollMode> {
 final scrollModeProvider =
     NotifierProvider<ScrollModeNotifier, PrompterScrollMode>(
       ScrollModeNotifier.new,
+      dependencies: [settingsProvider],
     );
 
 /// State of the offline ASR Model Manager.
@@ -257,18 +259,37 @@ class ModelManagerState {
   final double downloadProgress;
   final String statusMessage;
   final String? errorMessage;
+  final Map<String, int> remoteSizeBytes;
 
   const ModelManagerState({
     this.isLoading = true,
     this.deviceProfile,
-    this.allModels = kBuiltInAsrModels,
+    this.allModels = const [],
     this.installedIds = const {},
     this.selectedModelId,
     this.activeDownloadModelId,
     this.downloadProgress = 0.0,
     this.statusMessage = '',
     this.errorMessage,
+    this.remoteSizeBytes = const {},
   });
+
+  int displaySizeMB(AsrModelInfo model) {
+    final probed = remoteSizeBytes[model.id];
+    if (probed != null && probed > 0) {
+      return (probed / (1024 * 1024)).round();
+    }
+    return model.approxSizeMB;
+  }
+
+  AsrModelInfo? get activeDownloadModel {
+    final id = activeDownloadModelId;
+    if (id == null) return null;
+    for (final m in allModels) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
 
   AsrModelInfo? get selectedModel {
     if (selectedModelId == null) return null;
@@ -293,6 +314,7 @@ class ModelManagerState {
     String? statusMessage,
     String? errorMessage,
     bool clearError = false,
+    Map<String, int>? remoteSizeBytes,
   }) {
     return ModelManagerState(
       isLoading: isLoading ?? this.isLoading,
@@ -308,17 +330,19 @@ class ModelManagerState {
       downloadProgress: downloadProgress ?? this.downloadProgress,
       statusMessage: statusMessage ?? this.statusMessage,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      remoteSizeBytes: remoteSizeBytes ?? this.remoteSizeBytes,
     );
   }
 }
 
 class ModelManagerNotifier extends Notifier<ModelManagerState> {
   final _service = ModelManagerService();
+  final Set<String> _probedModelIds = {};
 
   @override
   ModelManagerState build() {
     Future.microtask(refresh);
-    return const ModelManagerState();
+    return ModelManagerState(allModels: kBuiltInAsrModels);
   }
 
   Future<void> refresh() async {
@@ -338,6 +362,7 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       }
     }
 
+    // Preserve active download progress/status across page switches & refreshes.
     state = state.copyWith(
       isLoading: false,
       deviceProfile: profile,
@@ -345,8 +370,27 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       installedIds: installed,
       selectedModelId: selected,
       clearSelectedModel: selected == null,
-      clearError: true,
+      clearError: state.activeDownloadModelId == null,
     );
+
+    unawaited(_probeMissingRemoteSizes(all));
+  }
+
+  Future<void> _probeMissingRemoteSizes(List<AsrModelInfo> models) async {
+    for (final m in models) {
+      if (m.isCustomImported || _probedModelIds.contains(m.id)) continue;
+      _probedModelIds.add(m.id);
+      final bytes = await _service.probeRemoteSizeBytes(m);
+      if (bytes != null && bytes > 0) {
+        state = state.copyWith(
+          remoteSizeBytes: {...state.remoteSizeBytes, m.id: bytes},
+        );
+      }
+    }
+  }
+
+  void startDownloadInBackground(AsrModelInfo model) {
+    unawaited(downloadModel(model));
   }
 
   Future<void> selectModel(String modelId) async {
@@ -357,6 +401,11 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
 
   Future<void> downloadModel(AsrModelInfo model) async {
     if (state.activeDownloadModelId != null) return;
+    AppDiagnostics.instance.recordAction(
+      'model',
+      'download_start',
+      {'id': model.id, 'sizeMB': state.displaySizeMB(model)},
+    );
     state = state.copyWith(
       activeDownloadModelId: model.id,
       downloadProgress: 0.0,
@@ -373,12 +422,21 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       );
       await _service.setSelectedModelId(model.id);
       await refresh();
+      AppDiagnostics.instance.recordAction(
+        'model',
+        'download_done',
+        {'id': model.id},
+      );
       state = state.copyWith(
         clearActiveDownload: true,
         downloadProgress: 1.0,
         statusMessage: '已安装并启用：${model.name}',
       );
     } catch (e) {
+      AppDiagnostics.instance.recordWarning(
+        'model',
+        'download_failed id=${model.id}: $e',
+      );
       state = state.copyWith(
         clearActiveDownload: true,
         errorMessage: '下载/安装失败：$e',
@@ -601,7 +659,7 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
       final modelDir = await ModelManagerService().getModelDir(selected.id);
       // Scheme A (offline Isolate). Future Scheme B (CloudAsrEngine) implements
       // the exact same SpeechRecognizerEngine interface.
-      final engine = SherpaOnnxEngine(modelDir: modelDir, numThreads: 4);
+      final engine = SherpaOnnxEngine(modelDir: modelDir);
       await engine.initialize();
 
       _matcher = SegmentMatcher(segments)
@@ -614,11 +672,31 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
 
       _eventSub = engine.events.listen(_handleRecognitionEvent);
 
+      InputDevice? selectedDevice;
+      final configuredDeviceId =
+          ref.read(settingsProvider).value?.config.voiceActivationDevice;
+      if (configuredDeviceId != null &&
+          configuredDeviceId.isNotEmpty &&
+          configuredDeviceId != 'default') {
+        try {
+          final devices = await recorder.listInputDevices();
+          for (final d in devices) {
+            if (d.id == configuredDeviceId) {
+              selectedDevice = d;
+              break;
+            }
+          }
+        } catch (_) {
+          // Fall back to system default microphone if enumeration fails.
+        }
+      }
+
       final pcmStream = await recorder.startStream(
-        const RecordConfig(
+        RecordConfig(
           encoder: AudioEncoder.pcm16bits,
           sampleRate: 16000,
           numChannels: 1,
+          device: selectedDevice,
         ),
       );
 
@@ -633,7 +711,16 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
         totalSegments: segments.length,
         message: '语音跟随已就绪',
       );
+      AppDiagnostics.instance.recordAction(
+        'voice_follow',
+        'listening',
+        {'model': selected.id, 'segments': segments.length},
+      );
     } catch (e) {
+      AppDiagnostics.instance.recordWarning(
+        'voice_follow',
+        'start_failed: $e',
+      );
       await stop();
       state = VoiceFollowSessionState(
         status: VoiceFollowStatus.error,
@@ -744,4 +831,5 @@ class VoiceFollowSessionNotifier extends Notifier<VoiceFollowSessionState> {
 final voiceFollowSessionProvider =
     NotifierProvider<VoiceFollowSessionNotifier, VoiceFollowSessionState>(
       VoiceFollowSessionNotifier.new,
+      dependencies: [settingsProvider],
     );

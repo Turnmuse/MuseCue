@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:musecue/core/app_diagnostics.dart';
 import 'package:musecue/core/disabled_feature_screen_state.dart';
 import 'package:musecue/providers/feature_provider.dart';
 import 'package:musecue/providers/theme_provider.dart';
@@ -25,6 +26,7 @@ class MuseCueRouter extends _$MuseCueRouter {
   GoRouter build() {
     return GoRouter(
       initialLocation: '/',
+      observers: [MuseCueRouteObserver()],
       routes: [
         GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
         GoRoute(

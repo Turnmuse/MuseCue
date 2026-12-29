@@ -1,0 +1,151 @@
+name: Release Desktop (macOS & Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.1.0)'
+        required: true
+        default: 'v1.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS Release
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.2'
+          cache: true
+
+      - name: Enable macOS desktop & install dependencies
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+
+      - name: Build macOS Release app
+        run: flutter build macos --release
+
+      - name: Package macOS zip
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/macos/Build/Products/Release/MuseCue.app \
+            "MuseCue-${{ steps.meta.outputs.tag }}-macos.zip"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-release
+          path: MuseCue-*-macos.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows x64 Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "tag=${{ github.event.inputs.tag }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            "tag=$env:GITHUB_REF_NAME" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.2'
+          cache: true
+
+      - name: Enable Windows desktop & install dependencies
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+
+      - name: Build Windows Release
+        run: flutter build windows --release
+
+      - name: Package Windows x64 zip
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $stage = Join-Path $env:RUNNER_TEMP "MuseCue-win-stage\MuseCue"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path "build\windows\x64\runner\Release\*" -Destination $stage -Recurse -Force
+          Compress-Archive -Path $stage -DestinationPath "MuseCue-$tag-windows-x64.zip" -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: MuseCue-*-windows-x64.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish Release with macOS & Windows packages
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: MuseCue ${{ steps.meta.outputs.tag }} (macOS & Windows)
+          generate_release_notes: true
+          body: |
+            ## MuseCue Desktop Release (macOS & Windows)
+
+            ### Downloads / 下载说明
+            - **macOS**: `MuseCue-${{ steps.meta.outputs.tag }}-macos.zip` — Unzip and move `MuseCue.app` to Applications. For first launch on unsigned builds, right-click → Open (or run `xattr -cr /Applications/MuseCue.app`).
+            - **Windows (x64)**: `MuseCue-${{ steps.meta.outputs.tag }}-windows-x64.zip` — Unzip and run `MuseCue\musecue.exe`.
+
+            ### Highlights / 本次更新亮点
+            - **PC Desktop Window Modes (macOS & Windows)**: Standard, Translucent Free Floating, and Top-Docked (MacBook notch-wrapping on macOS & top-center docking on Windows) with per-mode saved window geometry and independent reading/scrolling settings.
+            - **Screen-Capture Exclusion & Click-Through**: Invisible in OBS / Zoom / Teams / Tencent Meeting screen sharing + mouse click-through with global hotkeys (`Cmd/Ctrl+Shift+Space/P/H/M`).
+            - **Resilient Multi-Mirror Model Downloads + Desktop Paraformer**: Multi-mirror China-friendly fallback + desktop flagship Paraformer model + background downloads.
+            - **Built-in Local MCP Server**: Localhost-only (`127.0.0.1:8766/mcp`) MCP server for AI script management, settings tuning, and precise scroll/window control.
+            - **UX & Stability**: Integrated dark titlebar, List/Grid script library view, live settings Undo (`Cmd/Ctrl+Z`), redesigned dark reading guide box, and diagnostic action/route logging.
+          files: release-assets/*

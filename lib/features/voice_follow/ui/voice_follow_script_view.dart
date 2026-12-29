@@ -563,7 +563,7 @@ class _VoiceFollowScriptViewState extends ConsumerState<VoiceFollowScriptView>
             controller: _scrollController,
             padding: EdgeInsets.fromLTRB(
               widget.sideMargin,
-              mediaHeight,
+              mediaHeight * 0.28,
               widget.sideMargin,
               0,
             ),

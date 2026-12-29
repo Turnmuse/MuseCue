@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:archive/archive.dart';
-import 'package:flutter/foundation.dart';
+import 'package:musecue_core/musecue_core.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:musecue/features/voice_follow/engine/sherpa_onnx_engine.dart';
-import 'package:musecue/features/voice_follow/models/asr_model_info.dart';
 
 const _kSelectedModelIdKey = 'voice_follow_selected_model_id';
 const _kCustomModelsKey = 'voice_follow_custom_models_json';
 
 class ModelManagerService {
+  final ModelDownloadService _downloader = ModelDownloadService();
+
   Future<Directory> getModelsRootDir() async {
     final appDir = await getApplicationSupportDirectory();
     final dir = Directory('${appDir.path}/asr_models');
@@ -26,6 +26,9 @@ class ModelManagerService {
     final root = await getModelsRootDir();
     return Directory('${root.path}/$modelId');
   }
+
+  Future<int?> probeRemoteSizeBytes(AsrModelInfo model) =>
+      _downloader.probeArchiveSizeBytes(model);
 
   Future<List<AsrModelInfo>> loadCustomModels() async {
     final prefs = await SharedPreferences.getInstance();
@@ -79,72 +82,32 @@ class ModelManagerService {
     return installed;
   }
 
-  /// Download and extract a built-in `.tar.bz2` model with progress callback [0.0..1.0].
+  /// Download and extract a built-in `.tar.bz2` model with ordered multi-mirror
+  /// China-friendly fallback via pure-Dart [ModelDownloadService].
   Future<void> downloadAndInstallModel(
     AsrModelInfo model, {
     required void Function(double progress, String statusText) onProgress,
   }) async {
     final targetDir = await getModelDir(model.id);
     final rootDir = await getModelsRootDir();
-    final tempFile = File('${rootDir.path}/${model.id}.download.tmp');
 
-    if (await tempFile.exists()) {
-      await tempFile.delete();
-    }
+    await _downloader.downloadAndExtractWithFallback(
+      model,
+      targetDir: targetDir,
+      tempRootDir: rootDir,
+      onProgress: onProgress,
+    );
 
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 20);
-
-    try {
-      onProgress(0.02, '正在连接下载服务器...');
-      final request = await client.getUrl(Uri.parse(model.downloadUrl));
-      final response = await request.close();
-
-      if (response.statusCode != 200) {
-        throw HttpException('下载失败 (HTTP ${response.statusCode})');
+    final verified = await SherpaModelFiles.discover(targetDir);
+    if (verified == null) {
+      if (await targetDir.exists()) {
+        await targetDir.delete(recursive: true);
       }
-
-      final totalBytes = response.contentLength;
-      int receivedBytes = 0;
-      final sink = tempFile.openWrite();
-
-      await for (final chunk in response) {
-        sink.add(chunk);
-        receivedBytes += chunk.length;
-        if (totalBytes > 0) {
-          final ratio = (receivedBytes / totalBytes).clamp(0.0, 1.0);
-          final mbDone = (receivedBytes / (1024 * 1024)).toStringAsFixed(1);
-          final mbTotal = (totalBytes / (1024 * 1024)).toStringAsFixed(1);
-          onProgress(ratio * 0.85, '下载中 $mbDone / $mbTotal MB');
-        } else {
-          final mbDone = (receivedBytes / (1024 * 1024)).toStringAsFixed(1);
-          onProgress(0.4, '下载中 $mbDone MB');
-        }
-      }
-      await sink.flush();
-      await sink.close();
-
-      onProgress(0.90, '正在解压模型文件...');
-      await _extractArchiveToDir(tempFile.path, targetDir.path, isTarBz2: true);
-
-      final verified = await SherpaModelFiles.discover(targetDir);
-      if (verified == null) {
-        if (await targetDir.exists()) {
-          await targetDir.delete(recursive: true);
-        }
-        throw StateError('解压后未找到有效的 ONNX 模型文件');
-      }
-
-      onProgress(1.0, '安装完成');
-    } finally {
-      client.close(force: true);
-      if (await tempFile.exists()) {
-        await tempFile.delete();
-      }
+      throw StateError('解压后未找到有效的 ONNX 模型文件');
     }
   }
 
-  /// Import a local `.tar.bz2`, `.tar`, or `.zip` archive as a custom offline ASR model.
+  /// Import a local `.tar.bz2` or `.zip` archive as a custom offline ASR model.
   Future<AsrModelInfo> importFromArchiveFile(
     String archivePath, {
     required void Function(double progress, String statusText) onProgress,
@@ -170,7 +133,11 @@ class ModelManagerService {
     final targetDir = await getModelDir(safeId);
 
     onProgress(0.3, '正在解压本地模型包...');
-    await _extractArchiveToDir(archivePath, targetDir.path, isTarBz2: isTarBz2);
+    await _downloader.extractArchiveToDir(
+      archivePath,
+      targetDir.path,
+      isTarBz2: isTarBz2,
+    );
 
     onProgress(0.85, '正在校验模型文件...');
     final verified = await SherpaModelFiles.discover(targetDir);
@@ -179,7 +146,7 @@ class ModelManagerService {
         await targetDir.delete(recursive: true);
       }
       throw StateError(
-        '压缩包中缺少必要文件（需包含 encoder*.onnx、decoder*.onnx、joiner*.onnx 和 tokens.txt）',
+        '压缩包中缺少必要文件（需包含 encoder*.onnx、decoder*.onnx、joiner*.onnx 和 tokens.txt，或 Paraformer 模型文件）',
       );
     }
 
@@ -193,7 +160,9 @@ class ModelManagerService {
       approxSizeMB: sizeMB > 0 ? sizeMB : 1,
       recommendedMinRamGB: 4,
       tier: AsrModelTier.balanced,
-      downloadUrl: '',
+      architecture: verified.isParaformer
+          ? AsrModelArchitecture.paraformer
+          : AsrModelArchitecture.transducer,
       description: '从本地压缩包导入的离线 sherpa-onnx 流式模型',
       isCustomImported: true,
     );
@@ -230,18 +199,21 @@ class ModelManagerService {
     );
     final tokens = tokensMatches.isNotEmpty ? tokensMatches.first : null;
 
-    if (encoder == null || decoder == null || joiner == null || tokens == null) {
+    if (encoder == null || decoder == null || tokens == null) {
       throw StateError(
         '所选文件不完整，请同时选中 encoder*.onnx、decoder*.onnx、joiner*.onnx 和 tokens.txt',
       );
     }
 
-    final safeId = 'custom_${DateTime.now().millisecondsSinceEpoch}';
+    final isParaformer = joiner == null;
+    final safeId = isParaformer
+        ? 'custom_paraformer_${DateTime.now().millisecondsSinceEpoch}'
+        : 'custom_${DateTime.now().millisecondsSinceEpoch}';
     final targetDir = await getModelDir(safeId);
     await targetDir.create(recursive: true);
 
     int totalBytes = 0;
-    for (final srcFile in [encoder, decoder, joiner, tokens]) {
+    for (final srcFile in [encoder, decoder, ?joiner, tokens]) {
       final name = srcFile.uri.pathSegments.last;
       await srcFile.copy('${targetDir.path}/$name');
       totalBytes += await srcFile.length();
@@ -254,7 +226,9 @@ class ModelManagerService {
       approxSizeMB: (totalBytes / (1024 * 1024)).round().clamp(1, 9999),
       recommendedMinRamGB: 4,
       tier: AsrModelTier.balanced,
-      downloadUrl: '',
+      architecture: isParaformer
+          ? AsrModelArchitecture.paraformer
+          : AsrModelArchitecture.transducer,
       description: '从本地文件导入的离线 sherpa-onnx 流式模型',
       isCustomImported: true,
     );
@@ -279,48 +253,6 @@ class ModelManagerService {
     final selected = await getSelectedModelId();
     if (selected == modelId) {
       await setSelectedModelId(null);
-    }
-  }
-
-  Future<void> _extractArchiveToDir(
-    String archivePath,
-    String destDirPath, {
-    required bool isTarBz2,
-  }) async {
-    await compute(_extractInIsolate, (
-      archivePath: archivePath,
-      destDirPath: destDirPath,
-      isTarBz2: isTarBz2,
-    ));
-  }
-}
-
-void _extractInIsolate(
-  ({String archivePath, String destDirPath, bool isTarBz2}) args,
-) {
-  final destDir = Directory(args.destDirPath);
-  if (destDir.existsSync()) {
-    destDir.deleteSync(recursive: true);
-  }
-  destDir.createSync(recursive: true);
-
-  final bytes = File(args.archivePath).readAsBytesSync();
-  final Archive archive;
-  if (args.isTarBz2) {
-    final tarBytes = BZip2Decoder().decodeBytes(bytes);
-    archive = TarDecoder().decodeBytes(tarBytes);
-  } else {
-    archive = ZipDecoder().decodeBytes(bytes);
-  }
-
-  for (final file in archive) {
-    final outPath = '${destDir.path}/${file.name}';
-    if (file.isFile) {
-      final outFile = File(outPath);
-      outFile.parent.createSync(recursive: true);
-      outFile.writeAsBytesSync(file.content as List<int>);
-    } else {
-      Directory(outPath).createSync(recursive: true);
     }
   }
 }

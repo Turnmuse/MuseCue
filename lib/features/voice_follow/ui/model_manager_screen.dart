@@ -174,8 +174,9 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                           final isInst = state.installedIds.contains(m.id);
                           final suffix = [
                             if (isRec) '推荐',
+                            if (m.desktopRecommended) '桌面优先',
                             if (isInst) '已下载',
-                            '~${m.approxSizeMB}MB',
+                            '~${state.displaySizeMB(m)}MB',
                           ].join(' · ');
                           return DropdownMenuItem(
                             value: m.id,
@@ -213,7 +214,7 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          state.statusMessage,
+                          '${state.statusMessage}（支持后台下载，切换页面或返回首页不会中断）',
                           style: const TextStyle(
                             color: Color(0xFF60A5FA),
                             fontSize: 12.5,
@@ -245,7 +246,7 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                                   } else {
                                     ref
                                         .read(modelManagerProvider.notifier)
-                                        .downloadModel(pickedModel);
+                                        .startDownloadInBackground(pickedModel);
                                   }
                                 },
                                 icon: Icon(
@@ -259,7 +260,7 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                                       ? (state.selectedModelId == pickedModel.id
                                             ? '当前已启用'
                                             : '切换到此模型')
-                                      : '下载并安装 (~${pickedModel.approxSizeMB} MB)',
+                                      : '下载并安装 (~${state.displaySizeMB(pickedModel)} MB)',
                                 ),
                               ),
                             ),
@@ -409,18 +410,20 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                       .where((m) => state.installedIds.contains(m.id))
                       .map((m) {
                         final isSelected = state.selectedModelId == m.id;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Material(
                             color: const Color(0xFF131622),
-                            border: Border.all(
-                              color: isSelected
-                                  ? const Color(0xFF34D399).withAlpha(150)
-                                  : Colors.white.withAlpha(20),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: isSelected
+                                    ? const Color(0xFF34D399).withAlpha(150)
+                                    : Colors.white.withAlpha(20),
+                              ),
                             ),
-                          ),
-                          child: ListTile(
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
                             onTap: () => ref
                                 .read(modelManagerProvider.notifier)
                                 .selectModel(m.id),
@@ -441,7 +444,7 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                               ),
                             ),
                             subtitle: Text(
-                              '${m.language} · ~${m.approxSizeMB} MB${isSelected ? ' · 使用中' : ''}',
+                              '${m.language} · ~${state.displaySizeMB(m)} MB${isSelected ? ' · 使用中' : ''}',
                               style: TextStyle(
                                 color: Colors.white.withAlpha(140),
                                 fontSize: 12,
@@ -459,6 +462,7 @@ class _ModelManagerScreenState extends ConsumerState<ModelManagerScreen> {
                                         .read(modelManagerProvider.notifier)
                                         .deleteModel(m.id),
                             ),
+                          ),
                           ),
                         );
                       }),

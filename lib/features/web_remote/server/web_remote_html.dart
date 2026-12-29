@@ -178,7 +178,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
       <img class="brand-logo" src="/logo.png" alt="MuseCue Logo" />
       <div>
         <h1>MuseCue 局域网网页遥控</h1>
-        <p>免安装直连 · 电脑键盘实时控制与传稿 · 手机端自动切换极简遥控</p>
+        <p>免安装直连 · 导演端键盘实时控制与传稿 · 手机端自动切换极简遥控</p>
       </div>
     </div>
     <div id="statusPill" class="pill"><span class="dot"></span><span id="statusText">正在连接...</span></div>
@@ -239,7 +239,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
 
     <div class="card">
       <div class="card-title">
-        <span>电脑写稿 · 一键同步到手机</span>
+        <span>写稿 · 一键同步到提词器</span>
         <span style="font-size:12px;color:var(--muted)">编辑时自动暂停快捷键</span>
       </div>
 
@@ -250,12 +250,12 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
 
       <div style="flex:1;display:flex;flex-direction:column;">
         <label class="field-label" for="scriptText">稿件正文（支持 # 标题、**粗体**、*斜体*、__下划线__）</label>
-        <textarea id="scriptText" placeholder="在这里粘贴或编写口播稿件，点击下方按钮立刻同步到手机提词器..."></textarea>
+        <textarea id="scriptText" placeholder="在这里粘贴或编写口播稿件，点击下方按钮立刻同步到提词器..."></textarea>
       </div>
 
       <div class="row-2">
         <button id="btnSyncCurrent" class="btn btn-primary">⚡ 更新当前稿件</button>
-        <button id="btnSyncNew" class="btn">＋ 新建并同步到手机</button>
+        <button id="btnSyncNew" class="btn">＋ 新建并同步到提词器</button>
       </div>
     </div>
   </div>
@@ -337,7 +337,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
     ws = new WebSocket(`${proto}://${location.host}/ws`);
     setStatus('', '正在连接...');
 
-    ws.onopen = () => setStatus('ok', '已连接手机');
+    ws.onopen = () => setStatus('ok', '已连接提词器');
     ws.onclose = () => {
       setStatus('err', '重连中...');
       reconnectTimer = setTimeout(connect, 1800);
@@ -374,7 +374,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
 
   function sendCommand(action, label) {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
-      showToast('尚未连接手机');
+      showToast('尚未连接提词器');
       return;
     }
     ws.send(JSON.stringify({ type: 'cmd', action }));
@@ -414,7 +414,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
   });
 
   document.getElementById('btnSyncCurrent').addEventListener('click', () => {
-    if (!ws || ws.readyState !== WebSocket.OPEN) { showToast('尚未连接手机'); return; }
+    if (!ws || ws.readyState !== WebSocket.OPEN) { showToast('尚未连接提词器'); return; }
     ws.send(JSON.stringify({
       type: 'syncScript',
       title: titleInput.value,
@@ -424,7 +424,7 @@ const String kMuseCueWebRemoteHtml = r'''<!DOCTYPE html>
   });
 
   document.getElementById('btnSyncNew').addEventListener('click', () => {
-    if (!ws || ws.readyState !== WebSocket.OPEN) { showToast('尚未连接手机'); return; }
+    if (!ws || ws.readyState !== WebSocket.OPEN) { showToast('尚未连接提词器'); return; }
     ws.send(JSON.stringify({
       type: 'syncScript',
       title: titleInput.value,

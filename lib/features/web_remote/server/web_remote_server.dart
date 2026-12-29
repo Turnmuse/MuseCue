@@ -171,7 +171,7 @@ class WebRemoteServer {
               text: text,
               createNew: createNew,
             ) ??
-            '已同步到手机';
+            '已同步到提词器';
         _safeSend(socket, jsonEncode({'type': 'ack', 'message': ackMsg}));
       }
     } catch (_) {}

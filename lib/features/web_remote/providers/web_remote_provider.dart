@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:musecue/core/app_diagnostics.dart';
+import 'package:musecue/core_bridge/musecue_facade_provider.dart';
 import 'package:musecue/features/web_remote/server/web_remote_server.dart';
 import 'package:musecue/models/keybinding.dart';
 import 'package:musecue/providers/commands_provider.dart';
 import 'package:musecue/providers/prompter_provider.dart';
 import 'package:musecue/providers/script_provider.dart';
-import 'package:musecue/services/script_service.dart';
 
 class WebRemoteState {
   final bool isRunning;
@@ -110,6 +111,8 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
     });
 
     ref.onDispose(() {
+      _server.onClientsChanged = null;
+      _server.onUnexpectedClose = null;
       unawaited(_server.stop());
     });
 
@@ -152,36 +155,25 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
                   0,
                   text.trim().split('\n').first.trim().length.clamp(0, 24),
                 )
-              : '电脑同步稿件');
+              : '遥控端同步稿件');
 
-    final scriptService = ref.read(scriptServiceProvider.notifier);
+    final facade = ref.read(museCueCoreFacadeProvider);
     final current = ref.read(scriptProvider);
 
     if (createNew || current.id == null) {
-      final newId = await scriptService.saveAsNew(
-        ScriptState(
-          id: null,
-          title: effectiveTitle,
-          text: text,
-          isSaved: true,
-          scrollPosition: 0.0,
-          ephemeral: false,
-        ),
-      );
-      final loaded = await scriptService.loadScript(newId);
-      ref.read(scriptProvider.notifier).loadScript(loaded);
-      state = state.copyWith(lastCommandLabel: '新建稿件：$effectiveTitle');
-      return '已在手机新建并加载：$effectiveTitle';
-    } else {
-      final updated = current.copyWith(
+      await facade.createScript(
         title: effectiveTitle,
         text: text,
-        isSaved: true,
-        ephemeral: false,
+        loadImmediately: true,
       );
-      await scriptService.save(updated);
-      final reloaded = await scriptService.loadScript(current.id!);
-      ref.read(scriptProvider.notifier).loadScript(reloaded);
+      state = state.copyWith(lastCommandLabel: '新建稿件：$effectiveTitle');
+      return '已在提词器新建并加载：$effectiveTitle';
+    } else {
+      await facade.updateScript(
+        scriptId: current.id!,
+        title: effectiveTitle,
+        text: text,
+      );
       state = state.copyWith(lastCommandLabel: '更新稿件：$effectiveTitle');
       return '已更新当前稿件：$effectiveTitle';
     }
@@ -200,6 +192,11 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
         } catch (_) {}
       }
       final res = await _server.start();
+      AppDiagnostics.instance.recordAction(
+        'web_remote',
+        'started',
+        {'port': res.port},
+      );
       state = state.copyWith(
         isRunning: true,
         isBusy: false,
@@ -209,6 +206,7 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
         clearError: true,
       );
     } catch (e) {
+      AppDiagnostics.instance.recordWarning('web_remote', 'start_failed: $e');
       state = state.copyWith(
         isRunning: false,
         isBusy: false,
@@ -221,6 +219,7 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
     if (state.isBusy) return;
     state = state.copyWith(isBusy: true);
     await _server.stop();
+    AppDiagnostics.instance.recordAction('web_remote', 'stopped');
     state = const WebRemoteState();
   }
 
@@ -235,4 +234,5 @@ class WebRemoteNotifier extends Notifier<WebRemoteState> {
 
 final webRemoteProvider = NotifierProvider<WebRemoteNotifier, WebRemoteState>(
   WebRemoteNotifier.new,
+  dependencies: [museCueCoreFacadeProvider],
 );

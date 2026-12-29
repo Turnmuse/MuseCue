@@ -1,27 +1,34 @@
 import 'dart:async';
+import 'dart:ffi' as ffi;
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
+// ignore: implementation_imports
+import 'package:sherpa_onnx/src/sherpa_onnx_bindings.dart';
 import 'package:musecue/features/voice_follow/engine/speech_recognizer_engine.dart';
 
-/// Resolved local file paths for a sherpa-onnx transducer model directory.
+/// Resolved local file paths for a sherpa-onnx streaming model directory.
+/// Supports both Transducer (encoder/decoder/joiner/tokens) and
+/// Paraformer (encoder/decoder/tokens) architectures.
 class SherpaModelFiles {
   final String encoderPath;
   final String decoderPath;
-  final String joinerPath;
+  final String? joinerPath;
   final String tokensPath;
+  final bool isParaformer;
 
   const SherpaModelFiles({
     required this.encoderPath,
     required this.decoderPath,
-    required this.joinerPath,
+    this.joinerPath,
     required this.tokensPath,
+    this.isParaformer = false,
   });
 
-  /// Recursively locate encoder/decoder/joiner/tokens inside [modelDir],
-  /// preferring int8 quantized ONNX files for faster mobile inference.
+  /// Recursively locate model ONNX files and tokens.txt inside [modelDir],
+  /// preferring int8 quantized files for faster CPU inference.
   static Future<SherpaModelFiles?> discover(Directory modelDir) async {
     if (!await modelDir.exists()) return null;
 
@@ -55,21 +62,25 @@ class SherpaModelFiles {
     );
     final tokens = tokensMatches.isNotEmpty ? tokensMatches.first.path : null;
 
-    if (encoder == null || decoder == null || joiner == null || tokens == null) {
+    if (encoder == null || decoder == null || tokens == null) {
       return null;
     }
+
+    // Any model with encoder + decoder + tokens and no joiner is treated as Paraformer.
+    final isParaformer = joiner == null;
 
     return SherpaModelFiles(
       encoderPath: encoder,
       decoderPath: decoder,
       joinerPath: joiner,
       tokensPath: tokens,
+      isParaformer: isParaformer,
     );
   }
 }
 
-/// Scheme A implementation: Pure offline on-device streaming ASR via sherpa-onnx
-/// running inside a dedicated background [Isolate] so decoding never blocks UI animations.
+/// Pure offline on-device streaming ASR via sherpa-onnx running inside a
+/// dedicated background [Isolate] so decoding never blocks UI animations.
 class SherpaOnnxEngine implements SpeechRecognizerEngine {
   final Directory modelDir;
   final int numThreads;
@@ -82,8 +93,11 @@ class SherpaOnnxEngine implements SpeechRecognizerEngine {
 
   SherpaOnnxEngine({
     required this.modelDir,
-    this.numThreads = 2,
-  });
+    int? numThreads,
+  }) : numThreads = numThreads ??
+            ((Platform.isMacOS || Platform.isWindows || Platform.isLinux)
+                ? 4
+                : 2);
 
   @override
   String get engineName => 'Offline Sherpa-ONNX (Isolate)';
@@ -96,7 +110,7 @@ class SherpaOnnxEngine implements SpeechRecognizerEngine {
     final modelFiles = await SherpaModelFiles.discover(modelDir);
     if (modelFiles == null) {
       throw StateError(
-        '模型文件不完整，缺少 encoder/decoder/joiner(.onnx) 或 tokens.txt',
+        '模型文件不完整，缺少 encoder/decoder(/joiner)(.onnx) 或 tokens.txt',
       );
     }
 
@@ -112,7 +126,8 @@ class SherpaOnnxEngine implements SpeechRecognizerEngine {
       } else if (message is Map) {
         final type = message['type'];
         if (type == 'error') {
-          final err = StateError(message['message']?.toString() ?? '识别引擎初始化失败');
+          final err =
+              StateError(message['message']?.toString() ?? '识别引擎初始化失败');
           if (!readyCompleter.isCompleted) {
             readyCompleter.completeError(err);
           }
@@ -133,11 +148,12 @@ class SherpaOnnxEngine implements SpeechRecognizerEngine {
       'decoderPath': modelFiles.decoderPath,
       'joinerPath': modelFiles.joinerPath,
       'tokensPath': modelFiles.tokensPath,
+      'isParaformer': modelFiles.isParaformer,
       'numThreads': numThreads,
     });
 
     _workerSendPort = await readyCompleter.future.timeout(
-      const Duration(seconds: 20),
+      const Duration(seconds: 25),
       onTimeout: () => throw TimeoutException('离线语音模型加载超时'),
     );
   }
@@ -176,19 +192,31 @@ void _sherpaWorkerEntry(Map<String, dynamic> initArgs) {
   String lastEmittedText = '';
 
   try {
-    sherpa.initBindings();
+    _initSherpaBindings();
 
-    final modelConfig = sherpa.OnlineModelConfig(
-      transducer: sherpa.OnlineTransducerModelConfig(
-        encoder: initArgs['encoderPath'] as String,
-        decoder: initArgs['decoderPath'] as String,
-        joiner: initArgs['joinerPath'] as String,
-      ),
-      tokens: initArgs['tokensPath'] as String,
-      numThreads: initArgs['numThreads'] as int,
-      provider: 'cpu',
-      debug: false,
-    );
+    final isParaformer = initArgs['isParaformer'] == true;
+    final modelConfig = isParaformer
+        ? sherpa.OnlineModelConfig(
+            paraformer: sherpa.OnlineParaformerModelConfig(
+              encoder: initArgs['encoderPath'] as String,
+              decoder: initArgs['decoderPath'] as String,
+            ),
+            tokens: initArgs['tokensPath'] as String,
+            numThreads: initArgs['numThreads'] as int,
+            provider: 'cpu',
+            debug: false,
+          )
+        : sherpa.OnlineModelConfig(
+            transducer: sherpa.OnlineTransducerModelConfig(
+              encoder: initArgs['encoderPath'] as String,
+              decoder: initArgs['decoderPath'] as String,
+              joiner: initArgs['joinerPath'] as String,
+            ),
+            tokens: initArgs['tokensPath'] as String,
+            numThreads: initArgs['numThreads'] as int,
+            provider: 'cpu',
+            debug: false,
+          );
 
     final config = sherpa.OnlineRecognizerConfig(
       model: modelConfig,
@@ -253,4 +281,22 @@ void _sherpaWorkerEntry(Map<String, dynamic> initArgs) {
       }
     }
   });
+}
+
+/// Initializes native sherpa-onnx bindings reliably on sandboxed macOS apps
+/// (loading the bundled code-signed dylib directly from `Contents/Frameworks`)
+/// while preserving standard initialization on Android/iOS/Windows/Linux.
+void _initSherpaBindings() {
+  if (Platform.isMacOS) {
+    final execDir = File(Platform.resolvedExecutable).parent;
+    final bundledDylib = File(
+      '${execDir.parent.path}/Frameworks/libsherpa-onnx-c-api.dylib',
+    );
+    if (bundledDylib.existsSync()) {
+      final dylib = ffi.DynamicLibrary.open(bundledDylib.path);
+      SherpaOnnxBindings.init(dylib);
+      return;
+    }
+  }
+  sherpa.initBindings();
 }
