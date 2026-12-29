@@ -102,7 +102,7 @@ MuseCue 目前已完整支持 **6 种界面语言**（词条 100% 补全）：
 | :-- | :-- | :-- |
 | **macOS** | `MuseCue-v1.1.0-macos.zip` | 解压后将 `MuseCue.app` 拖入「应用程序」即可运行。未签名构建首次打开如遇系统提示，请右键 → 打开（或终端执行 `xattr -cr /Applications/MuseCue.app`）。 |
 | **Windows (x64)** | `MuseCue-v1.1.0-windows-x64.zip` | 解压后直接运行 `musecue.exe`，完整支持标准窗口、半透明悬浮窗、顶部吸附、录屏隐身与点击穿透。 |
-| **Android (arm64-v8a)** | `MuseCue-v1.0.0-android-arm64-v8a.apk` | 约 43 MB，适配绝大多数现代 64 位安卓手机。 |
+| **Android (arm64-v8a)** | `MuseCue-v1.1.0-android-arm64-v8a.apk` | 适配绝大多数现代 64 位安卓手机。 |
 
 > **需要其他平台或架构？**  
 > 如果你需要 **老款 32 位安卓（`armeabi-v7a`）、iOS 或 Linux** 版本，欢迎在 [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues) 中留言反馈！

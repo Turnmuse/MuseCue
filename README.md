@@ -102,7 +102,7 @@ Open the [**GitHub Releases**](https://github.com/Turnmuse/MuseCue/releases/late
 | :------- | :------ | :---- |
 | **macOS** | `MuseCue-v1.1.0-macos.zip` | Unzip and drag `MuseCue.app` to Applications. For first launch on unsigned builds, right-click → Open (or run `xattr -cr /Applications/MuseCue.app`). |
 | **Windows (x64)** | `MuseCue-v1.1.0-windows-x64.zip` | Unzip and run `musecue.exe`. Supports Standard, Translucent Floating, Top-Docked, Capture-Exclusion, and Click-Through window modes. |
-| **Android (arm64-v8a)** | `MuseCue-v1.0.0-android-arm64-v8a.apk` | Compatible with almost all modern 64-bit Android devices (~43 MB). |
+| **Android (arm64-v8a)** | `MuseCue-v1.1.0-android-arm64-v8a.apk` | Compatible with almost all modern 64-bit Android devices. |
 
 > **Looking for another platform or architecture?**  
 > If you need **32-bit Android (`armeabi-v7a`), iOS, or Linux** builds, please open a request in [**GitHub Issues**](https://github.com/Turnmuse/MuseCue/issues)!
